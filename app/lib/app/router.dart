@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:tehillah/app/pages/achievements_page.dart';
+import 'package:tehillah/app/pages/bookmarks_page.dart';
 import 'package:tehillah/app/pages/daily_page.dart';
 import 'package:tehillah/app/pages/home_page.dart';
 import 'package:tehillah/app/pages/intro_page.dart';
@@ -8,9 +9,13 @@ import 'package:tehillah/app/pages/loadout_page.dart';
 import 'package:tehillah/app/pages/match_page.dart';
 import 'package:tehillah/app/pages/modes_page.dart';
 import 'package:tehillah/app/pages/onboarding_page.dart';
+import 'package:tehillah/app/pages/reader_page.dart';
+import 'package:tehillah/app/pages/reader_search_page.dart';
 import 'package:tehillah/app/pages/result_page.dart';
 import 'package:tehillah/app/pages/sling_page.dart';
+import 'package:tehillah/app/pages/verse_library_page.dart';
 import 'package:tehillah/app/play_args.dart';
+import 'package:tehillah/core/models/verse_ref.dart';
 import 'package:tehillah/theme/tokens.dart';
 
 /// Every route name in the app, in one place.
@@ -29,6 +34,8 @@ abstract final class AppRoutes {
   static const String result = '/result';
   static const String sling = '/sling';
   static const String reader = '/reader';
+  static const String readerSearch = '/reader/search';
+  static const String bookmarks = '/bookmarks';
 }
 
 /// Page transitions: a fade with a 20 px slide, 350 ms in and 280 ms out.
@@ -92,6 +99,18 @@ Route<Object?>? onGenerateRoute(RouteSettings settings) {
       return back is String
           ? appRoute<Object?>(settings, (BuildContext c) => SlingPage(returnTo: back))
           : null;
+    case AppRoutes.verses:
+      return appRoute<Object?>(settings, (BuildContext c) => const VerseLibraryPage());
+    case AppRoutes.reader:
+      final Object? ref = settings.arguments;
+      return appRoute<Object?>(
+        settings,
+        (BuildContext c) => ReaderPage(ref: ref is VerseRef ? ref : null),
+      );
+    case AppRoutes.readerSearch:
+      return appRoute<Object?>(settings, (BuildContext c) => const ReaderSearchPage());
+    case AppRoutes.bookmarks:
+      return appRoute<Object?>(settings, (BuildContext c) => const BookmarksPage());
     case AppRoutes.home:
       return appRoute<Object?>(settings, (BuildContext c) => const HomePage());
     default:

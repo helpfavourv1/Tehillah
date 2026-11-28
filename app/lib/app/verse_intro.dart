@@ -19,11 +19,12 @@ IntroVerse verseIntro(BuildContext context, AppServices s, Labels labels, Verse 
     onReadChapter: () => unawaited(
       Navigator.of(context).pushNamed(AppRoutes.reader, arguments: verse.ref),
     ),
-    onShare: () => unawaited(_share(s, labels, '${verse.text}\n— $reference')),
+    onShare: () => unawaited(shareVerseText(s, labels, '${verse.text}\n— $reference')),
   );
 }
 
-Future<void> _share(AppServices s, Labels labels, String text) async {
+/// Shares [text] and tells the player if the share sheet failed.
+Future<void> shareVerseText(AppServices s, Labels labels, String text) async {
   final bool ok = await s.share.shareText(text);
   if (!ok) {
     s.feedback.show(labels.l.feedbackShareFailed, tone: FeedbackTone.failure);

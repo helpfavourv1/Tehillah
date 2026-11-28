@@ -359,6 +359,29 @@ final class ReaderProvider extends SafeNotifier<ReaderState> {
         ));
   }
 
+  /// The text of each wanted verse, keyed `<language>|<book.chapter.verse>`.
+  /// Each language's pack is opened once. A verse whose pack is not installed
+  /// is left out; nothing here throws.
+  Future<Map<String, String>> textsFor(Iterable<({VerseRef ref, String language})> wanted) async {
+    final Map<String, String> out = <String, String>{};
+    final Map<String, BiblePack?> opened = <String, BiblePack?>{};
+    for (final ({VerseRef ref, String language}) w in wanted) {
+      if (!opened.containsKey(w.language)) {
+        try {
+          opened[w.language] = await _packs.load(w.language);
+        } on Object catch (error) {
+          _log.log(LogLevel.warning, 'reader', 'could not open ${w.language} for saved verses: $error');
+          opened[w.language] = null;
+        }
+      }
+      final List<String>? chapter = opened[w.language]?.chapter(w.ref.book, w.ref.chapter);
+      if (chapter != null && w.ref.verse >= 1 && w.ref.verse <= chapter.length) {
+        out['${w.language}|${w.ref}'] = chapter[w.ref.verse - 1];
+      }
+    }
+    return out;
+  }
+
   void clearSearch() {
     if (value.query.isEmpty && value.results.isEmpty) {
       return;

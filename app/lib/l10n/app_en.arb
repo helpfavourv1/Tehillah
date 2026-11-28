@@ -820,5 +820,6 @@
   },
   "feedbackStreakRestored": "Yesterday restored. Your streak is safe.",
   "feedbackReminderDenied": "Notifications are off for this app. Turn them on in system settings to get reminders.",
-  "feedbackReminderFailed": "The reminder could not be set. Try again."
+  "feedbackReminderFailed": "The reminder could not be set. Try again.",
+  "readerTitle": "Bible"
 }
