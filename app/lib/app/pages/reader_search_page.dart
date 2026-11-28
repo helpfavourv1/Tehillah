@@ -58,7 +58,8 @@ class _ReaderSearchPageState extends State<ReaderSearchPage> {
               ),
           ],
           onQueryChanged: (String q) => unawaited(_search(s, q)),
-          onOpen: (String id) {
+          onOpen: (SearchResult result) {
+            final String id = result.id;
             for (final SearchHit hit in r.results) {
               if (hit.ref.toString() == id) {
                 s.reader.openRef(hit.ref);

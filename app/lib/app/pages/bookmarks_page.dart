@@ -121,7 +121,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
                   },
                 ),
           ],
-          onOpen: (String id) {
+          onOpen: (SavedVerse item) {
+            final String id = item.id;
             for (final _Key k in keys) {
               if (_id(k) == id) {
                 unawaited(_open(s, k));
@@ -129,7 +130,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
               }
             }
           },
-          onRemove: (String id) {
+          onRemove: (SavedVerse item) {
+            final String id = item.id;
             for (final _Key k in keys) {
               if (_id(k) != id) {
                 continue;
