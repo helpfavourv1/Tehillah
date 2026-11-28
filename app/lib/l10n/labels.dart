@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:tehillah/core/catalog/ball_catalog.dart';
+import 'package:tehillah/core/catalog/gear_catalog.dart';
 import 'package:tehillah/core/models/achievement_def.dart';
 import 'package:tehillah/core/models/ball_def.dart';
 import 'package:tehillah/core/models/curated_verse.dart';
@@ -321,6 +323,29 @@ final class Labels {
             l.homeAchievementsSummary(unlocked, total),
         settings: l.homeSettings,
       );
+
+  /// What a result screen says about [id] from `MatchRecorded.newUnlocks`.
+  String unlockName(String id) {
+    final int cut = id.indexOf(':');
+    final String kind = cut < 0 ? '' : id.substring(0, cut);
+    final String key = cut < 0 ? id : id.substring(cut + 1);
+    switch (kind) {
+      case 'ball':
+        final BallDef? ball = BallCatalog.byId(key);
+        return ball == null ? key : ballName(ball);
+      case 'gear':
+        final GearDef? gear = GearCatalog.byId(key);
+        return gear == null ? key : gearName(gear);
+      case 'mode':
+        for (final MatchMode m in MatchMode.values) {
+          if (m.name == key) {
+            return modeName(m);
+          }
+        }
+        return key;
+    }
+    return key;
+  }
 
   JourneyLabels journey() => JourneyLabels(
         title: l.journeyTitle,

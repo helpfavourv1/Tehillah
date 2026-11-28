@@ -779,5 +779,46 @@
   "book2John": "2 John",
   "book3John": "3 John",
   "bookJude": "Jude",
-  "bookRev": "Revelation"
+  "bookRev": "Revelation",
+  "factWind": "Wind",
+  "factKicks": "{count, plural, =1{1 kick each} other{{count} kicks each}}",
+  "@factKicks": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "resultContinue": "Continue",
+  "resultNextRound": "Next round",
+  "resultBackHome": "Back home",
+  "resultPlayAgain": "Play again",
+  "earnedLamp": "Lamp lit: {stage}",
+  "@earnedLamp": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "earnedUnlock": "Unlocked: {name}",
+  "@earnedUnlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "earnedAchievement": "Earned: {name}",
+  "@earnedAchievement": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackStreakRestored": "Yesterday restored. Your streak is safe.",
+  "feedbackReminderDenied": "Notifications are off for this app. Turn them on in system settings to get reminders.",
+  "feedbackReminderFailed": "The reminder could not be set. Try again."
 }

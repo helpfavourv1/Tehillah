@@ -88,7 +88,9 @@ class StageIntroScreen extends StatelessWidget {
     this.facts = const <IntroFact>[],
     this.verse,
     this.gearName,
-  });
+    this.rewardLabel,
+    this.onReward,
+  }) : assert((rewardLabel == null) == (onReward == null));
 
   final StageIntroLabels labels;
 
@@ -109,6 +111,10 @@ class StageIntroScreen extends StatelessWidget {
   final String ballName;
   final String? gearName;
   final VoidCallback onStart;
+
+  /// An opt-in rewarded offer shown above Start (the extra Selah), or null.
+  final String? rewardLabel;
+  final VoidCallback? onReward;
   final VoidCallback onChangeLoadout;
   final VoidCallback onBack;
 
@@ -188,7 +194,17 @@ class StageIntroScreen extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(Sp.md, Sp.sm, Sp.md, Sp.md),
-            child: PrimaryButton(label: labels.start, icon: AppIcons.play, onPressed: onStart),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (rewardLabel != null) ...<Widget>[
+                  SecondaryButton(label: rewardLabel!, icon: AppIcons.timer, onPressed: onReward),
+                  const SizedBox(height: Sp.sm),
+                ],
+                PrimaryButton(label: labels.start, icon: AppIcons.play, onPressed: onStart),
+              ],
+            ),
           ),
         ],
       ),

@@ -1,6 +1,16 @@
 import 'package:flutter/widgets.dart';
+import 'package:tehillah/app/pages/achievements_page.dart';
+import 'package:tehillah/app/pages/daily_page.dart';
 import 'package:tehillah/app/pages/home_page.dart';
+import 'package:tehillah/app/pages/intro_page.dart';
+import 'package:tehillah/app/pages/journey_page.dart';
+import 'package:tehillah/app/pages/loadout_page.dart';
+import 'package:tehillah/app/pages/match_page.dart';
+import 'package:tehillah/app/pages/modes_page.dart';
 import 'package:tehillah/app/pages/onboarding_page.dart';
+import 'package:tehillah/app/pages/result_page.dart';
+import 'package:tehillah/app/pages/sling_page.dart';
+import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/theme/tokens.dart';
 
 /// Every route name in the app, in one place.
@@ -13,6 +23,12 @@ abstract final class AppRoutes {
   static const String verses = '/verses';
   static const String achievements = '/achievements';
   static const String settings = '/settings';
+  static const String loadout = '/loadout';
+  static const String intro = '/intro';
+  static const String match = '/match';
+  static const String result = '/result';
+  static const String sling = '/sling';
+  static const String reader = '/reader';
 }
 
 /// Page transitions: a fade with a 20 px slide, 350 ms in and 280 ms out.
@@ -46,6 +62,36 @@ Route<Object?>? onGenerateRoute(RouteSettings settings) {
   switch (settings.name) {
     case AppRoutes.onboarding:
       return appRoute<Object?>(settings, (BuildContext c) => const OnboardingPage());
+    case AppRoutes.journey:
+      return appRoute<Object?>(settings, (BuildContext c) => const JourneyPage());
+    case AppRoutes.modes:
+      return appRoute<Object?>(settings, (BuildContext c) => const ModesPage());
+    case AppRoutes.achievements:
+      return appRoute<Object?>(settings, (BuildContext c) => const AchievementsPage());
+    case AppRoutes.loadout:
+      return appRoute<Object?>(settings, (BuildContext c) => const LoadoutPage());
+    case AppRoutes.daily:
+      return appRoute<Object?>(settings, (BuildContext c) => const DailyPage());
+    case AppRoutes.intro:
+      final Object? intro = settings.arguments;
+      return intro is IntroArgs
+          ? appRoute<Object?>(settings, (BuildContext c) => IntroPage(args: intro))
+          : null;
+    case AppRoutes.match:
+      final Object? match = settings.arguments;
+      return match is MatchArgs
+          ? appRoute<Object?>(settings, (BuildContext c) => MatchPage(args: match))
+          : null;
+    case AppRoutes.result:
+      final Object? result = settings.arguments;
+      return result is ResultArgs
+          ? appRoute<Object?>(settings, (BuildContext c) => ResultPage(args: result))
+          : null;
+    case AppRoutes.sling:
+      final Object? back = settings.arguments;
+      return back is String
+          ? appRoute<Object?>(settings, (BuildContext c) => SlingPage(returnTo: back))
+          : null;
     case AppRoutes.home:
       return appRoute<Object?>(settings, (BuildContext c) => const HomePage());
     default:
