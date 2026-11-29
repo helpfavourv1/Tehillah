@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/update_prompt.dart';
 import 'package:tehillah/core/catalog/achievement_catalog.dart';
 import 'package:tehillah/core/catalog/stage_catalog.dart';
 import 'package:tehillah/core/logic/progression_rules.dart';
@@ -22,6 +23,36 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  AppServices? _services;
+  bool _promptHandled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_services == null) {
+      final AppServices s = AppScope.of(context);
+      _services = s;
+      s.flags.addListener(_checkUpdate);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+    }
+  }
+
+  @override
+  void dispose() {
+    _services?.flags.removeListener(_checkUpdate);
+    super.dispose();
+  }
+
+  /// Flags arrive after the first frame, so this runs on every change until
+  /// the prompt has been shown once.
+  void _checkUpdate() {
+    final AppServices? s = _services;
+    if (s == null || _promptHandled || !mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return;
+    }
+    unawaited(maybePromptUpdate(context, s).then((bool shown) => _promptHandled = shown));
+  }
+
   void _open(String route) => unawaited(Navigator.of(context).pushNamed(route));
 
   @override

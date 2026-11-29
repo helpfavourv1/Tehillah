@@ -8,6 +8,10 @@ abstract final class AppConfig {
   static const String supportUrl = '$siteOrigin/support';
   static const String supportEmail = 'stmakarios@gmail.com';
 
+  /// The version name shown in Settings: the part before the plus sign in
+  /// `version:` in pubspec.yaml.
+  static const String versionName = '1.0.0';
+
   /// The build number of this version: the number after the plus sign in
   /// `version:` in pubspec.yaml. A test keeps the two equal.
   static const int buildNumber = 1;

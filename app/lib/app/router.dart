@@ -5,6 +5,7 @@ import 'package:tehillah/app/pages/daily_page.dart';
 import 'package:tehillah/app/pages/home_page.dart';
 import 'package:tehillah/app/pages/intro_page.dart';
 import 'package:tehillah/app/pages/journey_page.dart';
+import 'package:tehillah/app/pages/licenses_page.dart';
 import 'package:tehillah/app/pages/loadout_page.dart';
 import 'package:tehillah/app/pages/match_page.dart';
 import 'package:tehillah/app/pages/modes_page.dart';
@@ -12,7 +13,9 @@ import 'package:tehillah/app/pages/onboarding_page.dart';
 import 'package:tehillah/app/pages/reader_page.dart';
 import 'package:tehillah/app/pages/reader_search_page.dart';
 import 'package:tehillah/app/pages/result_page.dart';
+import 'package:tehillah/app/pages/settings_page.dart';
 import 'package:tehillah/app/pages/sling_page.dart';
+import 'package:tehillah/app/pages/upgrade_page.dart';
 import 'package:tehillah/app/pages/verse_library_page.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/core/models/verse_ref.dart';
@@ -36,6 +39,8 @@ abstract final class AppRoutes {
   static const String reader = '/reader';
   static const String readerSearch = '/reader/search';
   static const String bookmarks = '/bookmarks';
+  static const String upgrade = '/upgrade';
+  static const String licenses = '/licenses';
 }
 
 /// Page transitions: a fade with a 20 px slide, 350 ms in and 280 ms out.
@@ -111,6 +116,12 @@ Route<Object?>? onGenerateRoute(RouteSettings settings) {
       return appRoute<Object?>(settings, (BuildContext c) => const ReaderSearchPage());
     case AppRoutes.bookmarks:
       return appRoute<Object?>(settings, (BuildContext c) => const BookmarksPage());
+    case AppRoutes.settings:
+      return appRoute<Object?>(settings, (BuildContext c) => const SettingsPage());
+    case AppRoutes.upgrade:
+      return appRoute<Object?>(settings, (BuildContext c) => const UpgradePage());
+    case AppRoutes.licenses:
+      return appRoute<Object?>(settings, (BuildContext c) => const LicensesPage());
     case AppRoutes.home:
       return appRoute<Object?>(settings, (BuildContext c) => const HomePage());
     default:
