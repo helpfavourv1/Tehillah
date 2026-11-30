@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   FLUTTER_VERSION: "3.47.9"
@@ -42,9 +42,17 @@ jobs:
           mkdir -p dist
           cp app/build/app/outputs/flutter-apk/app-debug.apk "dist/tehillah-debug-${GITHUB_SHA::7}.apk"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tehillah-debug-apk
-          path: dist/*.apk
-          if-no-files-found: error
-          retention-days: 14
+      # A release asset downloads as the bare .apk (workflow artifacts are always zipped).
+      - name: Publish the APK as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="debug-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Debug build ${GITHUB_SHA::7}" \
+            --notes "Debug APK for testing on a phone. Not signed for release."
+          echo "### Download" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}" >> "$GITHUB_STEP_SUMMARY"
