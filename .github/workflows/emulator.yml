@@ -1,6 +1,6 @@
 name: Emulator probe
 
-# Manual only. Builds the debug APK, runs it on an emulator, and saves a screenshot
+# Manual only. Builds the release APK, runs it on an emulator, and saves a screenshot
 # and the app log. Never add a push trigger here.
 on:
   workflow_dispatch:
@@ -34,11 +34,11 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: app
         run: |
           flutter pub get
-          flutter build apk --debug --target-platform android-x64
+          flutter build apk --release --target-platform android-x64
 
       - name: Enable KVM
         run: |
@@ -54,12 +54,12 @@ jobs:
           target: google_apis
           profile: pixel_5
           disable-animations: true
-          script: bash tools/emulator_probe.sh app/build/app/outputs/flutter-apk/app-debug.apk ${{ inputs.wait_seconds }}
+          script: bash tools/emulator_probe.sh app/build/app/outputs/flutter-apk/app-release.apk ${{ inputs.wait_seconds }}
 
       - name: Show probe results
         if: always()
         run: |
-          for f in install activity pid; do echo "=== $f"; cat probe/$f.txt || true; done
+          for f in install activity pid frames; do echo "=== $f"; cat probe/$f.txt || true; done
           echo "=== app log"; cat probe/logcat_app.txt || true
           echo "=== screen bytes"; wc -c probe/screen1.png || true
 

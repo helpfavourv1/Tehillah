@@ -10,6 +10,12 @@ adb install -r "$APK" > probe/install.txt 2>&1
 adb shell monkey -p com.zdmgold.tehillah -c android.intent.category.LAUNCHER 1 > probe/launch.txt 2>&1
 sleep "${2:-45}"
 adb exec-out screencap -p > probe/screen1.png
+{
+  echo "--- frames skipped and ANR lines (whole log)"
+  grep -E "Skipped [0-9]+ frames|ANR in|am_anr|Application Not Responding" probe/logcat_full.txt | grep -i -E "tehillah|Choreographer|ANR" | head -60
+  echo "--- gfxinfo"
+  adb shell dumpsys gfxinfo com.zdmgold.tehillah | grep -E "Total frames|Janky|percentile" | head -10
+} > probe/frames.txt 2>&1
 adb logcat -d -v time > probe/logcat_full.txt
 PID="$(adb shell pidof com.zdmgold.tehillah | tr -d '\r' | awk '{print $1}')"
 echo "pid=$PID" > probe/pid.txt

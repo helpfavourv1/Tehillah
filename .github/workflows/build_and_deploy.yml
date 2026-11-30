@@ -1,7 +1,9 @@
 name: Build Android
 
 # Manual only. Never add a push trigger here (the repo-hygiene job fails if one appears).
-# Debug build: the first real-phone test. The signed release build is added at p7b.
+# Builds a release-mode APK for 64-bit phones and publishes it as a pre-release download.
+# It is signed with the repository's release key when the four ANDROID_* secrets exist,
+# and with a temporary debug key otherwise (then uninstall before installing a later build).
 on:
   workflow_dispatch:
 
@@ -12,7 +14,7 @@ env:
   FLUTTER_VERSION: "3.47.9"
 
 jobs:
-  android-debug:
+  android-release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -29,30 +31,62 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Release signing key
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -eu
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "No release secrets found: signing with the temporary debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > app/android/key.properties
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
       - name: Pub get
         working-directory: app
         run: flutter pub get
 
-      - name: Build debug APK
+      - name: Build release APK
         working-directory: app
-        run: flutter build apk --debug --target-platform android-arm64
+        run: flutter build apk --release --target-platform android-arm64 --obfuscate --split-debug-info=build/symbols
 
       - name: Name the APK
         run: |
           mkdir -p dist
-          cp app/build/app/outputs/flutter-apk/app-debug.apk "dist/tehillah-debug-${GITHUB_SHA::7}.apk"
+          cp app/build/app/outputs/flutter-apk/app-release.apk "dist/tehillah-${GITHUB_SHA::7}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tehillah-symbols
+          path: app/build/symbols
+          retention-days: 90
 
       # A release asset downloads as the bare .apk (workflow artifacts are always zipped).
       - name: Publish the APK as a pre-release
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
-          TAG="debug-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+          TAG="build-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+          NOTE="Release-mode APK for 64-bit phones."
+          if [ "$SIGNED" != "true" ]; then NOTE="$NOTE Signed with a temporary key."; fi
           gh release create "$TAG" dist/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
-            --title "Debug build ${GITHUB_SHA::7}" \
-            --notes "Debug APK for testing on a phone. Not signed for release."
+            --title "Build ${GITHUB_SHA::7}" \
+            --notes "$NOTE"
           echo "### Download" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/tehillah-${GITHUB_SHA::7}.apk" >> "$GITHUB_STEP_SUMMARY"
