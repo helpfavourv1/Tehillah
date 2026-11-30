@@ -59,7 +59,7 @@ jobs:
       - name: Show probe results
         if: always()
         run: |
-          for f in install launch activity; do echo "=== $f"; cat probe/$f.txt || true; done
+          for f in install activity pid; do echo "=== $f"; cat probe/$f.txt || true; done
           echo "=== app log"; cat probe/logcat_app.txt || true
           echo "=== screen bytes"; wc -c probe/screen1.png || true
 

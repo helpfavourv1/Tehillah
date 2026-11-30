@@ -11,6 +11,12 @@ adb shell monkey -p com.zdmgold.tehillah -c android.intent.category.LAUNCHER 1 >
 sleep "${2:-45}"
 adb exec-out screencap -p > probe/screen1.png
 adb logcat -d -v time > probe/logcat_full.txt
-grep -E "flutter|AndroidRuntime|FATAL|tehillah|DartVM|Dart_|E/" probe/logcat_full.txt | grep -v "chatty" | tail -400 > probe/logcat_app.txt
+PID="$(adb shell pidof com.zdmgold.tehillah | tr -d '\r' | awk '{print $1}')"
+echo "pid=$PID" > probe/pid.txt
+if [ -n "$PID" ]; then
+  adb logcat -d -v time --pid="$PID" | head -300 > probe/logcat_app.txt
+else
+  grep -E "AndroidRuntime|FATAL|tehillah|flutter" probe/logcat_full.txt | tail -200 > probe/logcat_app.txt
+fi
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > probe/activity.txt 2>&1
 exit 0
