@@ -52,6 +52,9 @@ jobs:
       - name: Website links and basics
         run: python3 tools/check_website.py
 
+      - name: No hardcoded UI text, ARB keys in step
+        run: python3 tools/check_strings.py
+
       - name: No unfinished-work markers in code
         run: |
           set -eu

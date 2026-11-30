@@ -106,9 +106,10 @@ final class EntitlementProvider extends SafeNotifier<Entitlement> {
 
   /// Asks the store to replay purchases. Completes when the store answers or
   /// after [restoreTimeout]; [Entitlement.restoring] is true meanwhile.
-  Future<void> restore() async {
+  /// Returns false when the store could not be reached.
+  Future<bool> restore() async {
     if (value.restoring) {
-      return;
+      return true;
     }
     final Completer<void> answer = Completer<void>();
     _restoreAnswer = answer;
@@ -116,8 +117,10 @@ final class EntitlementProvider extends SafeNotifier<Entitlement> {
     try {
       await _billing.restore();
       await answer.future.timeout(restoreTimeout, onTimeout: () {});
+      return true;
     } on Object catch (error) {
       _log.log(LogLevel.error, 'entitlement', 'restore failed: $error');
+      return false;
     } finally {
       _restoreAnswer = null;
       value = value.copyWith(restoring: false);

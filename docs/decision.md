@@ -441,3 +441,26 @@ to adjust after you try Test APK 1.
 **Why.** Same data, labels and callbacks pattern as every screen. Deviation from the blueprint:
 `error_screen.dart` and `mode_intro_screen.dart` (ADR-047) are not separate files because existing
 widgets already do their job.
+
+## ADR-051 — Release gates for the first test build (p6a-3)
+
+- **Storage notices are part of the shell.** `StorageNotices` sits above the navigator. A broken save
+  (progress or settings) shows a persistent banner with Retry; a damaged, reset or newer-version
+  load shows a one-time banner with Dismiss. While a banner is visible it takes the top safe-area
+  inset and the navigator loses it, so no screen pads for the status bar twice. With nothing to
+  say, nothing is drawn.
+- **Restore reports unreachable stores.** `EntitlementProvider.restore()` returns false when the
+  store call fails, and the flow shows `feedbackRestoreFailed` instead of "no purchase found".
+- **`tools/check_strings.py` runs in CI** (check.yml). It fails on hardcoded user-facing literals in
+  `lib/widgets`, `lib/screens`, `lib/app` and `lib/game` (exempt a line with `// l10n-ok: reason`),
+  on ARB keys that nothing uses, and, once other locales exist, on missing, extra or
+  placeholder-mismatched keys. Four unused English keys were removed (`adRewardStones`,
+  `adRewardRescue`, `feedbackShared`, `feedbackSaveFailed`, `dlSize`); the share sheet gives its
+  own feedback, and the banner covers save failures.
+- **Menu music starts at launch.** The audio adapter already honours the music toggle and remembers
+  that a loop is wanted.
+- **Smoke test.** `test/app_smoke_test.dart` boots the whole app on fakes (`fakeServices()`), once
+  as a new player (onboarding) and once as a returning player (home).
+
+**Why.** The first phone build is the first look at real behaviour; these close gaps that tests on
+single screens could not see.

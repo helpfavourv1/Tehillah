@@ -6,6 +6,7 @@ import 'package:tehillah/app/boot.dart';
 import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/locale_codes.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/storage_notices.dart';
 import 'package:tehillah/app/theme_fade.dart';
 import 'package:tehillah/core/config/app_config.dart';
 import 'package:tehillah/core/errors/app_error.dart';
@@ -109,7 +110,7 @@ class _Shell extends StatelessWidget {
                 return FeedbackHost(
                   feedback: services.feedback,
                   dismissLabel: labelsOf(context).l.commonDismiss,
-                  child: child,
+                  child: StorageNotices(services: services, child: child),
                 );
               },
             ),

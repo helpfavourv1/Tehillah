@@ -207,6 +207,7 @@ void startBackgroundWork(AppServices s) {
   unawaited(s.flags.refresh());
   unawaited(s.entitlement.start());
   unawaited(s.audio.preload());
+  unawaited(s.audio.startMenuLoop());
   if (s.settings.value.onboardingDone) {
     unawaited(s.consent.refreshOnLaunch());
   }

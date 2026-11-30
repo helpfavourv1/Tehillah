@@ -23,8 +23,10 @@ Future<void> buyRemoveAds(AppServices s, Labels labels) async {
 
 /// Asks the store for earlier purchases and reports the result.
 Future<void> restorePurchase(AppServices s, Labels labels) async {
-  await s.entitlement.restore();
-  if (s.entitlement.value.adsRemoved) {
+  final bool reached = await s.entitlement.restore();
+  if (!reached) {
+    s.feedback.show(labels.l.feedbackRestoreFailed, tone: FeedbackTone.failure);
+  } else if (s.entitlement.value.adsRemoved) {
     s.feedback.show(labels.l.feedbackRestored);
   } else {
     s.feedback.show(labels.l.feedbackRestoreNothing, tone: FeedbackTone.info);

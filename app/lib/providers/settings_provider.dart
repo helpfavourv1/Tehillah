@@ -60,6 +60,13 @@ final class SettingsProvider extends SafeNotifier<SettingsModel> {
   /// Completes when every change made so far has been written (or has failed).
   Future<void> flush() => _idle?.future ?? Future<void>.value();
 
+  /// Tries to write the current settings again, for the warning banner's Retry.
+  Future<void> retrySave() {
+    _dirty = true;
+    unawaited(_drain());
+    return flush();
+  }
+
   Future<void> _drain() async {
     if (_writing) {
       return;

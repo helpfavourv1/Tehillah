@@ -569,14 +569,6 @@
   "dlNetworkLabel": "Which connection to use",
   "dlWifiOnly": "Wi-Fi only",
   "dlWifiAndData": "Wi-Fi and mobile data",
-  "dlSize": "About {size}",
-  "@dlSize": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "dlDownloading": "Downloading",
   "dlErrorOffline": "You are offline. Connect and try again.",
   "dlErrorNeedsWifi": "Wi-Fi only is chosen and Wi-Fi is not connected.",
@@ -659,11 +651,9 @@
   "setDeleteConfirm": "Delete",
   "feedbackBiblesDeleted": "Downloaded Bibles deleted",
   "feedbackDeleteFailed": "Could not delete the Bibles",
-  "feedbackShared": "Verse shared",
   "feedbackShareFailed": "Could not share the verse",
   "feedbackBookmarkAdded": "Bookmark added",
   "feedbackBookmarkRemoved": "Bookmark removed",
-  "feedbackSaveFailed": "Could not save. Your change is kept for now.",
   "feedbackLogFailed": "Could not open the email",
   "feedbackRestoreNothing": "No earlier purchase was found",
   "feedbackRestored": "Purchase restored",
@@ -674,6 +664,7 @@
   "warningStorage": "Your progress could not be saved. The game keeps working and will try again.",
   "warningRecovered": "Your saved data was damaged, so a backup was restored.",
   "warningStartedClean": "Your saved data could not be read, so the game started fresh.",
+  "warningNewerVersion": "This progress was saved by a newer version of the game, so this version will not change it. Update the app to keep saving.",
   "upTitle": "Remove ads",
   "upHeadline": "Remove ads for good",
   "upBenefit1": "No banner on the menus",
@@ -710,9 +701,7 @@
   "notifyTitle": "Daily Bread is ready",
   "notifyBody": "Today’s penalty challenge is waiting.",
   "adRewardExtraSelah": "Watch an ad for an extra Selah",
-  "adRewardStones": "Watch an ad for 3 more stones",
   "adRewardRetry": "Watch an ad to retry this match",
-  "adRewardRescue": "Watch an ad to restore yesterday",
   "adRewardUnavailable": "No ad is available right now",
   "bookGen": "Genesis",
   "bookExod": "Exodus",
