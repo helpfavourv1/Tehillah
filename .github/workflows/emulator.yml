@@ -56,6 +56,13 @@ jobs:
           disable-animations: true
           script: bash tools/emulator_probe.sh app/build/app/outputs/flutter-apk/app-debug.apk ${{ inputs.wait_seconds }}
 
+      - name: Show probe results
+        if: always()
+        run: |
+          for f in install launch activity; do echo "=== $f"; cat probe/$f.txt || true; done
+          echo "=== app log"; cat probe/logcat_app.txt || true
+          echo "=== screen bytes"; wc -c probe/screen1.png || true
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
