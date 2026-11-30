@@ -59,3 +59,9 @@ flutter:
           weight: 400
         - asset: assets/fonts/ReadingSans-SemiBold.ttf
           weight: 600
+
+# path_provider_android 2.3.x reads the app context through the jni package, which
+# fails on launch here (ClassNotFoundException for "Landroid/content/Context;"),
+# leaving the app on the launch screen. 2.2.x uses the platform channel instead.
+dependency_overrides:
+  path_provider_android: 2.2.17
