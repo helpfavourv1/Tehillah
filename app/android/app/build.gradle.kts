@@ -18,7 +18,7 @@ if (hasReleaseKey) {
 
 android {
     namespace = "com.zdmgold.tehillah"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
