@@ -2,10 +2,10 @@ import 'package:tehillah/core/models/ball_def.dart';
 import 'package:tehillah/core/models/gear_def.dart';
 import 'package:tehillah/screens/achievements_screen.dart';
 import 'package:tehillah/screens/home_screen.dart';
+import 'package:tehillah/screens/intro_models.dart';
 import 'package:tehillah/screens/journey_map_screen.dart';
 import 'package:tehillah/screens/loadout_screen.dart';
 import 'package:tehillah/screens/modes_screen.dart';
-import 'package:tehillah/screens/stage_intro_screen.dart';
 
 String _stage(String n) => 'Continue: $n';
 String _journey(int l, int t, int s) => '$l of $t lamps, $s stars';
@@ -26,21 +26,10 @@ const HomeLabels homeLabels = HomeLabels(
   dailyStreak: _streak,
   verses: 'Verse library',
   versesSubtitle: 'Read what you have unlocked',
+  loadout: 'Loadout',
   achievements: 'Achievements',
   achievementsSummary: _ach,
   settings: 'Settings',
-);
-
-const StageIntroLabels introLabels = StageIntroLabels(
-  back: 'Back',
-  start: 'Start match',
-  opponent: 'Opponent',
-  rulesHeader: 'How it plays',
-  loadout: 'Your loadout',
-  changeLoadout: 'Change loadout',
-  noGear: 'No gear',
-  readChapter: 'Read chapter',
-  share: 'Share',
 );
 
 String _ballName(BallDef b) => 'Ball ${b.id}';

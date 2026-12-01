@@ -25,6 +25,7 @@ final class HomeLabels {
     required this.dailyStreak,
     required this.verses,
     required this.versesSubtitle,
+    required this.loadout,
     required this.achievements,
     required this.achievementsSummary,
     required this.settings,
@@ -51,6 +52,9 @@ final class HomeLabels {
   final String Function(int days) dailyStreak;
   final String verses;
   final String versesSubtitle;
+
+  /// The card that opens the ball and gear picker.
+  final String loadout;
   final String achievements;
 
   /// "2 of 9".
@@ -69,6 +73,7 @@ class HomeScreen extends StatelessWidget {
     required this.totalStars,
     required this.achievementsUnlocked,
     required this.achievementsTotal,
+    required this.loadoutSummary,
     required this.dailyDone,
     required this.dailyStreak,
     required this.onPlay,
@@ -76,6 +81,7 @@ class HomeScreen extends StatelessWidget {
     required this.onModes,
     required this.onDaily,
     required this.onVerses,
+    required this.onLoadout,
     required this.onAchievements,
     required this.onSettings,
     super.key,
@@ -92,6 +98,9 @@ class HomeScreen extends StatelessWidget {
   final int totalStars;
   final int achievementsUnlocked;
   final int achievementsTotal;
+
+  /// The chosen ball and gear, for example "Love · Sling".
+  final String loadoutSummary;
   final bool dailyDone;
   final int dailyStreak;
   final VoidCallback onPlay;
@@ -99,6 +108,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onModes;
   final VoidCallback onDaily;
   final VoidCallback onVerses;
+  final VoidCallback onLoadout;
   final VoidCallback onAchievements;
   final VoidCallback onSettings;
   final Widget? bottom;
@@ -156,8 +166,16 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: Sp.sm),
           AppCard(
+            label: labels.loadout,
+            subtitle: loadoutSummary,
+            leading: AppIcons.ball,
+            chevron: true,
+            onTap: onLoadout,
+          ),
+          const SizedBox(height: Sp.sm),
+          AppCard(
             label: labels.achievements,
-            value: labels.achievementsSummary(achievementsUnlocked, achievementsTotal),
+            subtitle: labels.achievementsSummary(achievementsUnlocked, achievementsTotal),
             leading: AppIcons.achievements,
             chevron: true,
             onTap: onAchievements,

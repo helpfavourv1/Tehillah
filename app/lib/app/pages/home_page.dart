@@ -2,11 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:tehillah/app/labels_of.dart';
+import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/start_play.dart';
 import 'package:tehillah/app/update_prompt.dart';
 import 'package:tehillah/core/catalog/achievement_catalog.dart';
+import 'package:tehillah/core/catalog/ball_catalog.dart';
+import 'package:tehillah/core/catalog/gear_catalog.dart';
 import 'package:tehillah/core/catalog/stage_catalog.dart';
 import 'package:tehillah/core/logic/progression_rules.dart';
+import 'package:tehillah/core/models/ball_def.dart';
+import 'package:tehillah/core/models/gear_def.dart';
+import 'package:tehillah/core/models/loadout.dart';
 import 'package:tehillah/core/models/progress.dart';
 import 'package:tehillah/core/models/stage_def.dart';
 import 'package:tehillah/l10n/labels.dart';
@@ -53,6 +60,16 @@ class _HomePageState extends State<HomePage> {
     unawaited(maybePromptUpdate(context, s).then((bool shown) => _promptHandled = shown));
   }
 
+  String _loadoutSummary(AppServices s, Labels labels) {
+    final Loadout picked = s.loadout.value.selected;
+    final BallDef? ball = BallCatalog.byId(picked.ballId);
+    final String? gearId = picked.gearId;
+    final GearDef? gear = gearId == null ? null : GearCatalog.byId(gearId);
+    final String ballName = ball == null ? '' : labels.ballName(ball);
+    final String gearName = gear == null ? labels.l.introNoGear : labels.gearName(gear);
+    return '$ballName · $gearName';
+  }
+
   void _open(String route) => unawaited(Navigator.of(context).pushNamed(route));
 
   @override
@@ -72,13 +89,15 @@ class _HomePageState extends State<HomePage> {
           totalStars: progress.totalStars,
           achievementsUnlocked: s.achievements.value.unlocked.length,
           achievementsTotal: AchievementCatalog.all.length,
+          loadoutSummary: _loadoutSummary(s, labels),
           dailyDone: s.daily.value.completed,
           dailyStreak: s.daily.value.streak,
-          onPlay: () => _open(AppRoutes.journey),
+          onPlay: () => startPlay(context, PlayFlow.continueArgs(progress)),
           onJourney: () => _open(AppRoutes.journey),
           onModes: () => _open(AppRoutes.modes),
           onDaily: () => _open(AppRoutes.daily),
           onVerses: () => _open(AppRoutes.verses),
+          onLoadout: () => _open(AppRoutes.loadout),
           onAchievements: () => _open(AppRoutes.achievements),
           onSettings: () => _open(AppRoutes.settings),
           bottom: AdSlot(

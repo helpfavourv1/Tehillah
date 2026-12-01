@@ -16,11 +16,11 @@ import 'package:tehillah/screens/daily_bread_screen.dart';
 import 'package:tehillah/screens/download_prompt_sheet.dart';
 import 'package:tehillah/screens/home_screen.dart';
 import 'package:tehillah/screens/journey_map_screen.dart';
+import 'package:tehillah/screens/kickoff_banner.dart';
 import 'package:tehillah/screens/licenses_screen.dart';
 import 'package:tehillah/screens/loadout_screen.dart';
 import 'package:tehillah/screens/match_screen.dart';
 import 'package:tehillah/screens/modes_screen.dart';
-import 'package:tehillah/screens/onboarding_screen.dart';
 import 'package:tehillah/screens/reader_language_sheet.dart';
 import 'package:tehillah/screens/reader_picker_sheet.dart';
 import 'package:tehillah/screens/reader_screen.dart';
@@ -31,7 +31,6 @@ import 'package:tehillah/screens/reminder_time_sheet.dart';
 import 'package:tehillah/screens/result_screen.dart';
 import 'package:tehillah/screens/settings_screen.dart';
 import 'package:tehillah/screens/sling_screen.dart';
-import 'package:tehillah/screens/stage_intro_screen.dart';
 import 'package:tehillah/screens/upgrade_screen.dart';
 import 'package:tehillah/screens/verse_actions_sheet.dart';
 import 'package:tehillah/screens/verse_library_screen.dart';
@@ -318,6 +317,7 @@ final class Labels {
         dailyStreak: (int days) => l.homeDailyStreak(days),
         verses: l.homeVerses,
         versesSubtitle: l.homeVersesSubtitle,
+        loadout: l.loadoutTitle,
         achievements: l.homeAchievements,
         achievementsSummary: (int unlocked, int total) =>
             l.homeAchievementsSummary(unlocked, total),
@@ -368,17 +368,7 @@ final class Labels {
         progress: (int value, int threshold) => l.achProgress(value, threshold),
       );
 
-  StageIntroLabels stageIntro() => StageIntroLabels(
-        back: l.commonBack,
-        start: l.commonStart,
-        opponent: l.commonOpponent,
-        rulesHeader: l.introRulesHeader,
-        loadout: l.introLoadout,
-        changeLoadout: l.introChangeLoadout,
-        noGear: l.introNoGear,
-        readChapter: l.commonReadChapter,
-        share: l.commonShare,
-      );
+  KickoffLabels kickoff() => KickoffLabels(tapToStart: l.kickoffTap);
 
   LoadoutLabels loadout() => LoadoutLabels(
         title: l.loadoutTitle,
@@ -596,14 +586,6 @@ final class Labels {
         cancel: l.commonCancel,
         retry: l.commonRetry,
         percent: fmt.percent,
-      );
-
-  OnboardingLabels onboarding() => OnboardingLabels(
-        appName: l.appName,
-        promise: l.onbPromise,
-        languageHeader: l.onbLanguageHeader,
-        play: l.commonPlay,
-        selected: l.commonSelected,
       );
 
   AppLanguageLabels appLanguage(String currentLanguageName) => AppLanguageLabels(

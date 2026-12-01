@@ -79,7 +79,14 @@ class NavBar extends StatelessWidget {
         child: Row(
           children: <Widget>[
             if (leading != null)
-              brandLeading ? Flexible(child: leading!) : leading!,
+              if (brandLeading && title == null)
+                Expanded(
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: leading!),
+                )
+              else if (brandLeading)
+                Flexible(child: leading!)
+              else
+                leading!,
             if (title != null) ...<Widget>[
               SizedBox(width: leading != null && !brandLeading ? Sp.sm : Sp.md),
               Expanded(
@@ -93,7 +100,7 @@ class NavBar extends StatelessWidget {
                   ),
                 ),
               ),
-            ] else
+            ] else if (!(brandLeading && leading != null))
               const Spacer(),
             for (final Widget action in actions) ...<Widget>[
               const SizedBox(width: Sp.sm),

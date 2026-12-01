@@ -15,7 +15,7 @@ import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/providers/daily_provider.dart';
 import 'package:tehillah/providers/feedback_provider.dart';
 import 'package:tehillah/screens/daily_bread_screen.dart';
-import 'package:tehillah/screens/stage_intro_screen.dart';
+import 'package:tehillah/screens/intro_models.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/widgets/ad_slot.dart';
 

@@ -5,6 +5,7 @@ import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/start_play.dart';
 import 'package:tehillah/core/catalog/stage_catalog.dart';
 import 'package:tehillah/core/logic/progression_rules.dart';
 import 'package:tehillah/core/models/match_config.dart';
@@ -48,14 +49,14 @@ class JourneyPage extends StatelessWidget {
           ],
           onStage: (int id) {
             final StageDef stage = PlayFlow.stageById(id);
-            unawaited(Navigator.of(context).pushNamed(
-              AppRoutes.intro,
-              arguments: IntroArgs(
+            startPlay(
+              context,
+              IntroArgs(
                 mode: MatchMode.journey,
                 stageId: id,
                 round: ProgressionRules.suggestedRound(progress, stage),
               ),
-            ));
+            );
           },
           onBack: () => Navigator.of(context).pop(),
           bottom: AdSlot(

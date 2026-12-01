@@ -6,7 +6,7 @@ import 'package:tehillah/core/models/verse.dart';
 import 'package:tehillah/l10n/labels.dart';
 import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/providers/feedback_provider.dart';
-import 'package:tehillah/screens/stage_intro_screen.dart';
+import 'package:tehillah/screens/intro_models.dart';
 
 /// A bundled verse as the screens show it, with "Read the chapter" opening the
 /// reader at that verse and "Share" handing the text to the system share sheet.

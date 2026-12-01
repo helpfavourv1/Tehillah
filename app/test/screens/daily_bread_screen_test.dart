@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tehillah/screens/daily_bread_screen.dart';
-import 'package:tehillah/screens/stage_intro_screen.dart';
+import 'package:tehillah/screens/intro_models.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/theme/tokens.dart';
 import 'package:tehillah/widgets/app_chip.dart';

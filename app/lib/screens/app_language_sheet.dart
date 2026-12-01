@@ -1,8 +1,15 @@
 import 'package:flutter/widgets.dart';
-import 'package:tehillah/screens/onboarding_screen.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/widgets/app_card.dart';
 import 'package:tehillah/widgets/app_row.dart';
+
+/// One choosable interface language, named in its own language.
+final class LanguageChoice {
+  const LanguageChoice({required this.code, required this.name});
+
+  final String code;
+  final String name;
+}
 
 final class AppLanguageLabels {
   const AppLanguageLabels({
@@ -34,7 +41,7 @@ class AppLanguageSheet extends StatelessWidget {
   });
 
   final AppLanguageLabels labels;
-  final List<OnboardingLanguage> languages;
+  final List<LanguageChoice> languages;
   final String? selectedCode;
 
   /// Null means follow the device.
@@ -55,7 +62,7 @@ class AppLanguageSheet extends StatelessWidget {
                 selectedCode == null ? '${labels.followDevice}. ${labels.selected}' : labels.followDevice,
             onTap: () => onPick(null),
           ),
-          for (final OnboardingLanguage l in languages)
+          for (final LanguageChoice l in languages)
             AppRow(
               label: l.name,
               leading: l.code == selectedCode ? AppIcons.check : null,

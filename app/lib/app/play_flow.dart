@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:tehillah/app/play_args.dart';
+import 'package:tehillah/app/router.dart';
 import 'package:tehillah/core/catalog/stage_catalog.dart';
 import 'package:tehillah/core/logic/date_key.dart';
 import 'package:tehillah/core/logic/mode_rules.dart';
@@ -49,6 +50,20 @@ abstract final class PlayFlow {
     final int r = ProgressionRules.nextJerichoRound(progress);
     return r > ModeRules.jerichoRounds ? 1 : r;
   }
+
+  /// What "play" means right now: the next Journey match, or a friendly once
+  /// every stage is cleared.
+  static IntroArgs continueArgs(Progress progress) {
+    final next = ProgressionRules.nextJourneyMatch(progress);
+    if (next == null) {
+      return const IntroArgs(mode: MatchMode.friendly);
+    }
+    return IntroArgs(mode: MatchMode.journey, stageId: next.stage.id, round: next.round);
+  }
+
+  /// Where a finished or abandoned match of [mode] comes back to.
+  static String returnRouteFor(MatchMode mode) =>
+      mode == MatchMode.journey ? AppRoutes.journey : AppRoutes.modes;
 
   /// The match for [args], or null for a mode that is not a plain match
   /// (Sling and Stone, Daily Bread, or a Journey stage that does not exist).

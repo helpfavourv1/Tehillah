@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tehillah/core/models/license_notice.dart';
 import 'package:tehillah/core/ports/billing_port.dart';
 import 'package:tehillah/screens/licenses_screen.dart';
-import 'package:tehillah/screens/onboarding_screen.dart';
 import 'package:tehillah/screens/upgrade_screen.dart';
 import 'package:tehillah/theme/app_icon.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
@@ -12,14 +11,6 @@ import '../support/test_surface.dart';
 import '../support/widget_harness.dart';
 
 String _buyWith(String p) => 'Remove ads, $p';
-
-const OnboardingLabels onLabels = OnboardingLabels(
-  appName: 'Tehillah Soccer',
-  promise: 'Penalty shootouts with a verse for every kick',
-  languageHeader: 'Language',
-  play: 'Play',
-  selected: 'Selected',
-);
 
 const UpgradeLabels upLabels = UpgradeLabels(
   title: 'Remove ads',
@@ -66,69 +57,6 @@ Widget upgrade(
 }
 
 void main() {
-  group('OnboardingScreen', () {
-    const List<OnboardingLanguage> langs = <OnboardingLanguage>[
-      OnboardingLanguage(code: 'en', name: 'English'),
-      OnboardingLanguage(code: 'es', name: 'Español'),
-      OnboardingLanguage(code: 'ar', name: 'العربية'),
-    ];
-
-    Widget build(List<String> log, {String selected = 'en'}) => harness(
-          OnboardingScreen(
-            labels: onLabels,
-            languages: langs,
-            selectedCode: selected,
-            onLanguage: (String c) => log.add('lang:$c'),
-            onPlay: () => log.add('play'),
-          ),
-        );
-
-    testWidgets('shows the brand once, the promise and every language', (WidgetTester tester) async {
-      await tester.pumpWidget(build(<String>[]));
-      expect(find.text('Tehillah Soccer'), findsOneWidget);
-      expect(find.text('Penalty shootouts with a verse for every kick'), findsOneWidget);
-      expect(find.text('English'), findsOneWidget);
-      expect(find.text('Español'), findsOneWidget);
-    });
-
-    testWidgets('the chosen language carries a check and is announced', (WidgetTester tester) async {
-      await tester.pumpWidget(build(<String>[], selected: 'es'));
-      expect(find.bySemanticsLabel('Español. Selected'), findsOneWidget);
-      expect(
-        find.byWidgetPredicate((Widget w) => w is AppIcon && w.symbol == AppIcons.check),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('choosing a language and Play report', (WidgetTester tester) async {
-      useSurface(tester);
-      final List<String> log = <String>[];
-      await tester.pumpWidget(build(log));
-      await tester.tap(find.text('Español'));
-      await tester.tap(find.text('Play'));
-      expect(log, <String>['lang:es', 'play']);
-    });
-
-    testWidgets('Play stays on screen at 3x text on a small phone', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        harness(
-          OnboardingScreen(
-            labels: onLabels,
-            languages: langs,
-            selectedCode: 'en',
-            onLanguage: (String c) {},
-            onPlay: () {},
-          ),
-          textScale: 3,
-          size: const Size(320, 568),
-          direction: TextDirection.rtl,
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      expect(tester.getRect(find.text('Play')).bottom, lessThanOrEqualTo(568));
-    });
-  });
-
   group('UpgradeScreen', () {
     testWidgets('not owned shows Buy with the price and Restore', (WidgetTester tester) async {
       useSurface(tester);

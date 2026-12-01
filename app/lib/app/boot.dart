@@ -201,14 +201,12 @@ void _applySettings(AppServices s) {
 }
 
 /// Work that must not hold up the first frame: remote flags, the store's
-/// purchase list, consent for people who already finished onboarding, and the
-/// reminder schedule. Every call is safe to run unawaited.
+/// purchase list, the ad-consent refresh (which shows the platform's form where
+/// the law requires one), the sounds and the menu music. Every call is safe to run unawaited.
 void startBackgroundWork(AppServices s) {
   unawaited(s.flags.refresh());
   unawaited(s.entitlement.start());
   unawaited(s.audio.preload());
   unawaited(s.audio.startMenuLoop());
-  if (s.settings.value.onboardingDone) {
-    unawaited(s.consent.refreshOnLaunch());
-  }
+  unawaited(s.consent.refreshOnLaunch());
 }

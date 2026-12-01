@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tehillah/core/models/settings_model.dart';
 import 'package:tehillah/screens/app_language_sheet.dart';
-import 'package:tehillah/screens/onboarding_screen.dart';
 import 'package:tehillah/screens/reminder_time_sheet.dart';
 import 'package:tehillah/screens/settings_screen.dart';
 
@@ -293,9 +292,9 @@ void languageSheetTests() {
       followDeviceDetail: 'Currently English',
       selected: 'Selected',
     );
-    const List<OnboardingLanguage> langs = <OnboardingLanguage>[
-      OnboardingLanguage(code: 'en', name: 'English'),
-      OnboardingLanguage(code: 'he', name: 'עברית'),
+    const List<LanguageChoice> langs = <LanguageChoice>[
+      LanguageChoice(code: 'en', name: 'English'),
+      LanguageChoice(code: 'he', name: 'עברית'),
     ];
 
     Widget build(String? selected, List<String?> log) => harness(

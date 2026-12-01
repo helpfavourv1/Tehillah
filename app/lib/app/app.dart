@@ -5,7 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:tehillah/app/boot.dart';
 import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/locale_codes.dart';
+import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/start_play.dart';
 import 'package:tehillah/app/storage_notices.dart';
 import 'package:tehillah/app/theme_fade.dart';
 import 'package:tehillah/core/config/app_config.dart';
@@ -32,8 +34,16 @@ class TehillahApp extends StatefulWidget {
 }
 
 class _TehillahAppState extends State<TehillahApp> {
-  late final String _initialRoute =
-      widget.services.settings.value.onboardingDone ? AppRoutes.home : AppRoutes.onboarding;
+  /// The menu underneath, the pitch on top: the player lands on a match that
+  /// is ready to kick, and the menu is one step back.
+  List<Route<Object?>> _initialRoutes(String _) {
+    final MatchArgs? kickoff = kickoffArgs(widget.services);
+    return <Route<Object?>>[
+      onGenerateRoute(const RouteSettings(name: AppRoutes.home))!,
+      if (kickoff != null)
+        onGenerateRoute(RouteSettings(name: AppRoutes.match, arguments: kickoff))!,
+    ];
+  }
 
   @override
   void initState() {
@@ -63,7 +73,7 @@ class _TehillahAppState extends State<TehillahApp> {
               GlobalWidgetsLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            initialRoute: _initialRoute,
+            onGenerateInitialRoutes: _initialRoutes,
             onGenerateRoute: onGenerateRoute,
             onUnknownRoute: onUnknownRoute,
             pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>

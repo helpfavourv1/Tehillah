@@ -5,6 +5,7 @@ import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/start_play.dart';
 import 'package:tehillah/core/logic/mode_rules.dart';
 import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/core/models/progress.dart';
@@ -84,7 +85,7 @@ class ModesPage extends StatelessWidget {
               case MatchMode.jericho:
               case MatchMode.sevenDays:
               case MatchMode.slingAndStone:
-                unawaited(nav.pushNamed(AppRoutes.intro, arguments: IntroArgs(mode: mode)));
+                startPlay(context, IntroArgs(mode: mode));
             }
           },
           onBack: () => Navigator.of(context).pop(),

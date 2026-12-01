@@ -5,17 +5,27 @@ import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/router.dart';
 import 'package:tehillah/core/logic/date_key.dart';
+import 'package:tehillah/core/logic/mode_rules.dart';
+import 'package:tehillah/core/logic/reward_rules.dart';
 import 'package:tehillah/core/models/kick_record.dart';
 import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/core/models/settings_model.dart';
+import 'package:tehillah/core/models/stage_def.dart';
+import 'package:tehillah/core/ports/ads_port.dart';
 import 'package:tehillah/core/ports/audio_port.dart';
 import 'package:tehillah/core/ports/haptics_port.dart';
 import 'package:tehillah/game/match_controller.dart';
 import 'package:tehillah/game/tehillah_game.dart';
+import 'package:tehillah/l10n/labels.dart';
+import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/providers/app_scope.dart';
+import 'package:tehillah/providers/feedback_provider.dart';
 import 'package:tehillah/providers/progress_provider.dart';
+import 'package:tehillah/screens/kickoff_banner.dart';
 import 'package:tehillah/screens/match_screen.dart';
 import 'package:tehillah/theme/app_theme.dart';
+import 'package:tehillah/theme/icon_aliases.dart';
+import 'package:tehillah/widgets/app_chip.dart';
 
 /// Owns one match: the game, the controller, the sounds, and the moment the
 /// result is recorded. The result is written exactly once, when the whistle
@@ -35,6 +45,10 @@ class _MatchPageState extends State<MatchPage> {
   AppServices? _services;
   int _lastVersion = -1;
   bool _finished = false;
+  late MatchConfig _config = widget.args.config;
+  late bool _briefing = widget.args.briefing;
+  bool _extraSelah = false;
+  bool _rewarding = false;
 
   @override
   void didChangeDependencies() {
@@ -48,7 +62,7 @@ class _MatchPageState extends State<MatchPage> {
     _game = game;
     _controller = MatchController(match: s.match, world: game.scene);
     unawaited(s.audio.stopMenuLoop());
-    s.match.start(widget.args.config);
+    s.match.start(_config);
     _lastVersion = s.match.value.version;
     s.match.addListener(_onMatch);
   }
@@ -116,6 +130,77 @@ class _MatchPageState extends State<MatchPage> {
     ));
   }
 
+  void _kickOff() {
+    if (!_briefing || !mounted) {
+      return;
+    }
+    setState(() => _briefing = false);
+    _controller?.resume();
+  }
+
+  Future<void> _watchForSelah(AppServices s, Labels labels) async {
+    if (_rewarding) {
+      return;
+    }
+    setState(() => _rewarding = true);
+    final RewardResult result = await s.ads.showRewarded();
+    if (!mounted) {
+      return;
+    }
+    switch (result) {
+      case RewardResult.earned:
+        _extraSelah = true;
+        _config = RewardRules.withExtraSelah(_config);
+        s.match.start(_config);
+      case RewardResult.dismissed:
+        break;
+      case RewardResult.unavailable:
+        s.feedback.show(labels.l.adRewardUnavailable, tone: FeedbackTone.info);
+    }
+    setState(() => _rewarding = false);
+  }
+
+  List<KickoffFact> _facts(Labels labels, StageDef? stage) {
+    return <KickoffFact>[
+      if (stage != null && stage.isBoss)
+        KickoffFact(label: labels.l.journeyBoss, icon: AppIcons.medal, tone: ChipTone.warning),
+      if (_config.wind != 0) KickoffFact(label: labels.l.factWind, icon: AppIcons.info),
+      if (_config.kicksPerSide != 5)
+        KickoffFact(label: labels.l.factKicks(_config.kicksPerSide), icon: AppIcons.ball),
+    ];
+  }
+
+  Widget _kickoff(AppServices s, Labels labels) {
+    final MatchMode mode = _config.mode;
+    final int? stageId = _config.stageId;
+    final StageDef? stage = stageId == null ? null : PlayFlow.stageById(stageId);
+    final String? roundLabel = switch (mode) {
+      MatchMode.journey when stage != null => labels.l.modeValueRound(_config.round, stage.rounds),
+      MatchMode.jericho => labels.l.modeValueRound(_config.round, ModeRules.jerichoRounds),
+      MatchMode.sevenDays => labels.l.modeValueDay(_config.round, ModeRules.sevenDaysLength),
+      _ => null,
+    };
+    final bool offerSelah = !_extraSelah &&
+        mode != MatchMode.watchman &&
+        RewardRules.canOfferExtraSelah(_config) &&
+        s.ads.value.rewardedReady;
+    final bool quick = mode == MatchMode.journey || mode == MatchMode.friendly;
+    return KickoffBanner(
+      labels: labels.kickoff(),
+      title: stage != null ? labels.stageName(stage.nameKey) : labels.modeName(mode),
+      roundLabel: roundLabel,
+      opponentName: _config.opponent.name,
+      opponentTeam: _config.opponent.team,
+      facts: _facts(labels, stage),
+      rules: quick ? const <String>[] : labels.modeRules(mode),
+      rewardLabel: offerSelah ? labels.l.adRewardExtraSelah : null,
+      onReward: offerSelah ? () => unawaited(_watchForSelah(s, labels)) : null,
+      autoStartAfter: quick ? const Duration(milliseconds: 2400) : null,
+      holdTimer: _rewarding,
+      onStart: _kickOff,
+    );
+  }
+
   void _quit() {
     final AppServices s = _services!;
     s.match.abandon();
@@ -133,7 +218,7 @@ class _MatchPageState extends State<MatchPage> {
       return const SizedBox.shrink();
     }
     return ListenableBuilder(
-      listenable: s.settings,
+      listenable: Listenable.merge(<Listenable>[s.settings, s.ads]),
       builder: (BuildContext context, Widget? child) {
         final InputScheme scheme = s.settings.value.inputScheme;
         return MatchScreen(
@@ -145,6 +230,7 @@ class _MatchPageState extends State<MatchPage> {
           onFinished: _finish,
           onQuit: _quit,
           onFlickRejected: () => unawaited(s.haptics.play(HapticKind.error)),
+          overlay: _briefing ? _kickoff(s, labelsOf(context)) : null,
         );
       },
     );

@@ -5,6 +5,7 @@ import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/start_play.dart';
 import 'package:tehillah/app/verse_intro.dart';
 import 'package:tehillah/core/catalog/achievement_catalog.dart';
 import 'package:tehillah/core/logic/rating_rules.dart';
@@ -19,7 +20,7 @@ import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/providers/feedback_provider.dart';
 import 'package:tehillah/providers/progress_provider.dart';
 import 'package:tehillah/screens/result_screen.dart';
-import 'package:tehillah/screens/stage_intro_screen.dart';
+import 'package:tehillah/screens/intro_models.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/widgets/app_chip.dart';
 
@@ -94,17 +95,14 @@ class _ResultPageState extends State<ResultPage> {
     };
     unawaited(_nav.pushReplacementNamed(
       AppRoutes.match,
-      arguments: MatchArgs(config: next, returnTo: widget.args.returnTo),
+      arguments: MatchArgs(config: next, returnTo: widget.args.returnTo, briefing: false),
     ));
   }
 
   void _nextRound(StageDef stage, int round) {
-    final NavigatorState nav = _nav;
+    final BuildContext context = this.context;
     _backToList();
-    unawaited(nav.pushNamed(
-      AppRoutes.intro,
-      arguments: IntroArgs(mode: MatchMode.journey, stageId: stage.id, round: round + 1),
-    ));
+    startPlay(context, IntroArgs(mode: MatchMode.journey, stageId: stage.id, round: round + 1));
   }
 
   Future<void> _rewardedRetry(AppServices s, Labels labels) async {

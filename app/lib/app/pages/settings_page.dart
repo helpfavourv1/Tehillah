@@ -14,7 +14,6 @@ import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/providers/daily_provider.dart';
 import 'package:tehillah/providers/feedback_provider.dart';
 import 'package:tehillah/screens/app_language_sheet.dart';
-import 'package:tehillah/screens/onboarding_screen.dart';
 import 'package:tehillah/screens/reminder_time_sheet.dart';
 import 'package:tehillah/screens/settings_screen.dart';
 import 'package:tehillah/widgets/ad_slot.dart';
@@ -76,9 +75,9 @@ class SettingsPage extends StatelessWidget {
       barrierLabel: labels.l.commonClose,
       builder: (BuildContext c) => AppLanguageSheet(
         labels: labels.appLanguage(LanguageNames.of(_deviceLanguage())),
-        languages: <OnboardingLanguage>[
+        languages: <LanguageChoice>[
           for (final ({String code, String name}) l in LanguageNames.all)
-            OnboardingLanguage(code: l.code, name: l.name),
+            LanguageChoice(code: l.code, name: l.name),
         ],
         selectedCode: s.settings.value.appLocale == null ? null : current,
         onPick: (String? code) {

@@ -65,6 +65,7 @@ class MatchScreen extends StatefulWidget {
     required this.onQuit,
     super.key,
     this.onFlickRejected,
+    this.overlay,
   });
 
   final MatchScreenLabels labels;
@@ -77,6 +78,11 @@ class MatchScreen extends StatefulWidget {
 
   /// A swipe that was too short or the wrong way; the caller may say so.
   final VoidCallback? onFlickRejected;
+
+  /// Laid over everything while the match waits for the first kick (the
+  /// line-up card). The match is held paused while it is up, and the system
+  /// back gesture leaves the match instead of opening the pause sheet.
+  final Widget? overlay;
 
   @override
   State<MatchScreen> createState() => _MatchScreenState();
@@ -92,6 +98,9 @@ class _MatchScreenState extends State<MatchScreen> {
     _strategy = _buildStrategy();
     widget.controller.onMatchFinished = widget.onFinished;
     widget.controller.attach(input: _strategy);
+    if (widget.overlay != null) {
+      widget.controller.pause();
+    }
   }
 
   @override
@@ -198,7 +207,12 @@ class _MatchScreenState extends State<MatchScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (!didPop) {
+        if (didPop) {
+          return;
+        }
+        if (widget.overlay != null) {
+          widget.onQuit();
+        } else {
           unawaited(_pause());
         }
       },
@@ -229,6 +243,7 @@ class _MatchScreenState extends State<MatchScreen> {
                     enabled: widget.controller.inputEnabled.value,
                   ),
                 ),
+                if (widget.overlay != null) widget.overlay!,
               ],
             );
           },

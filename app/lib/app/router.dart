@@ -3,13 +3,11 @@ import 'package:tehillah/app/pages/achievements_page.dart';
 import 'package:tehillah/app/pages/bookmarks_page.dart';
 import 'package:tehillah/app/pages/daily_page.dart';
 import 'package:tehillah/app/pages/home_page.dart';
-import 'package:tehillah/app/pages/intro_page.dart';
 import 'package:tehillah/app/pages/journey_page.dart';
 import 'package:tehillah/app/pages/licenses_page.dart';
 import 'package:tehillah/app/pages/loadout_page.dart';
 import 'package:tehillah/app/pages/match_page.dart';
 import 'package:tehillah/app/pages/modes_page.dart';
-import 'package:tehillah/app/pages/onboarding_page.dart';
 import 'package:tehillah/app/pages/reader_page.dart';
 import 'package:tehillah/app/pages/reader_search_page.dart';
 import 'package:tehillah/app/pages/result_page.dart';
@@ -24,7 +22,6 @@ import 'package:tehillah/theme/tokens.dart';
 /// Every route name in the app, in one place.
 abstract final class AppRoutes {
   static const String home = '/';
-  static const String onboarding = '/onboarding';
   static const String journey = '/journey';
   static const String modes = '/modes';
   static const String daily = '/daily';
@@ -32,7 +29,6 @@ abstract final class AppRoutes {
   static const String achievements = '/achievements';
   static const String settings = '/settings';
   static const String loadout = '/loadout';
-  static const String intro = '/intro';
   static const String match = '/match';
   static const String result = '/result';
   static const String sling = '/sling';
@@ -72,8 +68,6 @@ PageRoute<T> appRoute<T>(RouteSettings settings, WidgetBuilder builder) {
 /// Builds the route for [settings], or null for a name the app does not own.
 Route<Object?>? onGenerateRoute(RouteSettings settings) {
   switch (settings.name) {
-    case AppRoutes.onboarding:
-      return appRoute<Object?>(settings, (BuildContext c) => const OnboardingPage());
     case AppRoutes.journey:
       return appRoute<Object?>(settings, (BuildContext c) => const JourneyPage());
     case AppRoutes.modes:
@@ -84,11 +78,6 @@ Route<Object?>? onGenerateRoute(RouteSettings settings) {
       return appRoute<Object?>(settings, (BuildContext c) => const LoadoutPage());
     case AppRoutes.daily:
       return appRoute<Object?>(settings, (BuildContext c) => const DailyPage());
-    case AppRoutes.intro:
-      final Object? intro = settings.arguments;
-      return intro is IntroArgs
-          ? appRoute<Object?>(settings, (BuildContext c) => IntroPage(args: intro))
-          : null;
     case AppRoutes.match:
       final Object? match = settings.arguments;
       return match is MatchArgs
