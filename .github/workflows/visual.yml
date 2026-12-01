@@ -1,0 +1,48 @@
+name: Visual snapshots
+
+# Manual only. Draws the match scene at set moments with the real renderer and
+# publishes the pictures as release assets so they can be looked at. Never add a
+# push trigger here.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or commit to draw"
+        required: false
+        default: "ci-analyser"
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Draw the scene
+        working-directory: app
+        env:
+          TEHILLAH_SHOTS: ${{ runner.temp }}/shots
+        run: |
+          flutter pub get
+          flutter test test/visual/scene_snapshot_test.dart
+
+      - name: Publish the pictures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="visual-${{ github.run_number }}"
+          gh release create "$tag" --prerelease --title "Pictures $tag" --notes "Scene snapshots from ${{ inputs.ref }}" "$RUNNER_TEMP"/shots/*.png
