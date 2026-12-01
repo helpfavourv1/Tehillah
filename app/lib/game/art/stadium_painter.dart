@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/painting.dart';
+import 'package:flutter/painting.dart' hide Gradient;
 import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/tuning.dart';
 import 'package:tehillah/theme/tokens.dart';
