@@ -32,14 +32,14 @@ abstract final class Tuning {
 
   // ---- Camera: behind the shooter, looking at the goal --------------------
 
-  static const double cameraZ = 16;
-  static const double cameraHeight = 2;
+  static const double cameraZ = 19;
+  static const double cameraHeight = 2.6;
 
   /// Anything closer than this to the camera is not drawn.
   static const double nearPlane = 0.8;
 
   /// Where the goal's foot sits on screen, as a fraction of the height.
-  static const double goalBaseFracPortrait = 0.30;
+  static const double goalBaseFracPortrait = 0.44;
   static const double goalBaseFracLandscape = 0.28;
 
   /// The widest the goal may be, as a fraction of the screen width.
@@ -53,18 +53,21 @@ abstract final class Tuning {
 
   // ---- Shooter -------------------------------------------------------------
 
-  static const double runUpStartZ = 13;
+  static const double runUpStartZ = 13.5;
   static const double strikeZ = 11.7;
 
   /// The shooter stands to the left of the ball so the goal stays in view.
   static const double shooterX = -0.9;
   static const double shooterHeight = 1.8;
-  static const double runUpSeconds = 0.55;
-  static const double strikeSeconds = 0.14;
+  static const double runUpSeconds = 0.75;
+  static const double strikeSeconds = 0.20;
 
   // ---- Ball ----------------------------------------------------------------
 
   static const double ballRadius = 0.11;
+
+  /// The ball is drawn this many times its real size so it reads on a phone.
+  static const double ballDrawScale = 1.45;
 
   /// Flight time from the spot to the goal line at full and at no power.
   static const double fastFlightSeconds = 0.45;

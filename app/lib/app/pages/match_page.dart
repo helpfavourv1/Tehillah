@@ -59,6 +59,7 @@ class _MatchPageState extends State<MatchPage> {
     final AppServices s = AppScope.of(context);
     _services = s;
     final TehillahGame game = TehillahGame(palette: AppTheme.of(context).palette);
+    game.appearanceSeed = _config.seed;
     _game = game;
     _controller = MatchController(match: s.match, world: game.scene);
     unawaited(s.audio.stopMenuLoop());

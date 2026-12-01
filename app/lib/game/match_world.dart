@@ -5,6 +5,7 @@ import 'package:tehillah/core/models/kick_record.dart';
 import 'package:tehillah/core/models/match_side.dart';
 import 'package:tehillah/core/models/shot_outcome.dart';
 import 'package:tehillah/game/geometry/keeper_motion.dart';
+import 'package:tehillah/game/art/poses.dart';
 import 'package:tehillah/game/geometry/kick_timeline.dart';
 import 'package:tehillah/game/geometry/shot_trajectory.dart';
 import 'package:tehillah/game/tuning.dart';
@@ -45,6 +46,13 @@ class MatchWorld extends Component {
   /// Who stands at the ball between kicks.
   MatchSide idleShooter = MatchSide.player;
 
+  /// Picks the faces, hair and kits of the figures; the match seed.
+  int appearanceSeed = 0;
+
+  /// Seconds the scene has been alive, for small idle motion. Stays 0 under
+  /// Reduce Motion.
+  double clock = 0;
+
   KickScript? _script;
   double _elapsed = 0;
 
@@ -78,6 +86,9 @@ class MatchWorld extends Component {
   @override
   void update(double dt) {
     super.update(dt);
+    if (!reduceMotion) {
+      clock += math.min(math.max(dt, 0), 0.1);
+    }
     final KickScript? s = _script;
     if (s == null) {
       return;
@@ -156,6 +167,51 @@ class MatchWorld extends Component {
       swing = math.min((_elapsed - t.strikeAt) / Tuning.strikeSeconds, 1);
     }
     return (x: Tuning.shooterX, z: z, swing: swing);
+  }
+
+  /// How far the run-up has gone, 0 to 1 (1 once the player is at the ball).
+  double get shooterRun {
+    final KickScript? s = _script;
+    return s == null ? 0 : s.timeline.runUpProgress(_elapsed);
+  }
+
+  /// How far the player has settled after the follow-through, 0 to 1.
+  double get shooterSettle {
+    final KickScript? s = _script;
+    if (s == null || _elapsed < s.timeline.flightStart) {
+      return 0;
+    }
+    return math.min((_elapsed - s.timeline.flightStart) / 0.5, 1);
+  }
+
+  /// How the shooter feels once the ball has reached the goal.
+  Mood get shooterMood {
+    final KickScript? s = _script;
+    if (s == null || _elapsed < s.timeline.contactAt) {
+      return Mood.none;
+    }
+    return s.result == ShotResult.goal ? Mood.celebrate : Mood.dejected;
+  }
+
+  /// How the keeper feels once the ball has reached the goal: pleased with a save.
+  Mood get keeperMood {
+    final KickScript? s = _script;
+    if (s == null || _elapsed < s.timeline.contactAt + 0.25) {
+      return Mood.none;
+    }
+    return s.result == ShotResult.saved ? Mood.celebrate : Mood.none;
+  }
+
+  /// Seconds since the ball arrived, for the mood poses (0 before).
+  double get moodTime => sinceContact;
+
+  /// How loud the crowd is, 1 at a goal and fading to 0 over a few seconds.
+  double get crowdEnergy {
+    final KickScript? s = _script;
+    if (s == null || reduceMotion || s.result != ShotResult.goal || _elapsed < s.timeline.contactAt) {
+      return 0;
+    }
+    return math.max(1 - s.timeline.sinceContact(_elapsed) / 2.6, 0);
   }
 
   /// Seconds since the ball reached the goal plane, 0 before.

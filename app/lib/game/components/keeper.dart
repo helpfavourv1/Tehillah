@@ -1,7 +1,10 @@
 import 'dart:ui';
 
-import 'package:tehillah/core/models/match_side.dart';
-import 'package:tehillah/game/components/figure.dart';
+import 'package:tehillah/game/art/body_pose.dart';
+import 'package:tehillah/game/art/player_look.dart';
+import 'package:tehillah/game/art/player_painter.dart';
+import 'package:tehillah/game/art/poses.dart';
+import 'package:tehillah/game/components/ground_shadow.dart';
 import 'package:tehillah/game/components/scene_layer.dart';
 import 'package:tehillah/game/geometry/keeper_motion.dart';
 import 'package:tehillah/game/geometry/pitch_projection.dart';
@@ -9,13 +12,8 @@ import 'package:tehillah/game/match_world.dart';
 import 'package:tehillah/game/tuning.dart';
 import 'package:tehillah/theme/tokens.dart';
 
-/// The kit colour a side wears: the player's side in the accent, the opponent
-/// in the quiet secondary text colour, so the two are told apart by more than
-/// position.
-Color kitFor(MatchSide side, AppPalette c) =>
-    side == MatchSide.player ? c.accent : c.textSecondary;
-
-/// The goalkeeper. Wears the colour of the side that is not kicking.
+/// The goalkeeper, facing the shooter: a ready crouch, then a dive to the place
+/// the rules chose.
 class Keeper extends SceneLayer {
   Keeper(this.scene) : super(priority: 20);
 
@@ -23,30 +21,32 @@ class Keeper extends SceneLayer {
 
   @override
   void paintScene(Canvas canvas, PitchProjection p, AppPalette c) {
-    final KeeperPose pose = scene.keeperPose;
-    final ScreenPoint? s = p.project(pose.x, pose.y, Tuning.keeperZ);
-    if (s == null) {
+    final KeeperPose k = scene.keeperPose;
+    final ScreenPoint? ground = p.project(0, 0, Tuning.keeperZ);
+    if (ground == null) {
       return;
     }
-    final ScreenPoint? ground = p.project(pose.x, 0, Tuning.keeperZ);
-    if (ground != null) {
-      FigurePainter.shadow(
-        canvas,
-        ground: Offset(ground.x, ground.y),
-        width: 0.9 * ground.scale,
-        color: c.scrim,
-      );
+    // The shadow follows the keeper along the ground and shrinks as he leaves it.
+    final ScreenPoint? under = p.project(k.x, 0, Tuning.keeperZ);
+    if (under != null) {
+      GroundShadow.paint(canvas, Offset(under.x, under.y), 0.6 * under.scale * (1 - 0.35 * k.stretch));
     }
-    FigurePainter.paint(
+    final BodyPose pose = Poses.keeper(
+      x: k.x,
+      y: k.y,
+      tilt: k.tilt,
+      stretch: k.stretch,
+      clock: scene.clock,
+      mood: scene.keeperMood,
+      moodTime: scene.moodTime,
+    );
+    PlayerPainter.paint(
       canvas,
-      hip: Offset(s.x, s.y),
-      scale: s.scale,
-      style: FigureStyle(
-        kit: kitFor(scene.shooterSide.other, c),
-        limb: c.textPrimary,
-        glove: c.pitchLine,
-      ),
-      pose: FigurePose(arms: pose.stretch, spread: pose.stretch, tilt: pose.tilt),
+      pose,
+      Art.keeper(seed: scene.appearanceSeed),
+      origin: Offset(ground.x, ground.y),
+      scale: ground.scale,
+      facing: Facing.toward,
     );
   }
 }

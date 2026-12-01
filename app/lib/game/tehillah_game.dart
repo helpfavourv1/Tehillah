@@ -1,8 +1,10 @@
 import 'package:flame/components.dart';
 import 'package:tehillah/game/components/ball.dart';
+import 'package:tehillah/game/components/crowd_life.dart';
 import 'package:tehillah/game/components/effects.dart';
 import 'package:tehillah/game/components/goal.dart';
 import 'package:tehillah/game/components/keeper.dart';
+import 'package:tehillah/game/components/officials.dart';
 import 'package:tehillah/game/components/pitch.dart';
 import 'package:tehillah/game/components/shooter.dart';
 import 'package:tehillah/game/match_world.dart';
@@ -22,6 +24,11 @@ class TehillahGame extends SceneGame {
 
   bool get reduceMotion => scene.reduceMotion;
 
+  /// Picks the faces and kits of the figures; call with the match seed.
+  set appearanceSeed(int value) {
+    scene.appearanceSeed = value;
+  }
+
   set reduceMotion(bool value) {
     scene.reduceMotion = value;
   }
@@ -32,6 +39,9 @@ class TehillahGame extends SceneGame {
     await addAll(<Component>[
       scene,
       Pitch(),
+      CrowdLife(scene),
+      Officials(scene, referee: false),
+      Officials(scene, referee: true),
       GoalNet(scene),
       Keeper(scene),
       GoalFrame(),
