@@ -200,13 +200,15 @@ void _applySettings(AppServices s) {
   s.settings.addListener(apply);
 }
 
-/// Work that must not hold up the first frame: remote flags, the store's
-/// purchase list, the ad-consent refresh (which shows the platform's form where
-/// the law requires one), the sounds and the menu music. Every call is safe to run unawaited.
+/// Work that must not hold up the first frame or the first kick: remote flags,
+/// the store's purchase list, the ad-consent refresh (which shows the platform's
+/// form where the law requires one) and the sounds. Each piece starts a little
+/// after the pitch is up, one at a time, so a cheap phone is never asked to do
+/// them together. The menu music is not started here: the app opens on the
+/// pitch, and the music starts when the player reaches the menu.
 void startBackgroundWork(AppServices s) {
-  unawaited(s.flags.refresh());
-  unawaited(s.entitlement.start());
-  unawaited(s.audio.preload());
-  unawaited(s.audio.startMenuLoop());
-  unawaited(s.consent.refreshOnLaunch());
+  Timer(const Duration(milliseconds: 600), () => unawaited(s.audio.preload()));
+  Timer(const Duration(milliseconds: 1800), () => unawaited(s.flags.refresh()));
+  Timer(const Duration(milliseconds: 2400), () => unawaited(s.entitlement.start()));
+  Timer(const Duration(milliseconds: 3000), () => unawaited(s.consent.refreshOnLaunch()));
 }

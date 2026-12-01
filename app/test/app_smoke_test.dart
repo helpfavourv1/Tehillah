@@ -20,6 +20,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(MatchPage), findsOneWidget);
       expect(find.byType(KickoffBanner), findsOneWidget);
+      // Let the staggered start-up work run so no timer is left pending.
+      await tester.pump(const Duration(seconds: 4));
       await tester.pumpWidget(const SizedBox());
       errors.dispose();
     });
