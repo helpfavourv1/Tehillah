@@ -6,7 +6,6 @@ import 'package:tehillah/core/models/language_names.dart';
 import 'package:tehillah/core/models/settings_model.dart';
 import 'package:tehillah/l10n/labels.dart';
 import 'package:tehillah/providers/app_scope.dart';
-import 'package:tehillah/providers/feedback_provider.dart';
 import 'package:tehillah/providers/pack_provider.dart';
 import 'package:tehillah/screens/download_prompt_sheet.dart';
 import 'package:tehillah/widgets/bottom_sheet.dart';

@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:tehillah/core/catalog/stage_catalog.dart';
 import 'package:tehillah/core/logic/match_engine.dart';
 import 'package:tehillah/core/logic/progression_rules.dart';
-import 'package:tehillah/core/models/keeper_profile.dart';
 import 'package:tehillah/core/models/kick_record.dart';
 import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/core/models/match_side.dart';

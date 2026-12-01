@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/app/router.dart';
-import 'package:tehillah/core/logic/progression_rules.dart';
 import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/providers/app_scope.dart';
 

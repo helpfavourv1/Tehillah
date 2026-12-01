@@ -19,8 +19,8 @@ import 'package:tehillah/l10n/labels.dart';
 import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/providers/feedback_provider.dart';
 import 'package:tehillah/providers/progress_provider.dart';
-import 'package:tehillah/screens/result_screen.dart';
 import 'package:tehillah/screens/intro_models.dart';
+import 'package:tehillah/screens/result_screen.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/widgets/app_chip.dart';
 
