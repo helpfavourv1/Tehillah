@@ -24,6 +24,7 @@ final class SettingsLabels {
     required this.language,
     required this.play,
     required this.inputScheme,
+    required this.inputAim,
     required this.inputFlick,
     required this.inputTiming,
     required this.sound,
@@ -65,6 +66,7 @@ final class SettingsLabels {
   final String language;
   final String play;
   final String inputScheme;
+  final String inputAim;
   final String inputFlick;
   final String inputTiming;
   final String sound;
@@ -251,6 +253,7 @@ class SettingsScreen extends StatelessWidget {
               SegmentedControl<InputScheme>(
                 semanticLabel: labels.inputScheme,
                 options: <SegmentOption<InputScheme>>[
+                  SegmentOption<InputScheme>(value: InputScheme.aim, label: labels.inputAim),
                   SegmentOption<InputScheme>(value: InputScheme.flick, label: labels.inputFlick),
                   SegmentOption<InputScheme>(
                     value: InputScheme.timingBar,

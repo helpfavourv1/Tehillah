@@ -28,6 +28,7 @@ const MatchHudLabels labels = MatchHudLabels(
   nerveFull: 'Overwhelmed',
   suddenDeath: 'Sudden death',
   promptShot: 'Swipe to shoot',
+  promptAim: 'Drag to aim',
   promptDive: 'Choose where to dive',
   promptWatch: 'Watch the kick',
   kickScored: 'Scored',

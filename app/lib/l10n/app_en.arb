@@ -806,5 +806,11 @@
   "feedbackReminderFailed": "The reminder could not be set. Try again.",
   "readerTitle": "Bible",
   "licPackage": "Open-source package",
-  "feedbackLinkFailed": "Could not open the link"
+  "feedbackLinkFailed": "Could not open the link",
+  "hudPromptAim": "Drag to aim · hold to charge · lift to kick",
+  "matchAimHint": "Drag to move the crosshair over the goal, hold to charge the power, lift your finger to kick.",
+  "matchPower": "Power",
+  "matchCurveLeft": "Curl the ball to the left",
+  "matchCurveRight": "Curl the ball to the right",
+  "setInputAim": "Aim"
 }

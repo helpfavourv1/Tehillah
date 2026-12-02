@@ -8,6 +8,7 @@ import 'package:tehillah/core/models/gear_def.dart';
 import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/core/models/verse_ref.dart';
 import 'package:tehillah/game/hud/match_hud.dart';
+import 'package:tehillah/game/input/aim_layer.dart';
 import 'package:tehillah/l10n/gen/app_localizations.dart';
 import 'package:tehillah/screens/achievements_screen.dart';
 import 'package:tehillah/screens/app_language_sheet.dart';
@@ -401,6 +402,7 @@ final class Labels {
         nerveFull: l.hudNerveFull,
         suddenDeath: l.hudSuddenDeath,
         promptShot: l.hudPromptShot,
+        promptAim: l.hudPromptAim,
         promptDive: l.hudPromptDive,
         promptWatch: l.hudPromptWatch,
         kickScored: l.hudKickScored,
@@ -421,6 +423,12 @@ final class Labels {
         hud: hud(),
         zoneLabel: zoneLabel,
         flickHint: l.matchFlickHint,
+        aim: AimLabels(
+          area: l.matchAimHint,
+          power: l.matchPower,
+          curveLeft: l.matchCurveLeft,
+          curveRight: l.matchCurveRight,
+        ),
         stopLabel: l.matchStop,
         pauseTitle: l.matchPauseTitle,
         resume: l.commonResume,
@@ -614,6 +622,7 @@ final class Labels {
         language: l.setLanguage,
         play: l.setPlay,
         inputScheme: l.setInputScheme,
+        inputAim: l.setInputAim,
         inputFlick: l.setInputFlick,
         inputTiming: l.setInputTiming,
         sound: l.setSound,

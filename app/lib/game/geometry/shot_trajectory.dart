@@ -17,10 +17,15 @@ typedef WorldPoint = ({double x, double y, double z});
 /// a post ends on the post or bar, a miss ends outside, a save ends in the
 /// keeper's hands. All functions are pure.
 abstract final class ShotTrajectory {
+  /// The same share of a half-goal that the rules move a full curve by.
+  static const double _curveShift = 0.30;
+
   /// Where the ball reaches the goal plane for [result].
   static GoalPoint targetFor(ShotParams params, ShotResult result) {
     final double sign = params.direction < 0 ? -1 : 1;
-    final double aimX = params.direction * Tuning.halfGoal;
+    // The ball is bent by the curve, so it ends where the rules put it.
+    final double endDirection = (params.direction + params.curve * _curveShift).clamp(-1.0, 1.0).toDouble();
+    final double aimX = endDirection * Tuning.halfGoal;
     final double aimY = params.elevation * Tuning.goalHeight;
     final double insideX = _clamp(aimX, -Tuning.halfGoal * 0.9, Tuning.halfGoal * 0.9);
     final double insideY = _clamp(aimY, 0.15, Tuning.goalHeight * 0.9);
@@ -56,7 +61,8 @@ abstract final class ShotTrajectory {
   /// The ball at progress [t] (0 at the spot, 1 at the goal plane).
   static WorldPoint flightAt(ShotParams params, GoalPoint target, double t) {
     final double u = _clamp(t, 0, 1);
-    final double bulge = params.curve * Tuning.curveBulge * math.sin(math.pi * u);
+    // A curling ball starts away from where it ends and bends back to it.
+    final double bulge = -params.curve * Tuning.curveBulge * math.sin(math.pi * u);
     final double arc =
         (Tuning.arcBase + Tuning.arcLift * params.elevation) * 4 * u * (1 - u);
     return (

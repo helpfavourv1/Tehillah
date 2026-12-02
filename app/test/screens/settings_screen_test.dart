@@ -22,6 +22,7 @@ const SettingsLabels labels = SettingsLabels(
   language: 'Language',
   play: 'Play',
   inputScheme: 'Kick control',
+  inputAim: 'Aim',
   inputFlick: 'Flick',
   inputTiming: 'Timing bar',
   sound: 'Sound effects',

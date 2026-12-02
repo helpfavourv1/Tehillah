@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
+import 'package:tehillah/core/input/aim_strategy.dart';
 import 'package:tehillah/core/input/flick_strategy.dart';
 import 'package:tehillah/core/input/shot_input_strategy.dart';
 import 'package:tehillah/core/input/timing_bar_strategy.dart';
@@ -11,6 +12,7 @@ import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/core/models/settings_model.dart';
 import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/hud/match_hud.dart';
+import 'package:tehillah/game/input/aim_layer.dart';
 import 'package:tehillah/game/input/dive_layer.dart';
 import 'package:tehillah/game/input/flick_layer.dart';
 import 'package:tehillah/game/input/timing_bar_layer.dart';
@@ -25,6 +27,7 @@ final class MatchScreenLabels {
     required this.hud,
     required this.zoneLabel,
     required this.flickHint,
+    required this.aim,
     required this.stopLabel,
     required this.pauseTitle,
     required this.resume,
@@ -38,6 +41,9 @@ final class MatchScreenLabels {
 
   /// What a screen reader says about the swipe area.
   final String flickHint;
+
+  /// The words for the aim and charge controls.
+  final AimLabels aim;
 
   /// What a screen reader says about the stop button of the timing bar.
   final String stopLabel;
@@ -128,6 +134,8 @@ class _MatchScreenState extends State<MatchScreen> {
       return null;
     }
     switch (widget.scheme) {
+      case InputScheme.aim:
+        return AimStrategy();
       case InputScheme.flick:
         return FlickStrategy();
       case InputScheme.timingBar:
@@ -171,6 +179,14 @@ class _MatchScreenState extends State<MatchScreen> {
     final ShotInputStrategy? strategy = _strategy;
     switch (view.prompt) {
       case KickPrompt.humanShot:
+        if (strategy is AimStrategy) {
+          return AimLayer(
+            strategy: strategy,
+            projection: projection,
+            labels: labels.aim,
+            onRejected: widget.onFlickRejected,
+          );
+        }
         if (strategy is FlickStrategy) {
           return FlickLayer(
             strategy: strategy,
@@ -241,6 +257,7 @@ class _MatchScreenState extends State<MatchScreen> {
                     onPause: () => unawaited(_pause()),
                     onSelah: widget.controller.useSelah,
                     enabled: widget.controller.inputEnabled.value,
+                    aimPrompt: widget.scheme == InputScheme.aim,
                   ),
                 ),
                 if (widget.overlay != null) widget.overlay!,

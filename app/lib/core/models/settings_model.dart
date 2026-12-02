@@ -7,7 +7,7 @@ enum ThemeChoice { system, light, dark }
 enum ReaderTheme { light, dark, sepia }
 
 /// How a kick is aimed.
-enum InputScheme { flick, timingBar }
+enum InputScheme { aim, flick, timingBar }
 
 /// User settings. Reading is forgiving: a missing or invalid field falls back
 /// to its default, so one bad value never costs the user the other settings.
@@ -17,7 +17,7 @@ final class SettingsModel {
     this.readerTheme = ReaderTheme.light,
     this.appLocale,
     this.readerLocale = 'en',
-    this.inputScheme = InputScheme.flick,
+    this.inputScheme = InputScheme.aim,
     this.soundOn = true,
     this.musicOn = true,
     this.hapticsOn = true,

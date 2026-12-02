@@ -29,6 +29,7 @@ final class MatchHudLabels {
     required this.nerveFull,
     required this.suddenDeath,
     required this.promptShot,
+    required this.promptAim,
     required this.promptDive,
     required this.promptWatch,
     required this.kickScored,
@@ -50,6 +51,9 @@ final class MatchHudLabels {
   final String nerveFull;
   final String suddenDeath;
   final String promptShot;
+
+  /// The prompt when the player aims and charges.
+  final String promptAim;
   final String promptDive;
   final String promptWatch;
 
@@ -70,6 +74,7 @@ class MatchHud extends StatelessWidget {
     required this.onSelah,
     super.key,
     this.enabled = true,
+    this.aimPrompt = false,
   });
 
   final MatchView view;
@@ -82,6 +87,9 @@ class MatchHud extends StatelessWidget {
   /// False while a kick is playing: Selah is dimmed until the next kick.
   final bool enabled;
 
+  /// True when the player aims and charges, so the prompt says so.
+  final bool aimPrompt;
+
   String _stateLabel(double nerve) {
     if (nerve < NerveMeterView.calmBelow) {
       return labels.nerveCalm;
@@ -90,7 +98,7 @@ class MatchHud extends StatelessWidget {
   }
 
   String? _prompt() => switch (view.prompt) {
-        KickPrompt.humanShot => labels.promptShot,
+        KickPrompt.humanShot => aimPrompt ? labels.promptAim : labels.promptShot,
         KickPrompt.humanDive => labels.promptDive,
         KickPrompt.automatic => labels.promptWatch,
         KickPrompt.finished => null,

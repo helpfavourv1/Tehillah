@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/core/models/settings_model.dart';
 import 'package:tehillah/game/hud/match_hud.dart';
+import 'package:tehillah/game/input/aim_layer.dart';
 import 'package:tehillah/game/input/dive_layer.dart';
 import 'package:tehillah/game/input/flick_layer.dart';
 import 'package:tehillah/game/input/timing_bar_layer.dart';
@@ -34,6 +35,7 @@ const MatchHudLabels hudLabels = MatchHudLabels(
   nerveFull: 'Overwhelmed',
   suddenDeath: 'Sudden death',
   promptShot: 'Swipe to shoot',
+  promptAim: 'Drag to aim',
   promptDive: 'Choose where to dive',
   promptWatch: 'Watch the kick',
   kickScored: 'Scored',
@@ -45,6 +47,7 @@ const MatchScreenLabels screenLabels = MatchScreenLabels(
   hud: hudLabels,
   zoneLabel: _zone,
   flickHint: 'Swipe up toward the goal',
+  aim: AimLabels(area: 'Aim area', power: 'Power', curveLeft: 'Curl left', curveRight: 'Curl right'),
   stopLabel: 'Stop the bar',
   pauseTitle: 'Paused',
   resume: 'Resume',
@@ -161,6 +164,24 @@ void main() {
     final TestGesture g = await tester.startGesture(tester.getCenter(find.byType(FlickLayer)));
     await g.moveBy(const Offset(0, -8), timeStamp: const Duration(milliseconds: 40));
     await g.up(timeStamp: const Duration(milliseconds: 40));
+    await tester.pump();
+    expect(rig.match.value.history, isEmpty);
+    expect(rig.rejected, 1);
+    await leave(tester);
+  });
+
+  testWidgets('the aim scheme shows the aim layer with its curl buttons', (WidgetTester tester) async {
+    await pumpScreen(tester, scheme: InputScheme.aim);
+    expect(find.byType(AimLayer), findsOneWidget);
+    expect(find.byType(FlickLayer), findsNothing);
+    expect(find.text('Drag to aim'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('holding, dragging and lifting takes the kick; a tap does not', (WidgetTester tester) async {
+    final Rig rig = await pumpScreen(tester, scheme: InputScheme.aim);
+    final TestGesture tap = await tester.startGesture(const Offset(300, 900));
+    await tap.up();
     await tester.pump();
     expect(rig.match.value.history, isEmpty);
     expect(rig.rejected, 1);
