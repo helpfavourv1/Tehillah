@@ -39,7 +39,7 @@ abstract final class Tuning {
   static const double nearPlane = 0.8;
 
   /// Where the goal's foot sits on screen, as a fraction of the height.
-  static const double goalBaseFracPortrait = 0.44;
+  static const double goalBaseFracPortrait = 0.49;
   static const double goalBaseFracLandscape = 0.28;
 
   /// The widest the goal may be, as a fraction of the screen width.

@@ -131,7 +131,7 @@ abstract final class StadiumPainter {
         continue;
       }
       final ScreenPoint floor = p.projectClamped(0, _rowY(r), z);
-      final ScreenPoint ceil = p.projectClamped(0, _rowY(r) + 1.15, z);
+      final ScreenPoint ceil = p.projectClamped(0, _rowY(r) + 0.6, z);
       canvas.drawRect(
         Rect.fromLTRB(0, ceil.y, p.width, floor.y + 1.5),
         Paint()..color = r.isEven ? seatA : seatB,
@@ -150,13 +150,13 @@ abstract final class StadiumPainter {
           final int skin = rng.nextInt(skins.length);
           final Color sc = Color.lerp(shirts[shirt], const Color(0xFF000000), haze)!;
           final Color kc = Color.lerp(skins[skin], const Color(0xFF000000), haze)!;
-          bodies.putIfAbsent(sc.toARGB32(), () => <Offset>[]).add(Offset(p.centerX + jx * s, floor.y - 0.30 * s));
-          heads.putIfAbsent(kc.toARGB32(), () => <Offset>[]).add(Offset(p.centerX + jx * s, floor.y - 0.80 * s));
+          bodies.putIfAbsent(sc.toARGB32(), () => <Offset>[]).add(Offset(p.centerX + jx * s, floor.y - 0.34 * s));
+          heads.putIfAbsent(kc.toARGB32(), () => <Offset>[]).add(Offset(p.centerX + jx * s, floor.y - 0.78 * s));
         }
-        x += 0.52 + rng.nextDouble() * 0.10;
+        x += 0.44 + rng.nextDouble() * 0.10;
       }
-      _dots(canvas, bodies, 0.52 * s);
-      _dots(canvas, heads, 0.30 * s);
+      _dots(canvas, bodies, 0.50 * s);
+      _dots(canvas, heads, 0.27 * s);
     }
 
     // The roof lip above the top row.
@@ -215,7 +215,7 @@ abstract final class StadiumPainter {
     if (s == null) {
       return;
     }
-    const double panel = 3.0;
+    const double panel = 4.6;
     final double half = p.width / 2 / s + panel;
     final ScreenPoint top = p.projectClamped(0, boardHeight, boardZ);
     final ScreenPoint bottom = p.projectClamped(0, 0, boardZ);
@@ -231,20 +231,29 @@ abstract final class StadiumPainter {
         Rect.fromLTRB(r.left, r.top, r.right, r.top + 0.12 * s),
         Paint()..color = const Color(0x55FFFFFF),
       );
-      final TextPainter tp = TextPainter(
-        text: TextSpan(
-          // l10n-ok: advertising board art, a name and verse references
-          text: _boardWords[i.abs() % _boardWords.length],
-          style: TextStyle(
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w800,
-            fontSize: math.max(6, 0.34 * s),
-            letterSpacing: 0.08 * s,
-            color: const Color(0xFFFFFFFF),
+      double size = math.max(6, 0.32 * s);
+      late TextPainter tp;
+      for (int attempt = 0; attempt < 4; attempt++) {
+        tp = TextPainter(
+          text: TextSpan(
+            // l10n-ok: advertising board art, a name and verse references
+            text: _boardWords[i.abs() % _boardWords.length],
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.w800,
+              fontSize: size,
+              letterSpacing: size * 0.18,
+              color: const Color(0xFFFFFFFF),
+            ),
           ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: panel * s - 6);
+          maxLines: 1,
+          textDirection: TextDirection.ltr,
+        )..layout();
+        if (tp.width <= panel * s - 14) {
+          break;
+        }
+        size *= 0.82;
+      }
       tp.paint(canvas, Offset(r.center.dx - tp.width / 2, r.center.dy - tp.height / 2 + 0.03 * s));
     }
     // The ground shadow the boards throw.
@@ -258,7 +267,7 @@ abstract final class StadiumPainter {
 
   static void _grass(Canvas canvas, PitchProjection p, AppPalette c, bool night) {
     final Color a = Color.lerp(c.pitchGrass, const Color(0xFFFFFFFF), night ? 0.0 : 0.05)!;
-    final Color b = Color.lerp(c.pitchGrassAlt, const Color(0xFF000000), 0.14)!;
+    final Color b = Color.lerp(c.pitchGrassAlt, const Color(0xFF000000), 0.24)!;
     final Color base = night ? Color.lerp(a, const Color(0xFF000000), 0.18)! : a;
     final Color baseAlt = night ? Color.lerp(b, const Color(0xFF000000), 0.18)! : b;
     final List<double> edges = <double>[boardZ];
