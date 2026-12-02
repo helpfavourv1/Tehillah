@@ -321,7 +321,7 @@ void main() {
     test('defaults', () {
       const SettingsModel s = SettingsModel();
       expect(s.themeChoice, ThemeChoice.system);
-      expect(s.inputScheme, InputScheme.flick);
+      expect(s.inputScheme, InputScheme.aim);
       expect(s.appLocale, isNull);
       expect(s.readerLocale, 'en');
       expect(s.remindersOn, isFalse);

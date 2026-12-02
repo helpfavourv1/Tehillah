@@ -166,9 +166,9 @@ void main() {
       const GoalPoint target = (x: 0, y: 1);
       final WorldPoint mid = ShotTrajectory.flightAt(curved, target, 0.5);
       final WorldPoint flat = ShotTrajectory.flightAt(straight, target, 0.5);
-      expect(mid.x - flat.x, closeTo(Tuning.curveBulge, 1e-9));
+      expect(mid.x - flat.x, closeTo(-Tuning.curveBulge, 1e-9));
       const ShotParams left = ShotParams(direction: 0, elevation: 0.5, power: 0.8, curve: -1);
-      expect(ShotTrajectory.flightAt(left, target, 0.5).x, closeTo(-Tuning.curveBulge, 1e-9));
+      expect(ShotTrajectory.flightAt(left, target, 0.5).x, closeTo(Tuning.curveBulge, 1e-9));
     });
 
     test('a lofted ball rises above the straight line', () {
@@ -300,7 +300,7 @@ void main() {
       expect(t.phaseAt(0), KickPhase.strike);
       expect(t.runUpProgress(0), 1);
       expect(t.flightStart, Tuning.strikeSeconds);
-      expect(t.contactAt - t.flightStart, 0.5);
+      expect(t.contactAt - t.flightStart, closeTo(0.5, 1e-9));
     });
 
     test('isDone', () {

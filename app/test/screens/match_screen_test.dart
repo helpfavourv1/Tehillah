@@ -180,7 +180,7 @@ void main() {
 
   testWidgets('holding, dragging and lifting takes the kick; a tap does not', (WidgetTester tester) async {
     final Rig rig = await pumpScreen(tester, scheme: InputScheme.aim);
-    final TestGesture tap = await tester.startGesture(const Offset(300, 900));
+    final TestGesture tap = await tester.startGesture(tester.getCenter(find.byType(AimLayer)));
     await tap.up();
     await tester.pump();
     expect(rig.match.value.history, isEmpty);

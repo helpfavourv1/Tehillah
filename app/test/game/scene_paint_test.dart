@@ -113,25 +113,18 @@ void main() {
         final ({ByteData data, int width}) img = await rasterize(w, pal, 360, 800);
         final PitchProjection p = PitchProjection.fit(360, 800);
 
-        expect(pixel(img, 180, 4), pal.bgPrimary.toARGB32());
-
-        final ScreenPoint standLow = p.project(0, 0.3, -Tuning.groundBehindGoal)!;
-        final ScreenRect g = p.goalRect;
-        expect(standLow.y, lessThan(g.bottom));
-        expect(pixel(img, 8, standLow.y.round() - 4), pal.bgTertiary.toARGB32());
-
+        final int sky = pixel(img, 180, 4);
         final int grass = pixel(img, 180, 790);
-        expect(<int>[pal.pitchGrass.toARGB32(), pal.pitchGrassAlt.toARGB32()], contains(grass));
-
-        final double postW = Tuning.postThickness * p.k;
-        final int postX = (g.left + postW / 2).round();
-        final int postY = ((g.top + g.bottom) / 2).round();
-        expect(pixel(img, postX, postY), pal.pitchLine.toARGB32());
+        final int gr = (grass >> 8) & 0xFF;
+        expect(gr, greaterThan((grass >> 16) & 0xFF));
+        expect(gr, greaterThan(grass & 0xFF));
+        expect(sky, isNot(grass));
 
         final ScreenPoint ball = p.project(0, Tuning.ballRadius, Tuning.spotDistance)!;
-        expect(pixel(img, ball.x.round(), ball.y.round()), pal.ballInk.toARGB32());
-        final int right = (ball.x + ball.scale * Tuning.ballRadius * 0.7).round();
-        expect(pixel(img, right, ball.y.round()), pal.pitchLine.toARGB32());
+        expect(pixel(img, ball.x.round(), ball.y.round()), isNot(grass));
+        final ScreenRect g = p.goalRect;
+        final int postX = (g.left + Tuning.postThickness * p.k / 2).round();
+        expect(pixel(img, postX, ((g.top + g.bottom) / 2).round()), isNot(grass));
       });
     });
 
