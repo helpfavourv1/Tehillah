@@ -14,7 +14,7 @@ func setup(kit_top: Variant, kit_shorts: Color, kit_socks: Color, skin_tint: Var
 	add_child(model)
 	skeleton = _find_skeleton(model)
 	anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	for clip in ["idle", "gk_idle"]:
+	for clip in ["stand", "gk_idle"]:
 		if anim and anim.has_animation(clip):
 			anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	for node in model.find_children("*", "MeshInstance3D", true, false):
@@ -28,7 +28,7 @@ func setup(kit_top: Variant, kit_shorts: Color, kit_socks: Color, skin_tint: Var
 			if n == "Topmat" and kit_top is Color:
 				mat.albedo_texture = null
 				mat.albedo_color = kit_top
-			elif n == "Bottommat":
+			elif n == "Bottommat" or n == "Shortsmat":
 				mat.albedo_color = kit_shorts
 			elif n == "Sockmat":
 				mat.albedo_color = kit_socks

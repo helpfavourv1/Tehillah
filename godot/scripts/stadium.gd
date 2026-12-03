@@ -13,8 +13,8 @@ const GRASS_SHADER := """
 shader_type spatial;
 render_mode cull_back;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
-uniform vec3 dark_col = vec3(0.022, 0.16, 0.045);
-uniform vec3 light_col = vec3(0.045, 0.23, 0.066);
+uniform vec3 dark_col = vec3(0.035, 0.20, 0.06);
+uniform vec3 light_col = vec3(0.05, 0.25, 0.075);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -32,7 +32,7 @@ const CROWD_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform sampler2D person : filter_linear_mipmap;
-uniform float dim = 0.62;
+uniform float dim = 0.58;
 varying vec4 inst;
 varying float seed;
 void vertex() {
@@ -100,7 +100,7 @@ func _build_environment() -> void:
 	env.glow_hdr_threshold = 0.95
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.09, 0.12, 0.22)
-	env.fog_density = 0.006
+	env.fog_density = 0.0025
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -326,8 +326,9 @@ func _build_stands() -> void:
 	crowd_mat.set_shader_parameter("person", person_tex)
 
 	var palette: Array[Color] = [
-		Color(0.85, 0.15, 0.15), Color(0.95, 0.95, 0.95), Color(0.1, 0.45, 0.9), Color(0.95, 0.8, 0.1),
-		Color(0.05, 0.6, 0.3), Color(0.9, 0.45, 0.1), Color(0.55, 0.2, 0.7), Color(0.1, 0.1, 0.12),
+		Color(0.62, 0.16, 0.16), Color(0.82, 0.82, 0.80), Color(0.20, 0.34, 0.60), Color(0.72, 0.62, 0.22),
+		Color(0.14, 0.42, 0.28), Color(0.60, 0.36, 0.20), Color(0.34, 0.26, 0.46), Color(0.12, 0.12, 0.14),
+		Color(0.55, 0.55, 0.58), Color(0.30, 0.30, 0.34),
 	]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
@@ -335,21 +336,13 @@ func _build_stands() -> void:
 	_stand(Vector3(0.0, 0.0, 17.0), 0.0, 84.0, 24, concrete, crowd_mat, palette, rng)
 	_stand(Vector3(-26.0, 0.0, 6.0), PI * 0.5, 70.0, 11, concrete, crowd_mat, palette, rng)
 	_stand(Vector3(26.0, 0.0, 6.0), -PI * 0.5, 70.0, 11, concrete, crowd_mat, palette, rng)
-	_roof(Vector3(0.0, 21.0, 36.0), Vector2(96.0, 38.0), concrete)
-	var strip_mat := StandardMaterial3D.new()
-	strip_mat.albedo_color = Color(1, 1, 1)
-	strip_mat.emission_enabled = true
-	strip_mat.emission = Color(1.0, 0.96, 0.85)
-	strip_mat.emission_energy_multiplier = 1.1
-	for i in 4:
-		var sm := MeshInstance3D.new()
-		var sb := BoxMesh.new()
-		sb.size = Vector3(80.0, 0.1, 0.4)
-		sm.mesh = sb
-		sm.material_override = strip_mat
-		sm.position = Vector3(0.0, 20.55, 22.0 + float(i) * 5.2)
-		sm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(sm)
+	var roof_mat := StandardMaterial3D.new()
+	roof_mat.albedo_color = Color(0.05, 0.06, 0.09)
+	roof_mat.emission_enabled = true
+	roof_mat.emission = Color(0.06, 0.08, 0.14)
+	_roof(Vector3(0.0, 21.0, 36.0), Vector2(96.0, 38.0), roof_mat)
+
+
 
 
 func _stand(origin: Vector3, yaw: float, width: float, rows: int, concrete: Material, crowd_mat: Material, palette: Array[Color], rng: RandomNumberGenerator) -> void:

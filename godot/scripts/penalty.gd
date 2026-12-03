@@ -71,12 +71,12 @@ func _ready() -> void:
 func _build_camera() -> void:
 	cam = Camera3D.new()
 	cam.keep_aspect = Camera3D.KEEP_WIDTH
-	cam.fov = 44.0
+	cam.fov = 38.0
 	cam.near = 0.1
 	cam.far = 250.0
-	cam.position = Vector3(1.2, 2.3, -5.2)
+	cam.position = Vector3(0.5, 2.7, -7.2)
 	add_child(cam)
-	cam.look_at(Vector3(0.0, 1.45, GOAL_Z), Vector3.UP)
+	cam.look_at(Vector3(0.0, 1.15, GOAL_Z), Vector3.UP)
 	cam.current = true
 
 
@@ -138,7 +138,7 @@ func _reset_round() -> void:
 	ball.position = SPOT
 	ball.rotation = Vector3.ZERO
 	kicker.position = _kicker_home()
-	kicker.play("idle")
+	kicker.play("stand")
 	keeper.position = Vector3(0.1, 0.0, GOAL_Z - 0.35)
 	keeper.rotation.y = PI
 	keeper.model.scale = Vector3.ONE
@@ -298,6 +298,9 @@ func _resolve(v: Vector3) -> void:
 	if saved and inside:
 		message = "SAVED"
 		message_kind = "saved"
+		kicker.play("disappointed")
+		keeper.model.scale = Vector3.ONE
+		keeper.play("gk_cheer")
 		_ball_vel = Vector3(_rng.randf_range(-3.0, 3.0), 3.0, -6.5)
 		_free_ball = true
 		_saved = true
@@ -305,16 +308,20 @@ func _resolve(v: Vector3) -> void:
 		score_goals += 1
 		message = "GOAL"
 		message_kind = "goal"
+		kicker.play("victory")
+		keeper.play("gk_miss")
 		_ball_vel = v * 0.35
 		_free_ball = true
 	elif post:
 		message = "POST"
 		message_kind = "miss"
+		kicker.play("disappointed")
 		_ball_vel = Vector3(-signf(b.x) * 2.0, 2.0, -5.0)
 		_free_ball = true
 	else:
 		message = "MISSED"
 		message_kind = "miss"
+		kicker.play("disappointed")
 		_ball_vel = v * 0.8
 		_free_ball = true
 

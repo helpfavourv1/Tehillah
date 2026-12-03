@@ -1,11 +1,90 @@
 {
   "note": "Raw Mixamo-rig sources. Not stored in this repo (Adobe terms forbid redistributing the raw library). Re-create them with fetch_sources.sh, then run build_player.py with bpy.",
   "files": [
-    {"name": "ciao-group_Remy.fbx", "url": "https://media.githubusercontent.com/media/ciao-group/mrdrive/HEAD/Assets/Models/People/Remy/Remy.fbx", "sha256": "87af1ec9769f9b1e9da1f96e48d7da5af1c861178fdb5bff1b5e4f21c8247dfe"},
-    {"name": "penalty_kick.fbx", "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/soccer_penalty_kick.fbx", "sha256": "278086b051469e1f2eac4727dc6c102037a87089533bb287f9047e1f37db1d1c"},
-    {"name": "soccer_idle.fbx", "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/soccer_idle.fbx", "sha256": "9bde7e5c763682ccb650da4effc0a68def47ef3dd4076bfd687b3f5f0666c3fb"},
-    {"name": "goalkeeper_idle.fbx", "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_idle.fbx", "sha256": "f707b08de15c882c1b62e798a1064a2a11f714d60f17c75beca8803fed01c6d9"},
-    {"name": "gk_dive.fbx", "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_diving_save.fbx", "sha256": "a613ff07258ebfbc271fc3251ca32ec0b8d6c9f12dab588d303946fdcd859f9c"},
-    {"name": "gk_block.fbx", "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_body_block.fbx", "sha256": "e74cc2c0eb900405a95e39c4d72dfec0a87992157565f408806d92c4da65432f"}
+    {
+      "name": "ciao-group_Remy.fbx",
+      "url": "https://media.githubusercontent.com/media/ciao-group/mrdrive/HEAD/Assets/Models/People/Remy/Remy.fbx",
+      "sha256": "87af1ec9769f9b1e9da1f96e48d7da5af1c861178fdb5bff1b5e4f21c8247dfe"
+    },
+    {
+      "name": "penalty_kick.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/soccer_penalty_kick.fbx",
+      "sha256": "278086b051469e1f2eac4727dc6c102037a87089533bb287f9047e1f37db1d1c"
+    },
+    {
+      "name": "soccer_idle.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/soccer_idle.fbx",
+      "sha256": "9bde7e5c763682ccb650da4effc0a68def47ef3dd4076bfd687b3f5f0666c3fb"
+    },
+    {
+      "name": "goalkeeper_idle.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_idle.fbx",
+      "sha256": "f707b08de15c882c1b62e798a1064a2a11f714d60f17c75beca8803fed01c6d9"
+    },
+    {
+      "name": "gk_dive.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_diving_save.fbx",
+      "sha256": "a613ff07258ebfbc271fc3251ca32ec0b8d6c9f12dab588d303946fdcd859f9c"
+    },
+    {
+      "name": "gk_block.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_body_block.fbx",
+      "sha256": "e74cc2c0eb900405a95e39c4d72dfec0a87992157565f408806d92c4da65432f"
+    },
+    {
+      "name": "idle_a.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Martial%20Arts/idle%285%29.fbx",
+      "sha256": "5191af3056c97dae074e9730b38ea64eb63a9a452c3518b802c3021e06aee1a3"
+    },
+    {
+      "name": "idle_b.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Martial%20Arts/idle_3.fbx",
+      "sha256": "69ce49e75169e6eaf18762aa8b3778dc52dcdcb78897d19c2f03cf172f98d744"
+    },
+    {
+      "name": "idle_c.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/offensive_idle.fbx",
+      "sha256": "5ab3f5d71dafa1b8a90b29a9d7476f04b957ff00ab439edfac7e7beae150f3b4"
+    },
+    {
+      "name": "victory.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Emoting/victory_1.fbx",
+      "sha256": "86f5441806c1e173dc64b81cb1b349f07ccd3d049d8f69f4c5905bd90a79fbe4"
+    },
+    {
+      "name": "victory2.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Emoting/fist_pump.fbx",
+      "sha256": "acd35010d594086a47600db18882ec1bc11a4a73e1641ef4c3edac1602a20034"
+    },
+    {
+      "name": "defeat.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Emoting/defeat_1.fbx",
+      "sha256": "c62add2cc022a5135fbe32020e9e9efdef6324370bb5d826ae2680b2869c7690"
+    },
+    {
+      "name": "disappointed.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Emoting/disappointed.fbx",
+      "sha256": "429a552cc0173b7ae9c2691e345b00c46ed107fedeec443752252875427966e8"
+    },
+    {
+      "name": "gk_side.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_sidestep.fbx",
+      "sha256": "fb1ecb9fa3ff6271f395118e6fd8e0acf3197ecb62a1f47da045b5d3f5666aed"
+    },
+    {
+      "name": "gk_catch.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_catch.fbx",
+      "sha256": "a4e935574995a8a955910c05168c57279ab903e105e50d7d58c205fa212a927d"
+    },
+    {
+      "name": "gk_cheer.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Emoting/cheering.fbx",
+      "sha256": "ac35a6535c7f13093d3417741fd843a473aece297ca147f6d10a031a7f726998"
+    },
+    {
+      "name": "gk_miss.fbx",
+      "url": "https://media.githubusercontent.com/media/S-N-D-R/UnityMixamoLibrary/HEAD/Assets/MixamoAnimations/Sports/goalkeeper_miss.fbx",
+      "sha256": "6182828bbca21ed90b103627e505b74891a922794c7a6aebf9a9c26741d6859a"
+    }
   ]
 }

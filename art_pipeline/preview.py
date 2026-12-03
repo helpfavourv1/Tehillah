@@ -1,6 +1,6 @@
-import bpy, math, mathutils
+import bpy, math, mathutils, os
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath='out/player.glb')
+bpy.ops.import_scene.gltf(filepath=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'out','player.glb'))
 arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
 print('actions',[(a.name,a.frame_range[:]) for a in bpy.data.actions])
 sc=bpy.context.scene
@@ -35,5 +35,9 @@ def shot(act,frame,fn,side=(0.9,-1.7)):
     g.location.z=lo.z
     cam.location=ctr+mathutils.Vector((h*side[0],h*side[1],h*0.05))
     cam.rotation_euler=(ctr-cam.location).to_track_quat('-Z','Y').to_euler()
-    sc.render.filepath=f'out/{fn}.png'; bpy.ops.render.render(write_still=True)
-shot('idle',10,'v_front',(0.5,-1.8)); shot('idle',10,'v_back',(-0.5,1.8)); shot('penalty_kick',12,'v_kick_back',(-0.6,1.9)); shot('penalty_kick',24,'v_kick_side',(1.9,0.4)); shot('gk_dive',45,'v_dive',(0.9,-1.7))
+    sc.render.filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)),'out',fn+'.png'); bpy.ops.render.render(write_still=True)
+import os
+D=os.path.dirname(os.path.abspath(__file__))
+sc.render.filepath=D
+for nm,act,fr,side in [('b_stand','stand',20,(-0.5,1.8)),('f_stand','stand',20,(0.5,-1.8)),('b_kick','penalty_kick',24,(-0.6,1.9)),('f_kick','penalty_kick',28,(0.9,-1.7)),('gk','gk_idle',20,(0.5,-1.8)),('victory','victory',60,(0.5,-1.8)),('defeat','defeat',50,(0.5,-1.8)),('gk_miss','gk_miss',30,(0.5,-1.8))]:
+    shot(act,fr,nm,side)
