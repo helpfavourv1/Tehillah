@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Animation;
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -148,7 +148,7 @@ class _SpikeViewState extends State<_SpikeView> {
         ..position = vm.Vector3(0.14, 0, _goalZ - 0.12)
         ..rotation = vm.Quaternion.axisAngle(vm.Vector3(0, 1, 0), 3.14159265);
       debugPrint(
-        'SPIKE clips: ${_player.parsedAnimations.map((Animation a) => a.name).join(',')}',
+        'SPIKE clips: ${_player.parsedAnimations.map<String>((Animation a) => a.name).join(',')}',
       );
       _playerStand = _clip(_player, 'stand', loop: true);
       _playerKick = _clip(_player, 'penalty_kick');
