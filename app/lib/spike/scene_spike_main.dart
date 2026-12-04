@@ -118,14 +118,15 @@ class _SpikeViewState extends State<_SpikeView> {
       _scene.add(
         Node(
           mesh: Mesh(
-            PlaneGeometry(width: 7.32, depth: 2.6),
+            PlaneGeometry(width: 7.32, depth: 2.44),
             PhysicallyBasedMaterial()
-              ..baseColorFactor = vm.Vector4(0.9, 0.9, 0.9, 1)
+              ..baseColorFactor = vm.Vector4(0.9, 0.9, 0.9, 0.22)
+              ..alphaMode = AlphaMode.blend
               ..doubleSided = true,
           ),
         )
-          ..position = vm.Vector3(0, 1.2, _goalZ + 1.2)
-          ..rotation = vm.Quaternion.axisAngle(vm.Vector3(1, 0, 0), 1.5708),
+          ..position = vm.Vector3(0, 1.22, _goalZ + 1.4)
+          ..rotation = vm.Quaternion.axisAngle(vm.Vector3(1, 0, 0), 1.5707963),
       );
 
       _ball = Node(
@@ -221,11 +222,28 @@ class _SpikeViewState extends State<_SpikeView> {
     return SceneView(
       _scene,
       onTick: _tick,
-      cameraBuilder: (Duration elapsed) => PerspectiveCamera(
-        fovRadiansY: 0.80,
-        position: vm.Vector3(-0.6, 1.9, -5.6),
-        target: vm.Vector3(0.2, 1.1, _goalZ),
-      ),
+      cameraBuilder: (Duration elapsed) {
+        final double t = (elapsed.inMicroseconds / 1e6) % _cycle;
+        if (t < 3.0) {
+          return PerspectiveCamera(
+            fovRadiansY: 0.78,
+            position: vm.Vector3(0.0, 2.3, -8.5),
+            target: vm.Vector3(0.0, 1.0, _goalZ),
+          );
+        }
+        if (t < 6.0) {
+          return PerspectiveCamera(
+            fovRadiansY: 0.78,
+            position: vm.Vector3(-4.5, 1.7, -4.0),
+            target: vm.Vector3(0.3, 1.0, 4.5),
+          );
+        }
+        return PerspectiveCamera(
+          fovRadiansY: 0.6,
+          position: vm.Vector3(-2.5, 1.5, 6.0),
+          target: vm.Vector3(0.5, 1.0, _goalZ),
+        );
+      },
     );
   }
 }
