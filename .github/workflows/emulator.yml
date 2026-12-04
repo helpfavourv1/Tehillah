@@ -6,12 +6,20 @@ on:
   workflow_dispatch:
     inputs:
       wait_seconds:
-        description: "Seconds to wait after launch before the screenshot"
+        description: "Seconds to wait after launch before the first screenshot"
         required: false
         default: "45"
+      target:
+        description: "Dart entry point to build"
+        required: false
+        default: "lib/main.dart"
+      gaps:
+        description: "Space-separated seconds between further screenshots"
+        required: false
+        default: ""
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   FLUTTER_VERSION: "3.47.9"
@@ -38,7 +46,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter build apk --release --target-platform android-x64
+          flutter build apk --release --target-platform android-x64 --target ${{ inputs.target }}
 
       - name: Enable KVM
         run: |
@@ -54,7 +62,7 @@ jobs:
           target: google_apis
           profile: pixel_5
           disable-animations: true
-          script: bash tools/emulator_probe.sh app/build/app/outputs/flutter-apk/app-release.apk ${{ inputs.wait_seconds }}
+          script: bash tools/emulator_probe.sh app/build/app/outputs/flutter-apk/app-release.apk com.zdmgold.tehillah ${{ inputs.wait_seconds }} ${{ inputs.gaps }}
 
       - name: Show probe results
         if: always()
@@ -70,3 +78,12 @@ jobs:
           path: probe/
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Publish probe files as a pre-release (so they can be fetched without artifact access)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          TAG="probe-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" --prerelease --title "$TAG" --notes "Emulator probe output. Not an app build." --target "$GITHUB_SHA" probe/*.png probe/*.txt
