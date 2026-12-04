@@ -1,6 +1,6 @@
 import bpy, math, mathutils, os
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'out','player.glb'))
+bpy.ops.import_scene.gltf(filepath=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'out',os.environ.get('GLB','player')+'.glb'))
 arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
 print('actions',[(a.name,a.frame_range[:]) for a in bpy.data.actions])
 sc=bpy.context.scene

@@ -70,7 +70,7 @@ class _SpikeViewState extends State<_SpikeView> {
       );
       _scene.directionalLight = DirectionalLight(
         direction: vm.Vector3(-0.35, -0.8, 0.45),
-        intensity: 3.2,
+        intensity: 2.4,
         castsShadow: true,
         shadowMaxDistance: 40,
         shadowMapResolution: 1024,
@@ -84,11 +84,11 @@ class _SpikeViewState extends State<_SpikeView> {
         ..end = 120;
 
       final PhysicallyBasedMaterial grass = PhysicallyBasedMaterial()
-        ..baseColorFactor = vm.Vector4(0.12, 0.42, 0.13, 1)
+        ..baseColorFactor = vm.Vector4(0.09, 0.33, 0.10, 1)
         ..roughnessFactor = 0.95
         ..metallicFactor = 0;
       final PhysicallyBasedMaterial grassLight = PhysicallyBasedMaterial()
-        ..baseColorFactor = vm.Vector4(0.16, 0.50, 0.16, 1)
+        ..baseColorFactor = vm.Vector4(0.12, 0.40, 0.13, 1)
         ..roughnessFactor = 0.95
         ..metallicFactor = 0;
       for (int i = 0; i < 12; i++) {
@@ -140,8 +140,8 @@ class _SpikeViewState extends State<_SpikeView> {
       )..position = vm.Vector3(0, 0.11, 0);
       _scene.add(_ball);
 
-      _player = await Node.fromGlbAsset('assets/models/player.glb', maxTextureSize: 1024);
-      _keeper = await Node.fromGlbAsset('assets/models/player.glb', maxTextureSize: 1024);
+      _player = await Node.fromGlbAsset('assets/models/outfield.glb', maxTextureSize: 1024);
+      _keeper = await Node.fromGlbAsset('assets/models/keeper.glb', maxTextureSize: 1024);
       _scene.add(_player);
       _scene.add(_keeper);
       _player.position = vm.Vector3(0.4768, 0, -1.8347);
@@ -226,8 +226,8 @@ class _SpikeViewState extends State<_SpikeView> {
         final double t = (elapsed.inMicroseconds / 1e6) % _cycle;
         if (t < 3.0) {
           return PerspectiveCamera(
-            fovRadiansY: 0.78,
-            position: vm.Vector3(0.0, 2.3, -8.5),
+            fovRadiansY: 0.62,
+            position: vm.Vector3(0.0, 2.6, -11.5),
             target: vm.Vector3(0.0, 1.0, _goalZ),
           );
         }
