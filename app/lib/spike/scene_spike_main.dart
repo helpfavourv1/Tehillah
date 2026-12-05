@@ -72,12 +72,13 @@ class _SpikeViewState extends State<_SpikeView> {
       );
       _scene.directionalLight = DirectionalLight(
         direction: vm.Vector3(-0.35, -0.8, 0.45),
-        intensity: 2.4,
+        intensity: 3.0,
         castsShadow: true,
         shadowMaxDistance: 40,
         shadowMapResolution: 1024,
         shadowCascadeCount: 2,
       );
+      _scene.environmentIntensity = 0.45;
       _scene.fog
         ..enabled = true
         ..mode = FogMode.linear
@@ -191,16 +192,20 @@ class _SpikeViewState extends State<_SpikeView> {
   void _addStadium() {
     final PhysicallyBasedMaterial concrete = _flat(0.30, 0.32, 0.36);
     final List<PhysicallyBasedMaterial> shirts = <PhysicallyBasedMaterial>[
-      _flat(0.85, 0.15, 0.15),
-      _flat(0.95, 0.95, 0.95),
-      _flat(0.15, 0.30, 0.80),
-      _flat(0.95, 0.75, 0.10),
-      _flat(0.12, 0.12, 0.15),
+      _flat(0.62, 0.12, 0.14),
+      _flat(0.70, 0.70, 0.72),
+      _flat(0.14, 0.22, 0.52),
+      _flat(0.68, 0.54, 0.12),
+      _flat(0.10, 0.10, 0.13),
     ];
     final List<InstancedMesh> crowd = <InstancedMesh>[
       for (final PhysicallyBasedMaterial m in shirts)
-        InstancedMesh(geometry: CuboidGeometry(vm.Vector3(0.5, 0.85, 0.4)), material: m),
+        InstancedMesh(geometry: CuboidGeometry(vm.Vector3(0.36, 0.5, 0.26)), material: m),
     ];
+    final InstancedMesh heads = InstancedMesh(
+      geometry: SphereGeometry(radius: 0.13, segments: 8, rings: 5),
+      material: _flat(0.55, 0.38, 0.28),
+    );
     final math.Random rng = math.Random(7);
     for (int tier = 0; tier < 5; tier++) {
       final double z = _goalZ + 9.0 + tier * 1.6;
@@ -209,13 +214,17 @@ class _SpikeViewState extends State<_SpikeView> {
         Node(mesh: Mesh(CuboidGeometry(vm.Vector3(90, 1.1 * (tier + 1), 1.6)), concrete))
           ..position = vm.Vector3(0, 0.55 * (tier + 1), z),
       );
-      for (double x = -44; x <= 44; x += 0.75) {
+      for (double x = -44; x <= 44; x += 0.55) {
         final int pick = rng.nextInt(crowd.length);
         crowd[pick].addInstance(
-          vm.Matrix4.translation(vm.Vector3(x + rng.nextDouble() * 0.2, y + 1.1 + 0.45, z + 0.1)),
+          vm.Matrix4.translation(vm.Vector3(x + rng.nextDouble() * 0.1, y + 1.1 + 0.25, z + 0.1)),
+        );
+        heads.addInstance(
+          vm.Matrix4.translation(vm.Vector3(x, y + 1.1 + 0.62, z + 0.1)),
         );
       }
     }
+    _scene.add(Node()..addComponent(InstancedMeshComponent(heads)));
     for (final InstancedMesh m in crowd) {
       _scene.add(Node()..addComponent(InstancedMeshComponent(m)));
     }
