@@ -9,6 +9,7 @@ PKG="$2"
 FIRST="${3:-45}"
 shift 3 || true
 adb wait-for-device
+adb shell settings put global hide_error_dialogs 1 || true
 adb logcat -c
 adb install -r "$APK" > probe/install.txt 2>&1
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > probe/launch.txt 2>&1
