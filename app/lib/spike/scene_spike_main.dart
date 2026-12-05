@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart' hide Animation;
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
@@ -115,19 +117,31 @@ class _SpikeViewState extends State<_SpikeView> {
             ..position = vm.Vector3(x, 1.22, _goalZ),
         );
       }
-      _scene.add(
-        Node(
-          mesh: Mesh(
-            PlaneGeometry(width: 7.32, depth: 2.44),
-            PhysicallyBasedMaterial()
-              ..baseColorFactor = vm.Vector4(0.9, 0.9, 0.9, 0.22)
-              ..alphaMode = AlphaMode.blend
-              ..doubleSided = true,
-          ),
-        )
-          ..position = vm.Vector3(0, 1.22, _goalZ + 1.4)
-          ..rotation = vm.Quaternion.axisAngle(vm.Vector3(1, 0, 0), 1.5707963),
-      );
+      final PhysicallyBasedMaterial netMat = PhysicallyBasedMaterial()
+        ..baseColorFactor = vm.Vector4(0.82, 0.84, 0.86, 1)
+        ..roughnessFactor = 0.9
+        ..metallicFactor = 0;
+      for (int i = 0; i <= 12; i++) {
+        _scene.add(
+          Node(mesh: Mesh(CuboidGeometry(vm.Vector3(0.025, 2.44, 0.025)), netMat))
+            ..position = vm.Vector3(-3.66 + i * 7.32 / 12, 1.22, _goalZ + 1.5),
+        );
+      }
+      for (int i = 1; i <= 5; i++) {
+        _scene.add(
+          Node(mesh: Mesh(CuboidGeometry(vm.Vector3(7.32, 0.025, 0.025)), netMat))
+            ..position = vm.Vector3(0, i * 0.4, _goalZ + 1.5),
+        );
+      }
+      for (final double x in <double>[-3.66, 3.66]) {
+        for (int i = 1; i <= 3; i++) {
+          _scene.add(
+            Node(mesh: Mesh(CuboidGeometry(vm.Vector3(0.025, 2.44, 0.025)), netMat))
+              ..position = vm.Vector3(x, 1.22, _goalZ + i * 0.375),
+          );
+        }
+      }
+      _addStadium();
 
       _ball = Node(
         mesh: Mesh(
@@ -164,6 +178,54 @@ class _SpikeViewState extends State<_SpikeView> {
       if (mounted) {
         setState(() => _failure = error.toString());
       }
+    }
+  }
+
+  PhysicallyBasedMaterial _flat(double r, double g, double b, [double rough = 0.8]) {
+    return PhysicallyBasedMaterial()
+      ..baseColorFactor = vm.Vector4(r, g, b, 1)
+      ..roughnessFactor = rough
+      ..metallicFactor = 0;
+  }
+
+  void _addStadium() {
+    final PhysicallyBasedMaterial concrete = _flat(0.30, 0.32, 0.36);
+    final List<PhysicallyBasedMaterial> shirts = <PhysicallyBasedMaterial>[
+      _flat(0.85, 0.15, 0.15),
+      _flat(0.95, 0.95, 0.95),
+      _flat(0.15, 0.30, 0.80),
+      _flat(0.95, 0.75, 0.10),
+      _flat(0.12, 0.12, 0.15),
+    ];
+    final List<InstancedMesh> crowd = <InstancedMesh>[
+      for (final PhysicallyBasedMaterial m in shirts)
+        InstancedMesh(geometry: CuboidGeometry(vm.Vector3(0.5, 0.85, 0.4)), material: m),
+    ];
+    final math.Random rng = math.Random(7);
+    for (int tier = 0; tier < 5; tier++) {
+      final double z = _goalZ + 9.0 + tier * 1.6;
+      final double y = tier * 1.1;
+      _scene.add(
+        Node(mesh: Mesh(CuboidGeometry(vm.Vector3(90, 1.1 * (tier + 1), 1.6)), concrete))
+          ..position = vm.Vector3(0, 0.55 * (tier + 1), z),
+      );
+      for (double x = -44; x <= 44; x += 0.75) {
+        final int pick = rng.nextInt(crowd.length);
+        crowd[pick].addInstance(
+          vm.Matrix4.translation(vm.Vector3(x + rng.nextDouble() * 0.2, y + 1.1 + 0.45, z + 0.1)),
+        );
+      }
+    }
+    for (final InstancedMesh m in crowd) {
+      _scene.add(Node()..addComponent(InstancedMeshComponent(m)));
+    }
+    final PhysicallyBasedMaterial boardA = _flat(0.10, 0.20, 0.55, 0.5);
+    final PhysicallyBasedMaterial boardB = _flat(0.92, 0.92, 0.92, 0.5);
+    for (int i = 0; i < 18; i++) {
+      _scene.add(
+        Node(mesh: Mesh(CuboidGeometry(vm.Vector3(4.4, 0.9, 0.12)), i.isEven ? boardA : boardB))
+          ..position = vm.Vector3(-38.0 + i * 4.5, 0.45, _goalZ + 7.5),
+      );
     }
   }
 
