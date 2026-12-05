@@ -155,18 +155,18 @@ class _SpikeViewState extends State<_SpikeView> {
       )..position = vm.Vector3(0, 0.11, 0);
       _scene.add(_ball);
 
-      _player = await Node.fromGlbAsset('assets/models/outfield.glb', maxTextureSize: 1024);
-      _keeper = await Node.fromGlbAsset('assets/models/keeper.glb', maxTextureSize: 1024);
+      _player = await Node.fromGlbAsset('assets/models/gk_outfield.glb', maxTextureSize: 1024);
+      _keeper = await Node.fromGlbAsset('assets/models/gk_keeper.glb', maxTextureSize: 1024);
       _scene.add(_player);
       _scene.add(_keeper);
-      _player.position = vm.Vector3(0.4768, 0, -1.8347);
+      _player.position = vm.Vector3(0.9343, 0, -2.6716);
       _keeper
         ..position = vm.Vector3(0.14, 0, _goalZ - 0.12)
         ..rotation = vm.Quaternion.axisAngle(vm.Vector3(0, 1, 0), 3.14159265);
       debugPrint(
         'SPIKE clips: ${_player.parsedAnimations.map<String>((Animation a) => a.name).join(',')}',
       );
-      _playerStand = _clip(_player, 'stand', loop: true);
+      _playerStand = _clip(_player, 'idle_a', loop: true);
       _playerKick = _clip(_player, 'penalty_kick');
       _keeperIdle = _clip(_keeper, 'gk_idle', loop: true);
       _keeperDive = _clip(_keeper, 'gk_dive');
@@ -274,11 +274,11 @@ class _SpikeViewState extends State<_SpikeView> {
       return;
     }
     final double t = (elapsed.inMicroseconds / 1e6) % _cycle;
-    _setPhase(t < 3.0 ? 0 : (t < 3.67 ? 1 : 2));
-    if (t >= 3.67) {
-      final double f = ((t - 3.67) / 0.75).clamp(0.0, 1.0);
-      final double arc = 4 * f * (1 - f) * 0.9;
-      _ball.position = vm.Vector3(2.4 * f, 0.11 + 1.6 * f + arc, _goalZ * f);
+    _setPhase(t < 3.0 ? 0 : (t < 3.771 ? 1 : 2));
+    if (t >= 3.771) {
+      final double f = ((t - 3.771) / 0.8).clamp(0.0, 1.0);
+      final double arc = 4 * f * (1 - f) * 0.5;
+      _ball.position = vm.Vector3(2.0 * f, 0.11 + 1.4 * f + arc, _goalZ * f);
     }
   }
 
