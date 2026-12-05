@@ -13,6 +13,10 @@ adb shell settings put global hide_error_dialogs 1 || true
 adb logcat -c
 adb install -r "$APK" > probe/install.txt 2>&1
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > probe/launch.txt 2>&1
+for _ in $(seq 1 60); do
+  if adb logcat -d | grep -q "SPIKE clips"; then break; fi
+  sleep 5
+done
 sleep "$FIRST"
 n=1
 adb exec-out screencap -p > "probe/screen${n}.png"
