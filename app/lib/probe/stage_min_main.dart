@@ -5,6 +5,7 @@ import 'package:flutter_scene/scene.dart';
 import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/scene3d/pitch_builder.dart';
 import 'package:tehillah/game/scene3d/pitch_camera.dart';
+import 'package:vector_math/vector_math.dart' as vm;
 
 /// CI probe, never shipped: only the pitch, goal and stadium model, no
 /// figures, no Flame. Separates "3D cannot start" from "something we load".
@@ -58,7 +59,27 @@ class _MinState extends State<_Min> {
             ? LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints box) {
                   final PitchProjection p = PitchProjection.fit(box.maxWidth, box.maxHeight);
-                  return SceneView(_scene, cameraBuilder: (Duration t) => PitchCamera(p));
+                  return SceneView(
+                    _scene,
+                    cameraBuilder: (Duration t) {
+                      final double sec = (t.inMicroseconds / 1e6) % 12;
+                      if (sec < 4) {
+                        return PitchCamera(p);
+                      }
+                      if (sec < 8) {
+                        return PerspectiveCamera(
+                          fovRadiansY: 0.9,
+                          position: vm.Vector3(40, 30, -45),
+                          target: vm.Vector3(0, 2, -5),
+                        );
+                      }
+                      return PerspectiveCamera(
+                        fovRadiansY: 0.8,
+                        position: vm.Vector3(5, 1.6, -9),
+                        target: vm.Vector3(0, 1.2, 0),
+                      );
+                    },
+                  );
                 },
               )
             : const SizedBox.expand(),
