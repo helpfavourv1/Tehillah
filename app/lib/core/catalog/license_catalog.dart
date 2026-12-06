@@ -369,5 +369,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.''',
       link: 'https://phosphoricons.com',
     ),
+    LicenseNotice(
+      id: 'models.player',
+      title: '''Goalkeeper Stylized - Rig and Animation''',
+      license: '''CC BY 4.0''',
+      attribution: '''"Goalkeeper Stylized - Rig and Animation" (https://skfb.ly/pxK86) by P-Vi.Art is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+Changes made by this app: new animations applied, kit textures repainted, club and brand marks removed.''',
+      link: 'https://skfb.ly/pxK86',
+    ),
+    LicenseNotice(
+      id: 'models.stadium',
+      title: '''Eden Arena''',
+      license: '''CC BY 4.0''',
+      attribution: '''"Eden Arena" (https://skfb.ly/6SnEU) by Karpulya is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+Changes made by this app: the pitch was removed and the model was re-aligned and re-textured for the game.''',
+      link: 'https://skfb.ly/6SnEU',
+    ),
   ];
 }
