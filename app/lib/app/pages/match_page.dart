@@ -16,6 +16,7 @@ import 'package:tehillah/core/ports/ads_port.dart';
 import 'package:tehillah/core/ports/audio_port.dart';
 import 'package:tehillah/core/ports/haptics_port.dart';
 import 'package:tehillah/game/match_controller.dart';
+import 'package:tehillah/game/scene3d/match_stage.dart';
 import 'package:tehillah/game/tehillah_game.dart';
 import 'package:tehillah/l10n/labels.dart';
 import 'package:tehillah/providers/app_scope.dart';
@@ -58,7 +59,7 @@ class _MatchPageState extends State<MatchPage> {
     }
     final AppServices s = AppScope.of(context);
     _services = s;
-    final TehillahGame game = TehillahGame(palette: AppTheme.of(context).palette);
+    final TehillahGame game = TehillahGame(palette: AppTheme.of(context).palette, flatRig: false);
     game.appearanceSeed = _config.seed;
     _game = game;
     _controller = MatchController(match: s.match, world: game.scene);
@@ -232,6 +233,11 @@ class _MatchPageState extends State<MatchPage> {
           onQuit: _quit,
           onFlickRejected: () => unawaited(s.haptics.play(HapticKind.error)),
           overlay: _briefing ? _kickoff(s, labelsOf(context)) : null,
+          stage: MatchStage(
+            world: game.scene,
+            backdrop: AppTheme.of(context).palette.bgPrimary,
+            onUnavailable: () => unawaited(game.useFlatRig()),
+          ),
         );
       },
     );

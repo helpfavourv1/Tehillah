@@ -72,6 +72,7 @@ class MatchScreen extends StatefulWidget {
     super.key,
     this.onFlickRejected,
     this.overlay,
+    this.stage,
   });
 
   final MatchScreenLabels labels;
@@ -89,6 +90,9 @@ class MatchScreen extends StatefulWidget {
   /// line-up card). The match is held paused while it is up, and the system
   /// back gesture leaves the match instead of opening the pause sheet.
   final Widget? overlay;
+
+  /// Drawn under [game]: the 3D pitch, when the screen uses one.
+  final Widget? stage;
 
   @override
   State<MatchScreen> createState() => _MatchScreenState();
@@ -241,6 +245,7 @@ class _MatchScreenState extends State<MatchScreen> {
             return Stack(
               fit: StackFit.expand,
               children: <Widget>[
+                if (widget.stage != null) widget.stage!,
                 GameWidget<TehillahGame>(game: widget.game),
                 ListenableBuilder(
                   listenable: Listenable.merge(<Listenable>[widget.match, widget.controller.inputEnabled]),

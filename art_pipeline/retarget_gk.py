@@ -5,6 +5,8 @@ from mathutils import Matrix, Vector, Quaternion
 D=os.path.dirname(os.path.abspath(__file__)); RAW=D+'/raw'
 SRC=os.environ.get('SRC',D+'/gk/source_1k.glb'); OUT=os.environ.get('OUT',D+'/out/gk_keeper.glb'); TEX=os.environ.get('TEX')
 ANIMS={'penalty_kick':'penalty_kick','soccer_idle':'idle_arms','idle_a':'idle_a','idle_b':'idle_b','idle_c':'idle_c','goalkeeper_idle':'gk_idle','gk_dive':'gk_dive','gk_block':'gk_block','victory':'victory','victory2':'fist_pump','defeat':'defeat','disappointed':'disappointed','gk_side':'gk_side','gk_catch':'gk_catch','gk_cheer':'gk_cheer','gk_miss':'gk_miss'}
+KEEP=os.environ.get('KEEP')
+if KEEP: ANIMS={k:v for k,v in ANIMS.items() if v in KEEP.split(',')}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=SRC)
 t=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]

@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flame/components.dart';
 import 'package:tehillah/game/components/ball.dart';
 import 'package:tehillah/game/components/crowd_life.dart';
@@ -15,9 +17,19 @@ import 'package:tehillah/game/scene_game.dart';
 /// palette. The HUD, menus and verse cards around it are ordinary Flutter
 /// widgets, so text in every language and direction stays correct.
 class TehillahGame extends SceneGame {
-  TehillahGame({required super.palette, bool reduceMotion = false}) {
+  /// With [flatRig] the pitch, figures and ball are drawn here by the flat rig.
+  /// Without it this game draws nothing but the controls' layers and the 3D
+  /// stage behind it draws the scene; if that stage cannot run, [useFlatRig]
+  /// switches this game over.
+  TehillahGame({required super.palette, bool reduceMotion = false, bool flatRig = true})
+      : _flatRig = flatRig {
     scene.reduceMotion = reduceMotion;
   }
+
+  bool _flatRig;
+  bool _flatAdded = false;
+
+  bool get flatRig => _flatRig;
 
   /// What is happening on the pitch.
   final MatchWorld scene = MatchWorld();
@@ -36,8 +48,30 @@ class TehillahGame extends SceneGame {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+    await add(scene);
+    if (_flatRig) {
+      await _addFlatRig();
+    }
+  }
+
+  /// Draws the scene here with the flat rig, for devices that cannot run the
+  /// 3D stage.
+  Future<void> useFlatRig() async {
+    _flatRig = true;
+    if (isLoaded) {
+      await _addFlatRig();
+    }
+  }
+
+  @override
+  Color backgroundColor() => _flatRig ? super.backgroundColor() : const Color(0x00000000);
+
+  Future<void> _addFlatRig() async {
+    if (_flatAdded) {
+      return;
+    }
+    _flatAdded = true;
     await addAll(<Component>[
-      scene,
       Pitch(),
       CrowdLife(scene),
       Officials(scene, referee: false),
