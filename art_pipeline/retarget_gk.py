@@ -18,7 +18,7 @@ if TEX:
             img=bpy.data.images.load(TEX); img.pack(); img.name='kit_'+os.path.basename(TEX)
             img.colorspace_settings.name=old.colorspace_settings.name
             node.image=img; print('TEX replaced',old.name,'->',img.name,img.size[:])
-        b.inputs['Roughness'].default_value=max(b.inputs['Roughness'].default_value,0.7)
+        b.inputs['Roughness'].default_value=1.0; b.inputs['Metallic'].default_value=0.0
 tn=lambda n: re.sub(r'_0*\d+$','',n)
 tmap={tn(b.name):b.name for b in t.data.bones}
 tw=t.matrix_world.to_3x3().normalized()
@@ -34,6 +34,18 @@ def depth(b):
     while b.parent: b=b.parent; d+=1
     return d
 order=sorted(t.data.bones,key=depth)
+CHILD={'Hips':'Spine','Spine':'Spine1','Spine1':'Spine2','Spine2':'Neck','Neck':'Head','Head':'HeadTop_End',
+ 'LeftShoulder':'LeftArm','LeftArm':'LeftForeArm','LeftForeArm':'LeftHand','LeftHand':'LeftHandMiddle1',
+ 'RightShoulder':'RightArm','RightArm':'RightForeArm','RightForeArm':'RightHand','RightHand':'RightHandMiddle1',
+ 'LeftUpLeg':'LeftLeg','LeftLeg':'LeftFoot','LeftFoot':'LeftToeBase','LeftToeBase':'LeftToe_End',
+ 'RightUpLeg':'RightLeg','RightLeg':'RightFoot','RightFoot':'RightToeBase','RightToeBase':'RightToe_End'}
+for side in ('Left','Right'):
+    for f in ('Thumb','Index','Middle','Ring','Pinky'):
+        for i in (1,2,3): CHILD[f'{side}Hand{f}{i}']=f'{side}Hand{f}{i+1}'
+def rest_dir_world(bn):
+    b=t.data.bones[bn]; c=t.data.bones.get(tmap.get(CHILD.get(tn(bn)),''))
+    if c is None: return None
+    return (tw@(c.head_local-b.head_local)).normalized()
 for b in order:
     pb=t.pose.bones[b.name]; pb.rotation_mode='QUATERNION'
 acts={}
@@ -69,7 +81,14 @@ for src,name in ANIMS.items():
             spb=s.pose.bones[sb.name]
             Rsp=sw@spb.matrix.to_3x3().normalized(); Rsr=sw@sb.matrix_local.to_3x3().normalized()
             Rtr=tw@tb.matrix_local.to_3x3().normalized()
-            want[tb.name]=Rz@(Rsp@Rsr.inverted())@Rz.inverted()@Rtr   # world rotation
+            R0=Rz@(Rsp@Rsr.inverted())@Rz.inverted()@Rtr   # delta-transfer result (keeps twist)
+            ck=CHILD.get(tn(tb.name)); sc_=s.pose.bones.get(ck) if ck else None
+            rd=rest_dir_world(tb.name)
+            if sc_ is not None and rd is not None:
+                dsrc=(Rz@(sw@(sc_.head-spb.head))).normalized()
+                cur=(R0@Rtr.inverted()@rd).normalized()
+                R0=cur.rotation_difference(dsrc).to_matrix()@R0
+            want[tb.name]=R0
         hw=s.matrix_world@s.pose.bones['Hips'].head
         Hw=Vector((0,0,0)); 
         base=t.matrix_world@t.data.bones[tmap['Hips']].head_local

@@ -78,7 +78,7 @@ class _SpikeViewState extends State<_SpikeView> {
         shadowMapResolution: 1024,
         shadowCascadeCount: 2,
       );
-      _scene.environmentIntensity = 0.45;
+      _scene.environmentIntensity = 1.0;
       _scene.fog
         ..enabled = true
         ..mode = FogMode.linear

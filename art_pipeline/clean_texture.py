@@ -27,4 +27,7 @@ if len(sys.argv)>3:
     nh=hsv.copy(); nh[...,0]=th/2.0; nh[...,1]=np.clip(hsv[...,1]*sm,0,255); nh[...,2]=np.clip(hsv[...,2]*vm,0,255)
     hsv=hsv*(1-g[...,None])+nh*g[...,None]
     out=cv2.cvtColor(hsv.astype(np.uint8),cv2.COLOR_HSV2BGR)
+hs=cv2.cvtColor(out,cv2.COLOR_BGR2HSV).astype(np.float32)
+hs[...,1]=np.clip(hs[...,1]*1.15,0,255); hs[...,2]=np.clip(hs[...,2]*1.08,0,255)
+out=cv2.cvtColor(hs.astype(np.uint8),cv2.COLOR_HSV2BGR)
 cv2.imwrite(dst,out)
