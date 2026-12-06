@@ -18,7 +18,11 @@ if TEX:
             img=bpy.data.images.load(TEX); img.pack(); img.name='kit_'+os.path.basename(TEX)
             img.colorspace_settings.name=old.colorspace_settings.name
             node.image=img; print('TEX replaced',old.name,'->',img.name,img.size[:])
-        b.inputs['Roughness'].default_value=1.0; b.inputs['Metallic'].default_value=0.0
+        for sock in ('Roughness','Metallic'):
+            for lk in list(b.inputs[sock].links): m.node_tree.links.remove(lk)
+        b.inputs['Roughness'].default_value=0.85; b.inputs['Metallic'].default_value=0.0
+        for k in ('Specular IOR Level','Specular'):
+            if k in b.inputs: b.inputs[k].default_value=0.15
 tn=lambda n: re.sub(r'_0*\d+$','',n)
 tmap={tn(b.name):b.name for b in t.data.bones}
 tw=t.matrix_world.to_3x3().normalized()
