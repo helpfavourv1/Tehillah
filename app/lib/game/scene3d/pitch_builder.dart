@@ -50,7 +50,7 @@ abstract final class PitchBuilder {
     _markings(scene);
     _goalFrame(scene);
     final Node net = _net(scene);
-    _stadium(scene);
+    _boards(scene);
 
     final Node ball = Node(
       mesh: Mesh(
@@ -171,7 +171,8 @@ abstract final class PitchBuilder {
     return net;
   }
 
-  static void _stadium(Scene scene) {
+  /// The simple stepped stands used only when the stadium model cannot load.
+  static void addFallbackStands(Scene scene) {
     final PhysicallyBasedMaterial concrete = _flat(0.30, 0.32, 0.36);
     final List<InstancedMesh> crowd = <InstancedMesh>[
       for (final PhysicallyBasedMaterial m in <PhysicallyBasedMaterial>[
@@ -204,6 +205,9 @@ abstract final class PitchBuilder {
     for (final InstancedMesh m in crowd) {
       scene.add(Node()..addComponent(InstancedMeshComponent(m)));
     }
+  }
+
+  static void _boards(Scene scene) {
     final PhysicallyBasedMaterial boardA = _flat(0.10, 0.20, 0.55, 0.5);
     final PhysicallyBasedMaterial boardB = _flat(0.92, 0.92, 0.92, 0.5);
     for (int i = 0; i < 16; i++) {

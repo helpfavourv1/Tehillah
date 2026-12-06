@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_scene/scene.dart';
 import 'package:tehillah/core/models/match_side.dart';
 import 'package:tehillah/core/models/shot_outcome.dart';
@@ -22,6 +23,7 @@ final class MatchScene {
   MatchScene(this.world);
 
   static const String figureAsset = 'assets/models/figure.glb';
+  static const String stadiumAsset = 'assets/models/stadium.glb';
 
   final MatchWorld world;
   final Scene scene = Scene();
@@ -38,11 +40,24 @@ final class MatchScene {
   /// Builds everything. Throws if the device cannot do 3D or an asset is
   /// missing; the caller then falls back to the flat rig.
   Future<void> load() async {
+    debugPrint('SPIKE load: static resources');
     await Scene.initializeStaticResources();
+    debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
+    try {
+      debugPrint('SPIKE load: stadium');
+      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 1024));
+    } on Object catch (error) {
+      debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
+      PitchBuilder.addFallbackStands(scene);
+    }
+    debugPrint('SPIKE load: kits');
     _kits = await KitLibrary.load();
+    debugPrint('SPIKE load: shooter');
     _shooter = await FigureRig.load(figureAsset);
+    debugPrint('SPIKE load: keeper');
     _keeper = await FigureRig.load(figureAsset);
+    debugPrint('SPIKE load: done');
     scene
       ..add(_shooter.node)
       ..add(_keeper.node);

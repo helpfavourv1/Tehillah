@@ -21,7 +21,7 @@ abstract final class Tuning {
   static const double spotRadius = 0.15;
 
   /// How far the grass runs behind the goal line before the stand.
-  static const double groundBehindGoal = 8;
+  static const double groundBehindGoal = 4.2;
   static const double standHeight = 4;
 
   /// Width of one mowing stripe along the pitch.
