@@ -58,7 +58,7 @@ class _ProbeState extends State<_Probe> {
 
   void _ready() {
     debugPrint('SPIKE clips: probe ready');
-    _timer = Timer.periodic(const Duration(seconds: 6), (Timer t) {
+    _timer = Timer.periodic(const Duration(seconds: 20), (Timer t) {
       _game.scene.play(_kicks[_next % _kicks.length]);
       _next++;
     });
