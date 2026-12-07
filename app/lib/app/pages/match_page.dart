@@ -8,7 +8,6 @@ import 'package:tehillah/app/router.dart';
 import 'package:tehillah/core/logic/date_key.dart';
 import 'package:tehillah/core/logic/mode_rules.dart';
 import 'package:tehillah/core/logic/reward_rules.dart';
-import 'package:tehillah/core/models/kick_record.dart';
 import 'package:tehillah/core/models/match_config.dart';
 import 'package:tehillah/core/models/settings_model.dart';
 import 'package:tehillah/core/models/stage_def.dart';
@@ -16,6 +15,7 @@ import 'package:tehillah/core/ports/ads_port.dart';
 import 'package:tehillah/core/ports/audio_port.dart';
 import 'package:tehillah/core/ports/haptics_port.dart';
 import 'package:tehillah/game/match_controller.dart';
+import 'package:tehillah/game/match_world.dart' show MatchCue;
 import 'package:tehillah/game/scene3d/match_stage.dart';
 import 'package:tehillah/game/tehillah_game.dart';
 import 'package:tehillah/l10n/labels.dart';
@@ -44,7 +44,6 @@ class _MatchPageState extends State<MatchPage> {
   TehillahGame? _game;
   MatchController? _controller;
   AppServices? _services;
-  int _lastVersion = -1;
   bool _finished = false;
   late MatchConfig _config = widget.args.config;
   late bool _briefing = widget.args.briefing;
@@ -65,15 +64,17 @@ class _MatchPageState extends State<MatchPage> {
     _controller = MatchController(match: s.match, world: game.scene);
     unawaited(s.audio.stopMenuLoop());
     s.match.start(_config);
-    _lastVersion = s.match.value.version;
-    s.match.addListener(_onMatch);
+    game.scene.onCue = _onCue;
+    if (s.settings.value.soundOn) {
+      unawaited(s.audio.startCrowdLoop());
+    }
   }
 
   @override
   void dispose() {
     final AppServices? s = _services;
     if (s != null) {
-      s.match.removeListener(_onMatch);
+      unawaited(s.audio.stopCrowdLoop());
       if (s.settings.value.musicOn) {
         unawaited(s.audio.startMenuLoop());
       }
@@ -82,19 +83,28 @@ class _MatchPageState extends State<MatchPage> {
     super.dispose();
   }
 
-  void _onMatch() {
+  void _onCue(MatchCue cue) {
     final AppServices s = _services!;
-    final KickRecord? kick = s.match.value.lastKick;
-    if (s.match.value.version == _lastVersion || kick == null) {
-      return;
-    }
-    _lastVersion = s.match.value.version;
-    if (kick.isGoal) {
-      unawaited(s.audio.play(SoundEffect.goal));
-      unawaited(s.haptics.play(HapticKind.success));
-    } else {
-      unawaited(s.audio.play(SoundEffect.save));
-      unawaited(s.haptics.play(HapticKind.light));
+    switch (cue) {
+      case MatchCue.whistle:
+        unawaited(s.audio.play(SoundEffect.whistle));
+      case MatchCue.strike:
+        unawaited(s.audio.play(SoundEffect.kick));
+      case MatchCue.goal:
+        unawaited(s.audio.play(SoundEffect.net));
+        unawaited(s.audio.play(SoundEffect.goal));
+        unawaited(s.haptics.play(HapticKind.success));
+      case MatchCue.saved:
+        unawaited(s.audio.play(SoundEffect.glove));
+        unawaited(s.audio.play(SoundEffect.save));
+        unawaited(s.haptics.play(HapticKind.light));
+      case MatchCue.post:
+        unawaited(s.audio.play(SoundEffect.post));
+        unawaited(s.audio.play(SoundEffect.miss));
+        unawaited(s.haptics.play(HapticKind.light));
+      case MatchCue.wide:
+        unawaited(s.audio.play(SoundEffect.miss));
+        unawaited(s.haptics.play(HapticKind.light));
     }
   }
 

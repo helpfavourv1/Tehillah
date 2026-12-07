@@ -13,6 +13,9 @@ import 'package:tehillah/game/tuning.dart';
 /// Where the shooter is and how far the kicking leg has swung.
 typedef ShooterState = ({double x, double z, double swing});
 
+/// Moments of a kick that the app turns into sound and touch.
+enum MatchCue { whistle, strike, goal, saved, post, wide }
+
 /// One kick being played: the rules' record plus the pictures derived from it.
 final class KickScript {
   KickScript({required this.record, required bool reduceMotion})
@@ -36,6 +39,11 @@ final class KickScript {
 class MatchWorld extends Component {
   /// Called once when a kick's animation has finished.
   void Function()? onKickFinished;
+
+  /// Called at the referee's whistle, the strike, and the ball's arrival.
+  void Function(MatchCue cue)? onCue;
+
+  int _cuesDone = 0;
 
   /// Skip decorative motion: the run-up, net ripple and effects.
   bool reduceMotion = false;
@@ -67,6 +75,8 @@ class MatchWorld extends Component {
   void play(KickRecord record) {
     _script = KickScript(record: record, reduceMotion: reduceMotion);
     _elapsed = 0;
+    _cuesDone = 1;
+    onCue?.call(MatchCue.whistle);
   }
 
   /// Jumps to the end of the kick on screen; it finishes on the next update.
@@ -94,11 +104,28 @@ class MatchWorld extends Component {
       return;
     }
     _elapsed += math.min(math.max(dt, 0), 0.1);
+    _fireCues(s);
     if (s.timeline.isDone(_elapsed)) {
       final void Function()? done = onKickFinished;
       _script = null;
       _elapsed = 0;
       done?.call();
+    }
+  }
+
+  void _fireCues(KickScript s) {
+    if (_cuesDone < 2 && _elapsed >= s.timeline.flightStart) {
+      _cuesDone = 2;
+      onCue?.call(MatchCue.strike);
+    }
+    if (_cuesDone < 3 && _elapsed >= s.timeline.contactAt) {
+      _cuesDone = 3;
+      onCue?.call(switch (s.result) {
+        ShotResult.goal => MatchCue.goal,
+        ShotResult.saved => MatchCue.saved,
+        ShotResult.post => MatchCue.post,
+        ShotResult.wide || ShotResult.high => MatchCue.wide,
+      });
     }
   }
 

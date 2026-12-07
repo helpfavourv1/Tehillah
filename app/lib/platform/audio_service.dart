@@ -2,14 +2,17 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:tehillah/core/ports/audio_port.dart';
 import 'package:tehillah/core/ports/log_port.dart';
 
-/// Sound effects and the menu loop. One low-latency player per effect, so a
-/// kick never waits for a file to load. The sounds are generated in batch p7a;
-/// until the files exist every call is a quiet no-op and is logged once.
+/// Sound effects, the menu loop and the crowd murmur. One low-latency player
+/// per effect, so a kick never waits for a file to load. The files are
+/// synthesised by tools/gen_audio.py; a missing file is a quiet no-op, logged
+/// once.
 final class AudioService implements AudioPort {
   AudioService({LogPort? log}) : _log = log;
 
   static const String menuLoopAsset = 'audio/menu_loop.wav';
+  static const String crowdLoopAsset = 'audio/crowd_loop.wav';
   static const double _loopVolume = 0.35;
+  static const double _crowdVolume = 0.30;
 
   /// The asset a sound effect plays, relative to the `assets/` folder.
   static String assetFor(SoundEffect effect) => 'audio/${effect.name}.wav';
@@ -17,6 +20,8 @@ final class AudioService implements AudioPort {
   final LogPort? _log;
   final Map<SoundEffect, AudioPlayer> _players = <SoundEffect, AudioPlayer>{};
   AudioPlayer? _loop;
+  AudioPlayer? _crowd;
+  bool _crowdWanted = false;
   bool _sound = true;
   bool _music = true;
   bool _loopWanted = false;
@@ -97,7 +102,45 @@ final class AudioService implements AudioPort {
   }
 
   @override
-  void setSoundEnabled({required bool enabled}) => _sound = enabled;
+  Future<void> startCrowdLoop() async {
+    _crowdWanted = true;
+    if (!_sound) {
+      return;
+    }
+    try {
+      AudioPlayer? crowd = _crowd;
+      if (crowd == null) {
+        crowd = AudioPlayer();
+        await crowd.setAudioContext(_context);
+        await crowd.setReleaseMode(ReleaseMode.loop);
+        await crowd.setVolume(_crowdVolume);
+        _crowd = crowd;
+      }
+      await crowd.play(AssetSource(crowdLoopAsset));
+    } on Object catch (error) {
+      _report('crowd loop', error);
+    }
+  }
+
+  @override
+  Future<void> stopCrowdLoop() async {
+    _crowdWanted = false;
+    try {
+      await _crowd?.stop();
+    } on Object catch (error) {
+      _report('crowd loop', error);
+    }
+  }
+
+  @override
+  void setSoundEnabled({required bool enabled}) {
+    _sound = enabled;
+    if (!enabled) {
+      _crowd?.stop().ignore();
+    } else if (_crowdWanted) {
+      startCrowdLoop().ignore();
+    }
+  }
 
   @override
   void setMusicEnabled({required bool enabled}) {
@@ -117,5 +160,7 @@ final class AudioService implements AudioPort {
     _players.clear();
     await _loop?.dispose();
     _loop = null;
+    await _crowd?.dispose();
+    _crowd = null;
   }
 }

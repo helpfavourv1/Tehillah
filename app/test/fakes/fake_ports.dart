@@ -176,6 +176,14 @@ final class FakeAudio implements AudioPort {
   @override
   Future<void> stopMenuLoop() async {}
 
+  bool crowdRunning = false;
+
+  @override
+  Future<void> startCrowdLoop() async => crowdRunning = true;
+
+  @override
+  Future<void> stopCrowdLoop() async => crowdRunning = false;
+
   @override
   void setSoundEnabled({required bool enabled}) => soundEnabled = enabled;
 

@@ -43,6 +43,7 @@ flutter:
     - assets/verses/
     - assets/models/
     - assets/models/kits/
+    - assets/audio/
   fonts:
     - family: Inter
       fonts:

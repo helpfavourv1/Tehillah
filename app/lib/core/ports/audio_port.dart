@@ -1,4 +1,4 @@
-enum SoundEffect { kick, goal, save, post, miss, whistle, selah, tap }
+enum SoundEffect { kick, net, glove, goal, save, post, miss, whistle, selah, tap }
 
 abstract interface class AudioPort {
   Future<void> preload();
@@ -8,6 +8,11 @@ abstract interface class AudioPort {
   Future<void> startMenuLoop();
 
   Future<void> stopMenuLoop();
+
+  /// The stadium's murmur, kept under a match. Follows the sound switch.
+  Future<void> startCrowdLoop();
+
+  Future<void> stopCrowdLoop();
 
   void setSoundEnabled({required bool enabled});
 
