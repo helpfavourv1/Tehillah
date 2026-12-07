@@ -55,11 +55,19 @@ abstract final class PitchBuilder {
     final Node ball = Node(
       mesh: Mesh(
         SphereGeometry(radius: Tuning.ballRadius * Tuning.ballDrawScale, segments: 24, rings: 12),
-        _flat(0.97, 0.97, 0.97, 0.5),
+        _flat(1, 1, 1, 0.45),
       ),
     )..position = vm.Vector3(0, Tuning.ballRadius, SceneSpace.z(Tuning.spotDistance));
     scene.add(ball);
     return PitchParts(ball: ball, net: net);
+  }
+
+  /// Paints the panels on the ball.
+  static void texturize(Node ball, Texture2D texture) {
+    final Material material = ball.mesh!.primitives.first.material;
+    if (material is PhysicallyBasedMaterial) {
+      material.baseColorTexture = texture;
+    }
   }
 
   static PhysicallyBasedMaterial _flat(double r, double g, double b, [double rough = 0.8]) {

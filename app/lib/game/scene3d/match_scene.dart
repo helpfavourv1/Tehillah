@@ -13,6 +13,7 @@ import 'package:tehillah/game/scene3d/figure_rig.dart';
 import 'package:tehillah/game/scene3d/kit_library.dart';
 import 'package:tehillah/game/scene3d/pitch_builder.dart';
 import 'package:tehillah/game/scene3d/scene_space.dart';
+import 'package:tehillah/game/scene3d/stadium_crowd.dart';
 import 'package:tehillah/game/tuning.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -23,12 +24,14 @@ final class MatchScene {
   MatchScene(this.world);
 
   static const String figureAsset = 'assets/models/figure.glb';
+  static const String ballAsset = 'assets/models/ball.png';
   static const String stadiumAsset = 'assets/models/stadium.glb';
 
   final MatchWorld world;
   final Scene scene = Scene();
 
   late final PitchParts _parts;
+  StadiumCrowd? _crowd;
   late final FigureRig _shooter;
   late final FigureRig _keeper;
   late final KitLibrary _kits;
@@ -46,13 +49,19 @@ final class MatchScene {
     _parts = PitchBuilder.build(scene);
     try {
       debugPrint('SPIKE load: stadium');
-      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 1024));
+      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 2048));
+      _crowd = StadiumCrowd.build(scene, seed: 11);
     } on Object catch (error) {
       debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
       PitchBuilder.addFallbackStands(scene);
     }
     debugPrint('SPIKE load: kits');
     _kits = await KitLibrary.load();
+    try {
+      PitchBuilder.texturize(_parts.ball, await KitLibrary.decodeAsset(ballAsset));
+    } on Object catch (error) {
+      debugPrint('MatchScene: ball texture unavailable ($error)');
+    }
     debugPrint('SPIKE load: shooter');
     _shooter = await FigureRig.load(figureAsset);
     debugPrint('SPIKE load: keeper');
@@ -79,6 +88,7 @@ final class MatchScene {
     _poseKeeper();
     _poseBall();
     _poseNet();
+    _crowd?.animate(world.clock, world.crowdEnergy);
   }
 
   void _dress() {

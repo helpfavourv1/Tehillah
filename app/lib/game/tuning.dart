@@ -32,8 +32,8 @@ abstract final class Tuning {
 
   // ---- Camera: behind the shooter, looking at the goal --------------------
 
-  static const double cameraZ = 19;
-  static const double cameraHeight = 2.6;
+  static const double cameraZ = 24;
+  static const double cameraHeight = 3.4;
 
   /// Anything closer than this to the camera is not drawn.
   static const double nearPlane = 0.8;

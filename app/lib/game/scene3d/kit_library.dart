@@ -26,14 +26,20 @@ final class KitLibrary {
   static Future<KitLibrary> load() async {
     final Map<KitId, Texture2D> textures = <KitId, Texture2D>{};
     for (final KitId id in KitId.values) {
-      final ByteData data = await rootBundle.load(id.asset);
-      final ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-      final ui.FrameInfo frame = await codec.getNextFrame();
-      textures[id] = await Texture2D.fromImage(frame.image, opaque: true);
-      frame.image.dispose();
-      codec.dispose();
+      textures[id] = await decodeAsset(id.asset);
     }
     return KitLibrary._(textures);
+  }
+
+  /// Decodes a bundled picture into a GPU texture.
+  static Future<Texture2D> decodeAsset(String asset) async {
+    final ByteData data = await rootBundle.load(asset);
+    final ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final ui.FrameInfo frame = await codec.getNextFrame();
+    final Texture2D texture = await Texture2D.fromImage(frame.image, opaque: true);
+    frame.image.dispose();
+    codec.dispose();
+    return texture;
   }
 
   /// Dresses [figure] in [kit].
