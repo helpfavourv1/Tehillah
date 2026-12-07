@@ -19,6 +19,7 @@ class MatchStage extends StatefulWidget {
     required this.onUnavailable,
     super.key,
     this.onReady,
+    this.loadTimeout = const Duration(seconds: 25),
   });
 
   final MatchWorld world;
@@ -31,15 +32,15 @@ class MatchStage extends StatefulWidget {
   /// Called once the scene has loaded and is on screen.
   final VoidCallback? onReady;
 
+  /// A device whose 3D driver never answers must not leave the player on a
+  /// blank screen; after this long the flat rig takes over.
+  final Duration loadTimeout;
+
   @override
   State<MatchStage> createState() => _MatchStageState();
 }
 
 class _MatchStageState extends State<MatchStage> {
-  /// A device whose 3D driver never answers must not leave the player on a
-  /// blank screen; after this long the flat rig takes over.
-  static const Duration loadTimeout = Duration(seconds: 25);
-
   late final MatchScene _scene = MatchScene(widget.world);
   bool _ready = false;
 
@@ -51,7 +52,7 @@ class _MatchStageState extends State<MatchStage> {
 
   Future<void> _load() async {
     try {
-      await _scene.load().timeout(loadTimeout);
+      await _scene.load().timeout(widget.loadTimeout);
       if (mounted) {
         setState(() => _ready = true);
         widget.onReady?.call();

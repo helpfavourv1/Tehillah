@@ -84,6 +84,7 @@ class _ProbeState extends State<_Probe> {
             backdrop: const Color(0xFF101418),
             onUnavailable: () => debugPrint('SPIKE FAILED: 3D unavailable'),
             onReady: _ready,
+            loadTimeout: const Duration(minutes: 3),
           ),
           GameWidget<TehillahGame>(game: _game),
         ],
