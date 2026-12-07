@@ -40,11 +40,23 @@ final class MatchScene {
 
   bool get isReady => _ready;
 
+  /// Flutter Scene's shared GPU resources are created once per process. Two
+  /// stages starting together (a rebuilt screen, an orientation change) must
+  /// wait on the same call: starting it twice at once can stall the second.
+  static Future<void>? _staticResources;
+
+  static Future<void> _initStatic() {
+    return _staticResources ??= Scene.initializeStaticResources().catchError((Object error) {
+      _staticResources = null;
+      throw error;
+    });
+  }
+
   /// Builds everything. Throws if the device cannot do 3D or an asset is
   /// missing; the caller then falls back to the flat rig.
   Future<void> load() async {
     debugPrint('SPIKE load: static resources');
-    await Scene.initializeStaticResources();
+    await _initStatic();
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
     try {
