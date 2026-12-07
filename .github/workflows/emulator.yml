@@ -17,6 +17,10 @@ on:
         description: "Space-separated seconds between further screenshots"
         required: false
         default: ""
+      backend:
+        description: "Impeller backend for this probe build only: default or vulkan (the shipped manifest never sets it)"
+        required: false
+        default: "default"
 
 permissions:
   contents: write
@@ -41,6 +45,17 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+
+      - name: Force the Vulkan backend (probe build only)
+        if: ${{ inputs.backend == 'vulkan' }}
+        run: |
+          python3 - <<'PY'
+          p = 'app/android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          tag = '<meta-data android:name="io.flutter.embedding.android.ImpellerBackend" android:value="vulkan"/>'
+          assert '</application>' in s
+          open(p, 'w').write(s.replace('</application>', '    ' + tag + '\n    </application>', 1))
+          PY
 
       - name: Build release APK
         working-directory: app
