@@ -32,13 +32,13 @@ abstract final class PitchBuilder {
     );
     scene.directionalLight = DirectionalLight(
       direction: vm.Vector3(0.30, -0.80, 0.50),
-      intensity: 3.0,
+      intensity: 2.3,
       castsShadow: true,
       shadowMaxDistance: 40,
       shadowMapResolution: 1024,
       shadowCascadeCount: 2,
     );
-    scene.environmentIntensity = 1.0;
+    scene.environmentIntensity = 0.85;
     scene.fog
       ..enabled = true
       ..mode = FogMode.linear
@@ -74,8 +74,8 @@ abstract final class PitchBuilder {
   }
 
   static void _grass(Scene scene) {
-    final PhysicallyBasedMaterial dark = _flat(0.09, 0.33, 0.10, 0.95);
-    final PhysicallyBasedMaterial light = _flat(0.12, 0.40, 0.13, 0.95);
+    final PhysicallyBasedMaterial dark = _flat(0.045, 0.24, 0.06, 0.95);
+    final PhysicallyBasedMaterial light = _flat(0.075, 0.33, 0.085, 0.95);
     final int stripes = ((Tuning.cameraZ + Tuning.groundBehindGoal) / Tuning.stripeDepth).ceil() + 1;
     for (int i = 0; i < stripes; i++) {
       final double z = SceneSpace.z(Tuning.cameraZ + 3) + (i + 0.5) * Tuning.stripeDepth;
