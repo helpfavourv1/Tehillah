@@ -32,7 +32,8 @@ end2 = Vector(((CORNERS[2][0] + CORNERS[3][0]) / 2, (CORNERS[2][1] + CORNERS[3][
 axis = (end2 - end1).normalized()
 goal = Vector((cx, cy)) - axis * GOAL_LINE_FROM_CENTRE
 phi = math.atan2(axis.x, axis.y)
-M = Matrix.Rotation(phi, 4, 'Z') @ Matrix.Translation((-goal.x, -goal.y, 0))
+# flutter_scene flips Z on import, so the pitch must run toward -Y here to end up toward -Z in the scene
+M = Matrix.Rotation(phi + math.pi, 4, 'Z') @ Matrix.Translation((-goal.x, -goal.y, 0))
 ob.data.transform(M)
 ob.data.update()
 

@@ -69,7 +69,7 @@ class _MinState extends State<_Min> {
                       if (sec < 8) {
                         return PerspectiveCamera(
                           fovRadiansY: 0.9,
-                          position: vm.Vector3(40, 30, -45),
+                          position: vm.Vector3(60, 14, -40),
                           target: vm.Vector3(0, 2, -5),
                         );
                       }
