@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart' hide Animation;
 import 'package:flutter_scene/scene.dart';
+import 'package:tehillah/core/logic/frame_budget.dart';
 import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/scene3d/pitch_camera.dart';
 import 'package:tehillah/game/scene3d/stage_scene.dart';
@@ -20,6 +21,7 @@ class Stage3D extends StatefulWidget {
     super.key,
     this.onReady,
     this.loadTimeout = const Duration(seconds: 25),
+    this.adaptDetail = true,
   });
 
   /// Makes the scene, once, when the stage is first built.
@@ -37,6 +39,10 @@ class Stage3D extends StatefulWidget {
   /// blank screen; after this long the flat rig takes over.
   final Duration loadTimeout;
 
+  /// Whether the stage watches its own frame times and asks the scene to lighten
+  /// itself on a slow device.
+  final bool adaptDetail;
+
   @override
   State<Stage3D> createState() => _Stage3DState();
 }
@@ -44,6 +50,8 @@ class Stage3D extends StatefulWidget {
 class _Stage3DState extends State<Stage3D> {
   late final StageScene _scene = widget.create();
   bool _ready = false;
+  final FrameBudget _budget = FrameBudget();
+  Duration _lastElapsed = Duration.zero;
 
   @override
   void initState() {
@@ -66,6 +74,18 @@ class _Stage3DState extends State<Stage3D> {
     }
   }
 
+  void _watchFrame(Duration elapsed) {
+    final Duration step = elapsed - _lastElapsed;
+    _lastElapsed = elapsed;
+    if (!widget.adaptDetail || step <= Duration.zero) {
+      return;
+    }
+    if (_budget.add(step.inMicroseconds / Duration.microsecondsPerSecond)) {
+      debugPrint('Stage3D: slow frames, lightening the scene');
+      _scene.reduceDetail();
+    }
+  }
+
   @override
   void dispose() {
     _scene.dispose();
@@ -83,7 +103,10 @@ class _Stage3DState extends State<Stage3D> {
         return SceneView(
           _scene.scene,
           cameraBuilder: (Duration elapsed) => PitchCamera(projection),
-          onTick: (Duration elapsed, double dt) => _scene.sync(),
+          onTick: (Duration elapsed, double dt) {
+            _scene.sync();
+            _watchFrame(elapsed);
+          },
         );
       },
     );

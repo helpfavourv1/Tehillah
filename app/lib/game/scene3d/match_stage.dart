@@ -13,6 +13,7 @@ class MatchStage extends StatelessWidget {
     super.key,
     this.onReady,
     this.loadTimeout = const Duration(seconds: 25),
+    this.adaptDetail = true,
   });
 
   final MatchWorld world;
@@ -27,6 +28,7 @@ class MatchStage extends StatelessWidget {
 
   /// After this long without a scene the flat rig takes over.
   final Duration loadTimeout;
+  final bool adaptDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class MatchStage extends StatelessWidget {
       onUnavailable: onUnavailable,
       onReady: onReady,
       loadTimeout: loadTimeout,
+      adaptDetail: adaptDetail,
     );
   }
 }

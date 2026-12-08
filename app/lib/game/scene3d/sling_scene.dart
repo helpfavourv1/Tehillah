@@ -111,6 +111,16 @@ final class SlingScene implements StageScene {
   }
 
   @override
+  void reduceDetail() {
+    final StadiumCrowd? old = _crowd;
+    if (old == null) {
+      return;
+    }
+    old.dispose();
+    _crowd = StadiumCrowd.build(scene, seed: 11, thin: true);
+  }
+
+  @override
   void dispose() {
     scene.dispose();
   }

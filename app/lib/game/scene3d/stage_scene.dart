@@ -13,5 +13,9 @@ abstract interface class StageScene {
   /// Poses everything for this instant.
   void sync();
 
+  /// Lightens the picture for a slow device (a thinner crowd). Called at most
+  /// once, while the scene is on screen.
+  void reduceDetail();
+
   void dispose();
 }

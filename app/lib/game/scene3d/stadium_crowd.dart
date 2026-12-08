@@ -9,9 +9,11 @@ import 'package:vector_math/vector_math.dart' as vm;
 /// rows. Each band is one pair of instanced meshes (bodies, heads) under one
 /// node, so the crowd costs a handful of draw calls and moves by moving the
 /// band nodes: a slow sway while the match is on, and a jump when a goal goes
-/// in.
+/// in. Each band also carries a third instanced mesh of raised arms that is
+/// shown, waving, only while the crowd is cheering. A slow device gets a thin
+/// crowd (every other seat empty) instead.
 final class StadiumCrowd {
-  StadiumCrowd._(this._bands);
+  StadiumCrowd._(this._bands, this._scene);
 
   /// Seating plane of the goal-end stand, in the scene's units (metres): height
   /// above the pitch is [_slope] times the distance behind the goal line past
@@ -44,8 +46,9 @@ final class StadiumCrowd {
   ];
 
   final List<_Band> _bands;
+  final Scene _scene;
 
-  static StadiumCrowd build(Scene scene, {int seed = 11}) {
+  static StadiumCrowd build(Scene scene, {int seed = 11, bool thin = false}) {
     final math.Random rng = math.Random(seed);
     final List<_Band> bands = <_Band>[];
     final int rows = ((_lastRow - _firstRow) / _rowStep).floor() + 1;
@@ -57,6 +60,10 @@ final class StadiumCrowd {
       );
       final InstancedMesh heads = InstancedMesh(
         geometry: CuboidGeometry(vm.Vector3(0.21, 0.23, 0.21)),
+        material: _material(),
+      );
+      final InstancedMesh arms = InstancedMesh(
+        geometry: CuboidGeometry(vm.Vector3(0.09, 0.40, 0.09)),
         material: _material(),
       );
       for (int r = b * perBand; r < math.min((b + 1) * perBand, rows); r++) {
@@ -71,7 +78,8 @@ final class StadiumCrowd {
         for (double x = -_halfWidth + rowOffset; x <= _halfWidth; x += _seatStep) {
           column++;
           // Aisles between blocks of seats, and some empty seats.
-          if (column % 13 == 0 || rng.nextDouble() > 0.86) {
+          final bool empty = column % 13 == 0 || rng.nextDouble() > 0.86;
+          if (empty || (thin && (column + r).isOdd)) {
             continue;
           }
           final List<double> shirt = _shirts[rng.nextInt(_shirts.length)];
@@ -87,16 +95,30 @@ final class StadiumCrowd {
             vm.Matrix4.translation(vm.Vector3(jx, height + 0.80, jz))..rotateY(lean),
             color: vm.Vector4(skin[0], skin[1], skin[2], 1),
           );
+          // Both arms straight up from the shoulders, a little apart.
+          for (final double side in const <double>[-1, 1]) {
+            arms.addInstance(
+              vm.Matrix4.translation(vm.Vector3(jx + side * 0.27, height + 0.86, jz))
+                ..rotateY(lean)
+                ..rotateZ(side * 0.18),
+              color: vm.Vector4(skin[0], skin[1], skin[2], 1),
+            );
+          }
         }
       }
       final Node node = Node()
         ..castsShadows = false
         ..addComponent(InstancedMeshComponent(bodies))
         ..addComponent(InstancedMeshComponent(heads));
+      final Node armsNode = Node()
+        ..castsShadows = false
+        ..visible = false
+        ..addComponent(InstancedMeshComponent(arms));
+      node.add(armsNode);
       scene.add(node);
-      bands.add(_Band(node, rng.nextDouble() * math.pi * 2));
+      bands.add(_Band(node, armsNode, rng.nextDouble() * math.pi * 2));
     }
-    return StadiumCrowd._(bands);
+    return StadiumCrowd._(bands, scene);
   }
 
   static PhysicallyBasedMaterial _material() {
@@ -116,13 +138,24 @@ final class StadiumCrowd {
           ? 0
           : 0.34 * energy * math.sin(clock * 9.5 + band.phase).abs();
       band.node.position = vm.Vector3(0, sway + jump, 0);
+      // Arms go up while the crowd cheers and wave from band to band.
+      band.arms.visible = energy > 0.05 && math.sin(clock * 6.2 + band.phase * 1.7) > -0.55;
     }
+  }
+
+  /// Takes the crowd out of the scene.
+  void dispose() {
+    for (final _Band band in _bands) {
+      _scene.remove(band.node);
+    }
+    _bands.clear();
   }
 }
 
 final class _Band {
-  _Band(this.node, this.phase);
+  _Band(this.node, this.arms, this.phase);
 
   final Node node;
+  final Node arms;
   final double phase;
 }

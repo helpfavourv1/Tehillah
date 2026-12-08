@@ -1,0 +1,65 @@
+/// Decides, from the time each frame took, whether a device is too slow for
+/// the full picture. Pure logic: the 3D stage feeds it frame times and acts on
+/// the answer.
+///
+/// The first [warmupFrames] are ignored (shaders compile and textures upload
+/// then). After that the frame times are averaged in windows of [windowFrames];
+/// the first window whose average is slower than [slowSeconds] trips the
+/// budget, once. A healthy device is checked for [windows] windows and then
+/// left alone. A single stall longer than [stallSeconds] (a screen change, a
+/// dialog) is not counted as a frame.
+final class FrameBudget {
+  FrameBudget({
+    this.warmupFrames = 45,
+    this.windowFrames = 90,
+    this.windows = 4,
+    this.slowSeconds = 0.034,
+    this.stallSeconds = 0.5,
+  })  : assert(warmupFrames >= 0),
+        assert(windowFrames > 0),
+        assert(windows > 0);
+
+  final int warmupFrames;
+  final int windowFrames;
+  final int windows;
+  final double slowSeconds;
+  final double stallSeconds;
+
+  int _seen = 0;
+  int _inWindow = 0;
+  int _windowsDone = 0;
+  double _sum = 0;
+  bool _tripped = false;
+
+  /// True once the device has been judged slow.
+  bool get tripped => _tripped;
+
+  /// True once the budget has nothing more to decide.
+  bool get finished => _tripped || _windowsDone >= windows;
+
+  /// Adds one frame time in seconds. Returns true exactly once: on the frame
+  /// that completes the first slow window.
+  bool add(double frameSeconds) {
+    if (finished || frameSeconds <= 0 || frameSeconds > stallSeconds) {
+      return false;
+    }
+    if (_seen < warmupFrames) {
+      _seen++;
+      return false;
+    }
+    _sum += frameSeconds;
+    _inWindow++;
+    if (_inWindow < windowFrames) {
+      return false;
+    }
+    final double average = _sum / _inWindow;
+    _sum = 0;
+    _inWindow = 0;
+    _windowsDone++;
+    if (average > slowSeconds) {
+      _tripped = true;
+      return true;
+    }
+    return false;
+  }
+}

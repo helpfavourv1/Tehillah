@@ -75,6 +75,7 @@ class _ProbeState extends State<_Probe> {
             onUnavailable: () => debugPrint('SPIKE FAILED: 3D unavailable'),
             onReady: _ready,
             loadTimeout: const Duration(minutes: 3),
+            adaptDetail: false,
           ),
           GameWidget<SlingGame>(game: _game),
         ],
