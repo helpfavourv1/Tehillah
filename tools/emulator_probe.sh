@@ -11,6 +11,10 @@ shift 3 || true
 adb wait-for-device
 adb shell settings put global hide_error_dialogs 1 || true
 adb logcat -c
+if [ "${PROBE_ORIENTATION:-portrait}" = "landscape" ]; then
+  adb shell settings put system accelerometer_rotation 0 || true
+  adb shell settings put system user_rotation 1 || true
+fi
 adb install -r "$APK" > probe/install.txt 2>&1
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > probe/launch.txt 2>&1
 for _ in $(seq 1 60); do

@@ -22,6 +22,11 @@ on:
         required: false
         default: "default"
 
+      orientation:
+        description: "portrait or landscape (probe only)"
+        required: false
+        default: "portrait"
+
 permissions:
   contents: write
 
@@ -71,6 +76,8 @@ jobs:
 
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PROBE_ORIENTATION: ${{ inputs.orientation }}
         with:
           api-level: 34
           arch: x86_64
