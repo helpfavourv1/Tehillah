@@ -8,6 +8,7 @@ typedef ClipReach = ({double time, double handX, double handY});
 abstract final class ClipTable {
   static const Map<String, double> duration = <String, double>{
     'defeat': 4.767,
+    'defeat_b': 4.767,
     'gk_block': 2.467,
     'gk_catch': 2.1,
     'gk_dive': 3.233,
@@ -15,8 +16,12 @@ abstract final class ClipTable {
     'gk_miss': 2.933,
     'gk_side': 0.5,
     'idle_a': 3.633,
+    'idle_transition': 2.867,
     'penalty_kick': 1.5,
+    'sling_throw': 2.833,
+    'throw_in': 2.767,
     'victory': 8.533,
+    'victory_b': 4.5,
   };
 
   /// Seconds into penalty_kick when the boot meets the ball.

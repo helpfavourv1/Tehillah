@@ -4,14 +4,16 @@ import bpy, os, re, math, mathutils
 from mathutils import Matrix, Vector, Quaternion
 D=os.path.dirname(os.path.abspath(__file__)); RAW=D+'/raw'
 SRC=os.environ.get('SRC',D+'/gk/source_1k.glb'); OUT=os.environ.get('OUT',D+'/out/gk_keeper.glb'); TEX=os.environ.get('TEX')
-ANIMS={'penalty_kick':'penalty_kick','soccer_idle':'idle_arms','idle_a':'idle_a','idle_b':'idle_b','idle_c':'idle_c','goalkeeper_idle':'gk_idle','gk_dive':'gk_dive','gk_block':'gk_block','victory':'victory','victory2':'fist_pump','defeat':'defeat','disappointed':'disappointed','gk_side':'gk_side','gk_catch':'gk_catch','gk_cheer':'gk_cheer','gk_miss':'gk_miss'}
+ANIMS={'penalty_kick':'penalty_kick','soccer_idle':'idle_arms','idle_a':'idle_a','idle_b':'idle_b','idle_c':'idle_c','goalkeeper_idle':'gk_idle','gk_dive':'gk_dive','gk_block':'gk_block','victory':'victory','victory2':'fist_pump','defeat':'defeat','disappointed':'disappointed','gk_side':'gk_side','gk_catch':'gk_catch','gk_cheer':'gk_cheer','gk_miss':'gk_miss','sling_throw':'sling_throw','throw_in':'throw_in','idle_transition':'idle_transition','defeat_b':'defeat_b','victory_b':'victory_b'}
 KEEP=os.environ.get('KEEP')
 if KEEP: ANIMS={k:v for k,v in ANIMS.items() if v in KEEP.split(',')}
 bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.scene.render.fps=30  # Mixamo clips are 30 fps; the default 24 would retime re-imported clips
 bpy.ops.import_scene.gltf(filepath=SRC)
 t=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
 for o in [o for o in bpy.data.objects if o.type=='MESH' and o.parent is None]: bpy.data.objects.remove(o,do_unlink=True)
-for a in list(bpy.data.actions): bpy.data.actions.remove(a)
+if not os.environ.get('KEEP_ACTIONS'):
+    for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 if TEX:
     for m in bpy.data.materials:
         b=m.node_tree.nodes['Principled BSDF']; l=b.inputs['Base Color'].links
@@ -60,6 +62,7 @@ for src,name in ANIMS.items():
     bpy.ops.import_scene.fbx(filepath=f'{RAW}/{src}.fbx')
     new=[o for o in bpy.data.objects if o not in before]
     s=[o for o in new if o.type=='ARMATURE'][0]
+    for _b in s.data.bones: _b.name=re.sub(r'^mixamorig\d*:','',_b.name)
     act=s.animation_data.action; f0,f1=int(act.frame_range[0]),int(act.frame_range[1])
     sw=s.matrix_world.to_3x3().normalized()
     smap={b.name:b for b in s.data.bones}
@@ -90,7 +93,7 @@ for src,name in ANIMS.items():
             R0=Rz@(Rsp@Rsr.inverted())@Rz.inverted()@Rtr   # delta-transfer result (keeps twist)
             ck=CHILD.get(tn(tb.name)); sc_=s.pose.bones.get(ck) if ck else None
             rd=rest_dir_world(tb.name)
-            if sc_ is not None and rd is not None:
+            if sc_ is not None and rd is not None and tn(tb.name)!='Head':  # older clips have no HeadTop_End; keep every clip's head the same way
                 dsrc=(Rz@(sw@(sc_.head-spb.head))).normalized()
                 cur=(R0@Rtr.inverted()@rd).normalized()
                 R0=cur.rotation_difference(dsrc).to_matrix()@R0
