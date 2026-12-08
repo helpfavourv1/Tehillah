@@ -30,6 +30,7 @@ final class SettingsLabels {
     required this.sound,
     required this.music,
     required this.haptics,
+    required this.commentary,
     required this.daily,
     required this.reminders,
     required this.remindersDetail,
@@ -72,6 +73,7 @@ final class SettingsLabels {
   final String sound;
   final String music;
   final String haptics;
+  final String commentary;
   final String daily;
   final String reminders;
   final String remindersDetail;
@@ -126,6 +128,8 @@ class SettingsScreen extends StatelessWidget {
     required this.onMusic,
     required this.hapticsOn,
     required this.onHaptics,
+    required this.commentaryOn,
+    required this.onCommentary,
     required this.remindersOn,
     required this.onReminders,
     required this.reminderTimeLabel,
@@ -164,6 +168,8 @@ class SettingsScreen extends StatelessWidget {
   final ValueChanged<bool> onMusic;
   final bool hapticsOn;
   final ValueChanged<bool> onHaptics;
+  final bool commentaryOn;
+  final ValueChanged<bool> onCommentary;
   final bool remindersOn;
   final ValueChanged<bool> onReminders;
 
@@ -281,6 +287,12 @@ class SettingsScreen extends StatelessWidget {
               leading: AppIcons.haptics,
               value: hapticsOn,
               onChanged: onHaptics,
+            ),
+            ToggleRow(
+              label: labels.commentary,
+              leading: AppIcons.sound,
+              value: commentaryOn,
+              onChanged: onCommentary,
             ),
           ]),
           _group(labels.daily, <Widget>[

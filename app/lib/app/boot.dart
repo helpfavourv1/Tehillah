@@ -18,6 +18,7 @@ import 'package:tehillah/platform/billing_service.dart';
 import 'package:tehillah/platform/connectivity_service.dart';
 import 'package:tehillah/platform/consent_service.dart';
 import 'package:tehillah/platform/flags_service.dart';
+import 'package:tehillah/platform/commentary_service.dart';
 import 'package:tehillah/platform/haptics_service.dart';
 import 'package:tehillah/platform/log_service.dart';
 import 'package:tehillah/platform/notification_service.dart';
@@ -85,6 +86,7 @@ Future<Boot> boot() async {
 
   final HapticsService haptics = HapticsService();
   final AudioService audio = AudioService(log: log);
+  final CommentaryService commentary = CommentaryService(log: log);
   final ConnectivityService connectivity = ConnectivityService();
   final NotificationService notifications = NotificationService(log: log);
   final ShareService share = ShareService(log: log);
@@ -143,6 +145,7 @@ Future<Boot> boot() async {
     url: url,
     haptics: haptics,
     audio: audio,
+    commentary: commentary,
     connectivity: connectivity,
     notifications: notifications,
     verseRepository: verseRepository,
@@ -194,6 +197,7 @@ void _applySettings(AppServices s) {
     s.haptics.setEnabled(enabled: m.hapticsOn);
     s.audio.setSoundEnabled(enabled: m.soundOn);
     s.audio.setMusicEnabled(enabled: m.musicOn);
+    s.commentary.setEnabled(enabled: m.commentaryOn && m.soundOn);
   }
 
   apply();

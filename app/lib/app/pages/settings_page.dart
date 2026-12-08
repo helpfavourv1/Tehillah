@@ -179,6 +179,9 @@ class SettingsPage extends StatelessWidget {
           onMusic: (bool v) => s.settings.update((SettingsModel x) => x.copyWith(musicOn: v)),
           hapticsOn: m.hapticsOn,
           onHaptics: (bool v) => s.settings.update((SettingsModel x) => x.copyWith(hapticsOn: v)),
+          commentaryOn: m.commentaryOn,
+          onCommentary: (bool v) =>
+              s.settings.update((SettingsModel x) => x.copyWith(commentaryOn: v)),
           remindersOn: m.remindersOn,
           onReminders: (bool on) => unawaited(_reminders(s, labels, on)),
           reminderTimeLabel: labels.fmt.time(minute ~/ 60, minute % 60),

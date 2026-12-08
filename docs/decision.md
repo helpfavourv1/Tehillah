@@ -464,3 +464,32 @@ widgets already do their job.
 
 **Why.** The first phone build is the first look at real behaviour; these close gaps that tests on
 single screens could not see.
+
+## ADR-052 — 3D match stage, sound and commentary (p9c–p9e)
+
+- **Engine.** Godot was rejected after a spike; the match is drawn by Flutter Scene (Impeller and
+  Flutter GPU) inside the app, so there is one codebase, one build and one set of screens. The
+  flat Flame rig stays as the fallback: `MatchStage` gives up after 25 s (or at once on an error)
+  and the match continues in 2D. One shared `Scene.initializeStaticResources` call serves every
+  stage.
+- **Assets.** The player is the P-Vi.Art rig (CC BY 4.0) retargeted by `art_pipeline/retarget_gk.py`
+  with 14 Mixamo clips; the stadium is Karpulya's "Eden Arena" (CC BY 4.0) rebuilt by
+  `art_pipeline/stadium/` (goal-end orientation, repainted atlas). Both credits are on the
+  Licenses screen and in `docs/CREDITS.md`. Clip timings are verified by `gen_clip_table.py`;
+  the pipeline pins the scene to 30 fps so re-exported clips keep their speed.
+- **Framing.** `PitchProjection` is the single perspective: the camera, the aim layers and the
+  tests all use it, so touch zones match the picture. Portrait lowers the goal line so the stands
+  fill the top and the bottom quarter stays free for the controls; landscape has its own value.
+- **Crowd.** About 3,300 low-poly spectators in seven instanced bands on the stand plane; they sway
+  and jump on a goal and stand still under Reduce Motion.
+- **Sound.** All sound effects, the menu loop and the crowd bed are synthesised by
+  `tools/gen_audio.py` (about 1.5 MB, no third-party audio). `MatchWorld` raises cues (whistle,
+  strike, goal, saved, post, wide) and the page maps them to sound, haptics and commentary.
+- **Commentary.** The phone's own text-to-speech (`flutter_tts` 4.2.5) reads short lines from the
+  ARB files in the app language; `CommentaryScript` never repeats a line twice running; a missing
+  voice or language pack means silence, never a line in the wrong language. It follows the Sound
+  switch and has its own Settings switch. Lines in the other ten languages arrive with the
+  translation batch.
+
+**Why.** The first look at the game decides whether it reads as FIFA-class; these choices keep that
+look while staying inside the existing architecture, size budget and testing gates.

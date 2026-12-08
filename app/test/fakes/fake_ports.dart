@@ -6,6 +6,7 @@ import 'package:tehillah/core/models/remote_flags.dart';
 import 'package:tehillah/core/ports/ads_port.dart';
 import 'package:tehillah/core/ports/audio_port.dart';
 import 'package:tehillah/core/ports/billing_port.dart';
+import 'package:tehillah/core/ports/commentary_port.dart';
 import 'package:tehillah/core/ports/connectivity_port.dart';
 import 'package:tehillah/core/ports/consent_port.dart';
 import 'package:tehillah/core/ports/flags_port.dart';
@@ -307,4 +308,26 @@ final class FakePacks implements PackPort {
     installed.remove(language);
     notices.remove(language);
   }
+}
+
+final class FakeCommentary implements CommentaryPort {
+  final List<({String text, String tag})> spoken = <({String text, String tag})>[];
+  bool enabled = true;
+  int stops = 0;
+
+  @override
+  Future<void> speak(String text, {required String languageTag}) async {
+    if (enabled) {
+      spoken.add((text: text, tag: languageTag));
+    }
+  }
+
+  @override
+  Future<void> stop() async => stops++;
+
+  @override
+  void setEnabled({required bool enabled}) => this.enabled = enabled;
+
+  @override
+  Future<void> dispose() async {}
 }

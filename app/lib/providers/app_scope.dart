@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:tehillah/core/ports/audio_port.dart';
+import 'package:tehillah/core/ports/commentary_port.dart';
 import 'package:tehillah/core/ports/connectivity_port.dart';
 import 'package:tehillah/core/ports/haptics_port.dart';
 import 'package:tehillah/core/ports/log_port.dart';
@@ -36,6 +37,7 @@ final class AppServices {
     required this.url,
     required this.haptics,
     required this.audio,
+    required this.commentary,
     required this.connectivity,
     required this.notifications,
     required this.verseRepository,
@@ -66,6 +68,7 @@ final class AppServices {
   final UrlPort url;
   final HapticsPort haptics;
   final AudioPort audio;
+  final CommentaryPort commentary;
   final ConnectivityPort connectivity;
   final NotificationPort notifications;
   final VerseRepository verseRepository;

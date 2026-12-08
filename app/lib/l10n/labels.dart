@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:tehillah/core/catalog/ball_catalog.dart';
 import 'package:tehillah/core/catalog/gear_catalog.dart';
+import 'package:tehillah/core/logic/commentary_rules.dart';
 import 'package:tehillah/core/models/achievement_def.dart';
 import 'package:tehillah/core/models/ball_def.dart';
 import 'package:tehillah/core/models/curated_verse.dart';
@@ -602,6 +603,15 @@ final class Labels {
         selected: l.commonSelected,
       );
 
+  /// What the commentator may say, in the language in force.
+  CommentaryLines commentary() => CommentaryLines(<CommentaryMoment, List<String>>{
+        CommentaryMoment.kickoff: <String>[l.commentaryKickoff1, l.commentaryKickoff2, l.commentaryKickoff3, l.commentaryKickoff4],
+        CommentaryMoment.goal: <String>[l.commentaryGoal1, l.commentaryGoal2, l.commentaryGoal3, l.commentaryGoal4, l.commentaryGoal5],
+        CommentaryMoment.saved: <String>[l.commentarySaved1, l.commentarySaved2, l.commentarySaved3, l.commentarySaved4],
+        CommentaryMoment.post: <String>[l.commentaryPost1, l.commentaryPost2, l.commentaryPost3],
+        CommentaryMoment.wide: <String>[l.commentaryWide1, l.commentaryWide2, l.commentaryWide3, l.commentaryWide4],
+      });
+
   ReminderTimeLabels reminderTime() => ReminderTimeLabels(
         hour: l.timeHour,
         minute: l.timeMinute,
@@ -628,6 +638,7 @@ final class Labels {
         sound: l.setSound,
         music: l.setMusic,
         haptics: l.setHaptics,
+        commentary: l.setCommentary,
         daily: l.setDaily,
         reminders: l.setReminders,
         remindersDetail: l.setRemindersDetail,

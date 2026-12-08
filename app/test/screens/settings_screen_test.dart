@@ -28,6 +28,7 @@ const SettingsLabels labels = SettingsLabels(
   sound: 'Sound effects',
   music: 'Music',
   haptics: 'Vibration',
+  commentary: 'Spoken commentary',
   daily: 'Daily Bread',
   reminders: 'Daily reminder',
   remindersDetail: 'One notice a day',
@@ -81,6 +82,8 @@ Widget settings({
       onMusic: (bool v) => l('music:$v'),
       hapticsOn: true,
       onHaptics: (bool v) => l('haptics:$v'),
+      commentaryOn: true,
+      onCommentary: (bool v) => l('commentary:$v'),
       remindersOn: reminders,
       onReminders: (bool v) => l('reminders:$v'),
       reminderTimeLabel: '18:00',
@@ -142,8 +145,15 @@ void main() {
       await tester.tap(find.text('Sound effects'));
       await tester.tap(find.text('Music'));
       await tester.tap(find.text('Vibration'));
+      await tester.tap(find.text('Spoken commentary'));
       await tester.tap(find.text('Daily reminder'));
-      expect(log, <String>['sound:false', 'music:false', 'haptics:false', 'reminders:true']);
+      expect(log, <String>[
+        'sound:false',
+        'music:false',
+        'haptics:false',
+        'commentary:false',
+        'reminders:true',
+      ]);
     });
 
     testWidgets('reminder time shows only while reminders are on', (WidgetTester tester) async {

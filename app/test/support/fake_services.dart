@@ -88,6 +88,7 @@ Future<AppServices> fakeServices({
     url: FakeUrl(),
     haptics: FakeHaptics(),
     audio: FakeAudio(),
+    commentary: FakeCommentary(),
     connectivity: connectivity,
     notifications: notifications,
     verseRepository: repository,

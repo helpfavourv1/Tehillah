@@ -21,6 +21,7 @@ final class SettingsModel {
     this.soundOn = true,
     this.musicOn = true,
     this.hapticsOn = true,
+    this.commentaryOn = true,
     this.remindersOn = false,
     this.reminderMinuteOfDay = 1080,
     this.readerTextScale = 1.0,
@@ -61,6 +62,7 @@ final class SettingsModel {
       soundOn: flag('soundOn', d.soundOn),
       musicOn: flag('musicOn', d.musicOn),
       hapticsOn: flag('hapticsOn', d.hapticsOn),
+      commentaryOn: flag('commentaryOn', d.commentaryOn),
       remindersOn: flag('remindersOn', d.remindersOn),
       reminderMinuteOfDay:
           minute is int && minute >= 0 && minute < 1440 ? minute : d.reminderMinuteOfDay,
@@ -91,6 +93,9 @@ final class SettingsModel {
   final bool soundOn;
   final bool musicOn;
   final bool hapticsOn;
+
+  /// Spoken commentary on kicks, read by the phone's own voice.
+  final bool commentaryOn;
   final bool remindersOn;
 
   /// Daily Bread reminder time as minutes after local midnight (1080 is 18:00).
@@ -119,6 +124,7 @@ final class SettingsModel {
     bool? soundOn,
     bool? musicOn,
     bool? hapticsOn,
+    bool? commentaryOn,
     bool? remindersOn,
     int? reminderMinuteOfDay,
     double? readerTextScale,
@@ -135,6 +141,7 @@ final class SettingsModel {
       soundOn: soundOn ?? this.soundOn,
       musicOn: musicOn ?? this.musicOn,
       hapticsOn: hapticsOn ?? this.hapticsOn,
+      commentaryOn: commentaryOn ?? this.commentaryOn,
       remindersOn: remindersOn ?? this.remindersOn,
       reminderMinuteOfDay: reminderMinuteOfDay ?? this.reminderMinuteOfDay,
       readerTextScale: readerTextScale ?? this.readerTextScale,
@@ -153,6 +160,7 @@ final class SettingsModel {
         'soundOn': soundOn,
         'musicOn': musicOn,
         'hapticsOn': hapticsOn,
+        'commentaryOn': commentaryOn,
         'remindersOn': remindersOn,
         'reminderMinuteOfDay': reminderMinuteOfDay,
         'readerTextScale': readerTextScale,
@@ -172,6 +180,7 @@ final class SettingsModel {
       other.soundOn == soundOn &&
       other.musicOn == musicOn &&
       other.hapticsOn == hapticsOn &&
+      other.commentaryOn == commentaryOn &&
       other.remindersOn == remindersOn &&
       other.reminderMinuteOfDay == reminderMinuteOfDay &&
       other.readerTextScale == readerTextScale &&
@@ -189,6 +198,7 @@ final class SettingsModel {
         soundOn,
         musicOn,
         hapticsOn,
+        commentaryOn,
         remindersOn,
         reminderMinuteOfDay,
         readerTextScale,

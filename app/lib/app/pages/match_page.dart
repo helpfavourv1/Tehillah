@@ -5,6 +5,7 @@ import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/core/logic/commentary_rules.dart';
 import 'package:tehillah/core/logic/date_key.dart';
 import 'package:tehillah/core/logic/mode_rules.dart';
 import 'package:tehillah/core/logic/reward_rules.dart';
@@ -49,6 +50,7 @@ class _MatchPageState extends State<MatchPage> {
   late bool _briefing = widget.args.briefing;
   bool _extraSelah = false;
   bool _rewarding = false;
+  late final CommentaryScript _commentary = CommentaryScript(seed: widget.args.config.seed);
 
   @override
   void didChangeDependencies() {
@@ -75,6 +77,7 @@ class _MatchPageState extends State<MatchPage> {
     final AppServices? s = _services;
     if (s != null) {
       unawaited(s.audio.stopCrowdLoop());
+      unawaited(s.commentary.stop());
       if (s.settings.value.musicOn) {
         unawaited(s.audio.startMenuLoop());
       }
@@ -83,28 +86,47 @@ class _MatchPageState extends State<MatchPage> {
     super.dispose();
   }
 
+  void _say(CommentaryMoment moment) {
+    if (!mounted) {
+      return;
+    }
+    final AppServices s = _services!;
+    final Locale locale = Localizations.localeOf(context);
+    final String? tag = CommentaryVoice.tagFor(locale.languageCode);
+    if (tag == null) {
+      return;
+    }
+    final String line = _commentary.next(labelsOf(context).commentary(), moment);
+    unawaited(s.commentary.speak(line, languageTag: tag));
+  }
+
   void _onCue(MatchCue cue) {
     final AppServices s = _services!;
     switch (cue) {
       case MatchCue.whistle:
         unawaited(s.audio.play(SoundEffect.whistle));
+        _say(CommentaryMoment.kickoff);
       case MatchCue.strike:
         unawaited(s.audio.play(SoundEffect.kick));
       case MatchCue.goal:
         unawaited(s.audio.play(SoundEffect.net));
         unawaited(s.audio.play(SoundEffect.goal));
         unawaited(s.haptics.play(HapticKind.success));
+        _say(CommentaryMoment.goal);
       case MatchCue.saved:
         unawaited(s.audio.play(SoundEffect.glove));
         unawaited(s.audio.play(SoundEffect.save));
         unawaited(s.haptics.play(HapticKind.light));
+        _say(CommentaryMoment.saved);
       case MatchCue.post:
         unawaited(s.audio.play(SoundEffect.post));
         unawaited(s.audio.play(SoundEffect.miss));
         unawaited(s.haptics.play(HapticKind.light));
+        _say(CommentaryMoment.post);
       case MatchCue.wide:
         unawaited(s.audio.play(SoundEffect.miss));
         unawaited(s.haptics.play(HapticKind.light));
+        _say(CommentaryMoment.wide);
     }
   }
 
