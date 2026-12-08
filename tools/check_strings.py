@@ -61,7 +61,7 @@ for key in sorted(keys):
 
 
 def placeholders(text: str) -> set:
-    return set(re.findall(r"\{(\w+)[,}]", text))
+    return set(re.findall(r"\{([A-Za-z_][A-Za-z0-9_]*)[,}]", text))
 
 
 for other in sorted(arb_dir.glob("app_*.arb")):
