@@ -493,3 +493,28 @@ single screens could not see.
 
 **Why.** The first look at the game decides whether it reads as FIFA-class; these choices keep that
 look while staying inside the existing architecture, size budget and testing gates.
+
+## ADR-053: Sling stage in 3D, low-end mode, crowd cheering, interface languages
+
+**Status.** Accepted.
+
+- **Sling and Stone in 3D.** `SlingScene` draws the thrower (wind-up and release from the
+  `sling_pitch` clip), the stone from his hand to the rules' target, the discs on the goal panel
+  and the crowd, inside the shared `Stage3D` host. The wind-up is added to the arrival time asked
+  of the rules (`windupSeconds`), so the rules stay unchanged. Timing runs on a real-time
+  stopwatch because the world clock stops at the end of a round. The flat rig remains the fallback.
+- **Low-end mode.** `Stage3D` feeds each frame time to `FrameBudget` (pure logic, unit-tested):
+  after 45 warm-up frames, a 90-frame average slower than 34 ms (under about 30 fps) asks the scene
+  to `reduceDetail()`, which rebuilds the crowd with every other seat empty. It decides once and
+  checks for four windows. Probes of the sling stage turn it off to show the full crowd.
+- **Crowd cheering.** Each band carries a third instanced mesh of raised arms, shown only while
+  the crowd energy is up and waving band by band. Under Reduce Motion the arms stay up for the
+  cheer with no waving.
+- **Languages.** Ten interface languages join English: es, fr, de, pt (base) and pt_BR, ar, hi, ja,
+  ko, zh (base) and zh_Hans, he. Flutter requires the base `pt` and `zh` files beside the regional
+  ones, so they carry the same text. Plural forms follow each language (Arabic and Hebrew use
+  one/two/other forms). Every file is checked for the same keys and placeholders as English by
+  `tools/check_strings.py` and `test/l10n/arb_parity_test.dart`.
+- **Landscape.** Verified on a 2340×1080 emulator: the same projection fits the goal, keeper,
+  shooter and ball; the goal spans about a quarter of the width because the shooter's feet must
+  stay on screen.
