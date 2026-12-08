@@ -4,7 +4,7 @@ import bpy, os, re, math, mathutils
 from mathutils import Matrix, Vector, Quaternion
 D=os.path.dirname(os.path.abspath(__file__)); RAW=D+'/raw'
 SRC=os.environ.get('SRC',D+'/gk/source_1k.glb'); OUT=os.environ.get('OUT',D+'/out/gk_keeper.glb'); TEX=os.environ.get('TEX')
-ANIMS={'penalty_kick':'penalty_kick','soccer_idle':'idle_arms','idle_a':'idle_a','idle_b':'idle_b','idle_c':'idle_c','goalkeeper_idle':'gk_idle','gk_dive':'gk_dive','gk_block':'gk_block','victory':'victory','victory2':'fist_pump','defeat':'defeat','disappointed':'disappointed','gk_side':'gk_side','gk_catch':'gk_catch','gk_cheer':'gk_cheer','gk_miss':'gk_miss','sling_throw':'sling_throw','throw_in':'throw_in','idle_transition':'idle_transition','defeat_b':'defeat_b','victory_b':'victory_b'}
+ANIMS={'penalty_kick':'penalty_kick','soccer_idle':'idle_arms','idle_a':'idle_a','idle_b':'idle_b','idle_c':'idle_c','goalkeeper_idle':'gk_idle','gk_dive':'gk_dive','gk_block':'gk_block','victory':'victory','victory2':'fist_pump','defeat':'defeat','disappointed':'disappointed','gk_side':'gk_side','gk_catch':'gk_catch','gk_cheer':'gk_cheer','gk_miss':'gk_miss','sling_pitch':'sling_pitch','idle_transition':'idle_transition','defeat_b':'defeat_b','victory_b':'victory_b'}
 KEEP=os.environ.get('KEEP')
 if KEEP: ANIMS={k:v for k,v in ANIMS.items() if v in KEEP.split(',')}
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -64,6 +64,8 @@ for src,name in ANIMS.items():
     s=[o for o in new if o.type=='ARMATURE'][0]
     for _b in s.data.bones: _b.name=re.sub(r'^mixamorig\d*:','',_b.name)
     act=s.animation_data.action; f0,f1=int(act.frame_range[0]),int(act.frame_range[1])
+    _trim=dict(t.split(':',1) for t in os.environ.get('TRIM','').split(';') if t)
+    if name in _trim: f0,f1=[int(v) for v in _trim[name].split(':')]
     sw=s.matrix_world.to_3x3().normalized()
     smap={b.name:b for b in s.data.bones}
     pairs=[(smap[tn(b.name)],b) for b in order if tn(b.name) in smap]

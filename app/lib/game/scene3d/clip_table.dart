@@ -18,8 +18,7 @@ abstract final class ClipTable {
     'idle_a': 3.633,
     'idle_transition': 2.867,
     'penalty_kick': 1.5,
-    'sling_throw': 2.833,
-    'throw_in': 2.767,
+    'sling_pitch': 2.067,
     'victory': 8.533,
     'victory_b': 4.5,
   };
@@ -69,6 +68,10 @@ abstract final class ClipTable {
     (t: 1.457, x: -0.9553, z: 3.4297),
     (t: 1.5, x: -0.9738, z: 3.451),
   ];
+
+  /// sling_pitch: the moment the stone leaves the right hand, and where that hand is.
+  static const double slingRelease = 1.7;
+  static const ({double x, double y, double z}) slingHand = (x: 0.17, y: 1.5216, z: 1.2787);
 
   /// Hips at the start of every clip.
   static const ({double x, double z}) restHips = (x: 0.0, z: 0.05);

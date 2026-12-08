@@ -477,4 +477,61 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('wind-up', () {
+    test('the stone leaves the hand after the wind-up and lands one flight later', () {
+      final Rig r = Rig(4);
+      r.world.windupSeconds = 0.4;
+      expect(r.controller.release(direction: 0, elevation: 1), isTrue);
+      final StoneFlight f = r.world.flight!;
+      expect(f.released, isFalse);
+      expect(f.progress, 0);
+      drain(r.world, seconds: 0.3);
+      expect(r.world.flight, isNotNull);
+      expect(r.world.flight!.released, isFalse);
+      drain(r.world, seconds: 0.2);
+      expect(r.world.flight!.released, isTrue);
+      expect(r.world.flight!.progress, greaterThan(0));
+      drain(r.world, seconds: flight);
+      expect(r.world.flight, isNull);
+      expect(r.controller.state.value!.thrown, 1);
+      r.dispose();
+    });
+
+    test('the rules are asked about the moment the stone arrives, wind-up included', () {
+      final Rig r = Rig(4);
+      r.world.windupSeconds = 0.4;
+      final SlingTarget t = r.world.targets.first;
+      final double arrival = r.world.seconds + 0.4 + flight;
+      expect(
+        r.controller.release(direction: t.xAt(arrival), elevation: t.y),
+        isTrue,
+      );
+      drain(r.world, seconds: 0.4 + flight + 0.2);
+      expect(r.world.fallen, contains(0));
+      r.dispose();
+    });
+
+    test('without a wind-up nothing changes: released at once, lands after one flight', () {
+      final Rig r = Rig(4);
+      r.miss();
+      expect(r.world.flight!.released, isTrue);
+      drain(r.world, seconds: flight + 0.1);
+      expect(r.world.flight, isNull);
+      r.dispose();
+    });
+  });
+
+  group('SlingGame rigs', () {
+    test('a game without the flat rig is transparent; switching restores it and drops the wind-up', () {
+      final SlingGame game = SlingGame(palette: AppPalette.light, flatRig: false);
+      game.scene.windupSeconds = 0.4;
+      expect(game.flatRig, isFalse);
+      expect(game.backgroundColor().a, 0);
+      game.useFlatRig();
+      expect(game.flatRig, isTrue);
+      expect(game.scene.windupSeconds, 0);
+      expect(game.backgroundColor(), AppPalette.light.bgPrimary);
+    });
+  });
 }

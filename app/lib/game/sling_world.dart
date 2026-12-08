@@ -9,19 +9,30 @@ import 'package:tehillah/game/tuning.dart';
 
 /// A stone on its way to the goal plane.
 final class StoneFlight {
-  StoneFlight({required this.thrown, required this.target});
+  StoneFlight({required this.thrown, required this.target, this.windup = 0});
 
   final SlingThrow thrown;
 
   /// Where it will land, in metres on the goal plane.
   final GoalPoint target;
 
+  /// Seconds between the throw and the stone leaving the hand, during which
+  /// the thrower winds up. 0 in the flat picture, where the stone just goes.
+  final double windup;
+
   double elapsed = 0;
+
+  /// Seconds until the stone lands.
+  double get total => windup + SlingTuning.stoneFlightSeconds;
+
+  /// True once the stone has left the hand.
+  bool get released => elapsed >= windup;
 
   ShotParams get shot => thrown.shot;
 
   /// Progress, 0 at the sling and 1 at the goal plane.
-  double get progress => (elapsed / SlingTuning.stoneFlightSeconds).clamp(0, 1).toDouble();
+  double get progress =>
+      ((elapsed - windup) / SlingTuning.stoneFlightSeconds).clamp(0, 1).toDouble();
 }
 
 /// The Sling and Stone scene's state: the round clock, where each target is,
@@ -43,6 +54,12 @@ class SlingWorld extends Component {
 
   /// Whether the stone waits at the sling, ready to throw.
   bool stoneReady = false;
+
+  /// The wind-up before every release, in seconds. The 3D thrower needs it to
+  /// swing his arm; the flat picture leaves it at 0. The controller adds it to
+  /// the time the rules are asked about, so the stone still lands where and
+  /// when the rules decided.
+  double windupSeconds = 0;
 
   List<SlingTarget> get targets => _targets;
 
@@ -84,6 +101,7 @@ class SlingWorld extends Component {
         x: thrown.shot.direction * Tuning.halfGoal,
         y: thrown.shot.elevation * Tuning.goalHeight,
       ),
+      windup: windupSeconds,
     );
     stoneReady = false;
   }
@@ -122,7 +140,7 @@ class SlingWorld extends Component {
       return;
     }
     f.elapsed += step;
-    if (f.elapsed >= SlingTuning.stoneFlightSeconds) {
+    if (f.elapsed >= f.total) {
       _flight = null;
       final int? hit = f.thrown.hitIndex;
       if (hit != null && hit >= 0 && hit < _targets.length) {

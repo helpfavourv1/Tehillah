@@ -12,7 +12,9 @@ import 'package:tehillah/game/scene3d/clip_table.dart';
 import 'package:tehillah/game/scene3d/figure_rig.dart';
 import 'package:tehillah/game/scene3d/kit_library.dart';
 import 'package:tehillah/game/scene3d/pitch_builder.dart';
+import 'package:tehillah/game/scene3d/scene_gpu.dart';
 import 'package:tehillah/game/scene3d/scene_space.dart';
+import 'package:tehillah/game/scene3d/stage_scene.dart';
 import 'package:tehillah/game/scene3d/stadium_crowd.dart';
 import 'package:tehillah/game/tuning.dart';
 import 'package:vector_math/vector_math.dart' as vm;
@@ -20,7 +22,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 /// The 3D picture of a [MatchWorld]: builds the scene once and, every frame,
 /// poses the shooter, keeper, ball and net from what the world says is
 /// happening. It decides nothing about the match.
-final class MatchScene {
+final class MatchScene implements StageScene {
   MatchScene(this.world);
 
   static const String figureAsset = 'assets/models/figure.glb';
@@ -28,6 +30,7 @@ final class MatchScene {
   static const String stadiumAsset = 'assets/models/stadium.glb';
 
   final MatchWorld world;
+  @override
   final Scene scene = Scene();
 
   late final PitchParts _parts;
@@ -40,23 +43,12 @@ final class MatchScene {
 
   bool get isReady => _ready;
 
-  /// Flutter Scene's shared GPU resources are created once per process. Two
-  /// stages starting together (a rebuilt screen, an orientation change) must
-  /// wait on the same call: starting it twice at once can stall the second.
-  static Future<void>? _staticResources;
-
-  static Future<void> _initStatic() {
-    return _staticResources ??= Scene.initializeStaticResources().catchError((Object error) {
-      _staticResources = null;
-      throw error;
-    });
-  }
-
   /// Builds everything. Throws if the device cannot do 3D or an asset is
   /// missing; the caller then falls back to the flat rig.
+  @override
   Future<void> load() async {
     debugPrint('SPIKE load: static resources');
-    await _initStatic();
+    await SceneGpu.ensure();
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
     try {
@@ -86,11 +78,12 @@ final class MatchScene {
     sync();
   }
 
+  @override
   void dispose() {
     scene.dispose();
   }
 
-  /// Poses everything for this instant.
+  @override
   void sync() {
     if (!_ready) {
       return;

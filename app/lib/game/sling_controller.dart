@@ -70,7 +70,7 @@ class SlingController {
     final SlingState next = SlingRules.throwStone(
       truth,
       shot: shot,
-      seconds: world.seconds + SlingTuning.stoneFlightSeconds,
+      seconds: world.seconds + world.windupSeconds + SlingTuning.stoneFlightSeconds,
       mods: mods,
     );
     _truth = next;

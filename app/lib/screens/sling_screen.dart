@@ -82,6 +82,7 @@ class SlingScreen extends StatefulWidget {
     required this.labels,
     required this.controller,
     required this.game,
+    this.stage,
     required this.onPlayAgain,
     required this.onLeave,
     required this.onQuit,
@@ -92,6 +93,9 @@ class SlingScreen extends StatefulWidget {
   final SlingLabels labels;
   final SlingController controller;
   final SlingGame game;
+
+  /// The 3D scene drawn behind the game layer; null draws everything flat.
+  final Widget? stage;
   final void Function(int stars) onPlayAgain;
   final void Function(int stars) onLeave;
   final VoidCallback onQuit;
@@ -170,6 +174,7 @@ class _SlingScreenState extends State<SlingScreen> {
             return Stack(
               fit: StackFit.expand,
               children: <Widget>[
+                if (widget.stage != null) widget.stage!,
                 GameWidget<SlingGame>(game: widget.game),
                 ValueListenableBuilder<bool>(
                   valueListenable: c.inputEnabled,

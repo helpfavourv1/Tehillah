@@ -6,6 +6,8 @@ import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/core/logic/modifiers.dart';
 import 'package:tehillah/core/ports/ads_port.dart';
 import 'package:tehillah/game/sling_controller.dart';
+import 'package:tehillah/game/scene3d/sling_scene.dart';
+import 'package:tehillah/game/scene3d/stage_3d.dart';
 import 'package:tehillah/game/sling_game.dart';
 import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/providers/feedback_provider.dart';
@@ -36,7 +38,8 @@ class _SlingPageState extends State<SlingPage> {
     }
     final AppServices s = AppScope.of(context);
     _services = s;
-    final SlingGame game = SlingGame(palette: AppTheme.of(context).palette);
+    final SlingGame game = SlingGame(palette: AppTheme.of(context).palette, flatRig: false);
+    game.scene.windupSeconds = SlingScene.windupSeconds;
     _game = game;
     final SlingController controller = SlingController(
       world: game.scene,
@@ -95,6 +98,11 @@ class _SlingPageState extends State<SlingPage> {
           labels: labelsOf(context).sling(),
           controller: controller,
           game: game,
+          stage: Stage3D(
+            create: () => SlingScene(game.scene, palette: AppTheme.of(context).palette),
+            backdrop: AppTheme.of(context).palette.bgPrimary,
+            onUnavailable: () => unawaited(game.useFlatRig()),
+          ),
           onPlayAgain: (int stars) {
             s.progress.applySling(stars: stars);
             controller.start(PlayFlow.newSeed());

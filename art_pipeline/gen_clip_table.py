@@ -25,6 +25,10 @@ lines.append('  /// The hips along penalty_kick, as (seconds, x, z), for joining
 lines.append('  static const List<({double t, double x, double z})> kickHips = <({double t, double x, double z})>[')
 for fr in k: lines.append(f'    (t: {fr[0]}, x: {fr[2][0]}, z: {fr[2][2]}),')
 lines.append('  ];\n')
+sp=m['sling_pitch']['frames']
+si=max(range(1,len(sp)),key=lambda i:sum((sp[i][4][j]-sp[i-1][4][j])**2 for j in range(3))**.5/(sp[i][0]-sp[i-1][0]))
+rel=sp[si][0]; rh=sp[si][4]
+lines.append(f'  /// sling_pitch: the moment the stone leaves the right hand, and where that hand is.\n  static const double slingRelease = {rel};\n  static const ({{double x, double y, double z}}) slingHand = (x: {rh[0]}, y: {rh[1]}, z: {rh[2]});\n')
 lines.append('  /// Hips at the start of every clip.\n  static const ({double x, double z}) restHips = (x: 0.0, z: 0.05);\n')
 lines.append('  /// Keeper clips: when the gloves reach, and where (the clip dives to model-x < 0).')
 lines.append('  static const Map<String, ClipReach> keeperReach = <String, ClipReach>{')

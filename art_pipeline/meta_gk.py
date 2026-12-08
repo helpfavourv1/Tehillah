@@ -5,7 +5,7 @@ arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]; sc=bpy.context.scene
 def pos(b):
     pb=[p for p in arm.pose.bones if p.name.startswith(b)][0]; v=arm.matrix_world@pb.head; return (round(v.x,4),round(v.z,4),round(-v.y,4))  # glTF y-up: (x,y=z,z=-y)
 out={}
-for act in ['penalty_kick','gk_dive','gk_idle','idle_a','victory','defeat','gk_block','gk_catch','gk_miss','sling_throw','throw_in','idle_transition','defeat_b','victory_b']:
+for act in ['penalty_kick','gk_dive','gk_idle','idle_a','victory','defeat','gk_block','gk_catch','gk_miss','sling_pitch','idle_transition','defeat_b','victory_b']:
     a=bpy.data.actions[act]; arm.animation_data_create(); arm.animation_data.action=a
     try: arm.animation_data.action_slot=a.slots[0]
     except Exception: pass
