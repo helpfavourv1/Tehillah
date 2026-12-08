@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart' hide Animation;
+import 'package:tehillah/core/logic/mode_rules.dart';
 import 'package:tehillah/core/logic/modifiers.dart';
 import 'package:tehillah/game/scene3d/sling_scene.dart';
 import 'package:tehillah/game/scene3d/stage_3d.dart';
 import 'package:tehillah/game/sling_controller.dart';
 import 'package:tehillah/game/sling_game.dart';
+import 'package:tehillah/game/tuning.dart';
 import 'package:tehillah/theme/tokens.dart';
 
 /// CI probe, never shipped: the real 3D Sling and Stone stage under the real
@@ -30,25 +32,25 @@ class _ProbeState extends State<_Probe> {
   Timer? _timer;
   int _next = 0;
 
-  static const List<({double d, double e})> _throws = <({double d, double e})>[
-    (d: 0.0, e: 0.5),
-    (d: 0.5, e: 0.7),
-    (d: -0.6, e: 0.3),
-    (d: 0.2, e: 0.9),
-    (d: -0.2, e: 0.5),
-  ];
-
   void _ready() {
     debugPrint('SPIKE clips: sling probe ready');
     _controller.start(7);
     _throw();
-    _timer = Timer.periodic(const Duration(seconds: 20), (Timer t) => _throw());
+    _timer = Timer.periodic(const Duration(seconds: 12), (Timer t) => _throw());
   }
 
   void _throw() {
-    final ({double d, double e}) t = _throws[_next % _throws.length];
+    final List<SlingTarget> targets = _game.scene.targets;
+    if (targets.isEmpty) {
+      return;
+    }
+    // Aims at each target in turn where it will be on arrival, so the
+    // screenshots show hits as well as the flight.
+    final SlingTarget t = targets[_next % targets.length];
     _next++;
-    final bool sent = _controller.release(direction: t.d, elevation: t.e);
+    final double arrival =
+        _game.scene.seconds + SlingScene.windupSeconds + SlingTuning.stoneFlightSeconds;
+    final bool sent = _controller.release(direction: t.xAt(arrival), elevation: t.y);
     debugPrint('SPIKE clips: throw $_next sent=$sent');
   }
 

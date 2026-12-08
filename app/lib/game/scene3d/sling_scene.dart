@@ -75,6 +75,12 @@ final class SlingScene implements StageScene {
   double _landedAt = -100;
   bool _wasThrowing = false;
 
+  /// Real time, so the thrower and the crowd keep moving after the round's own
+  /// clock has stopped at the end of the round.
+  final Stopwatch _watch = Stopwatch()..start();
+
+  double get _now => _watch.elapsedMilliseconds / 1000;
+
   @override
   Future<void> load() async {
     await SceneGpu.ensure();
@@ -194,7 +200,7 @@ final class SlingScene implements StageScene {
     _poseTargets();
     _poseThrower();
     _poseStone();
-    _crowd?.animate(world.seconds, _crowdEnergy());
+    _crowd?.animate(_now, _crowdEnergy());
   }
 
   void _poseTargets() {
@@ -214,17 +220,17 @@ final class SlingScene implements StageScene {
   double _crowdEnergy() {
     final int now = world.fallen.length;
     if (now > _fallenCount) {
-      _cheerFrom = world.seconds;
+      _cheerFrom = _now;
     }
     _fallenCount = now;
-    return math.max(1 - (world.seconds - _cheerFrom) / 2.6, 0);
+    return math.max(1 - (_now - _cheerFrom) / 2.6, 0);
   }
 
   void _poseThrower() {
     _thrower.node
       ..position = _origin
       ..rotation = vm.Quaternion.identity();
-    final double idle = (world.seconds % (ClipTable.duration['idle_a'] ?? 1)).toDouble();
+    final double idle = (_now % (ClipTable.duration['idle_a'] ?? 1)).toDouble();
     final StoneFlight? f = world.flight;
     final double end = ClipTable.duration['sling_pitch'] ?? ClipTable.slingRelease;
     if (f != null) {
@@ -235,7 +241,7 @@ final class SlingScene implements StageScene {
           : ClipTable.slingRelease + (f.elapsed - f.windup);
       final double t = math.min(clip, end);
       _clipAtLanding = t;
-      _landedAt = world.seconds;
+      _landedAt = _now;
       final double blend = (f.elapsed / 0.12).clamp(0.0, 1.0).toDouble();
       _thrower.pose(<String, ClipMix>{
         'idle_a': (time: idle, weight: 1 - blend),
@@ -244,7 +250,7 @@ final class SlingScene implements StageScene {
       return;
     }
     if (_wasThrowing) {
-      final double since = world.seconds - _landedAt;
+      final double since = _now - _landedAt;
       final double blend = (since / _settleSeconds).clamp(0.0, 1.0).toDouble();
       if (blend >= 1) {
         _wasThrowing = false;
