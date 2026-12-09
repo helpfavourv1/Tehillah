@@ -6,8 +6,9 @@
 /// then). After that the frame times are averaged in windows of [windowFrames];
 /// the first window whose average is slower than [slowSeconds] trips the
 /// budget, once. A healthy device is checked for [windows] windows and then
-/// left alone. A single stall longer than [stallSeconds] (a screen change, a
-/// dialog) is not counted as a frame.
+/// left alone. A frame longer than [stallSeconds] (a screen change, a dialog)
+/// counts as [stallSeconds], so one pause cannot trip the budget by itself
+/// while a device that is slow on every frame still does.
 final class FrameBudget {
   FrameBudget({
     this.warmupFrames = 45,
@@ -40,14 +41,14 @@ final class FrameBudget {
   /// Adds one frame time in seconds. Returns true exactly once: on the frame
   /// that completes the first slow window.
   bool add(double frameSeconds) {
-    if (finished || frameSeconds <= 0 || frameSeconds > stallSeconds) {
+    if (finished || frameSeconds <= 0) {
       return false;
     }
     if (_seen < warmupFrames) {
       _seen++;
       return false;
     }
-    _sum += frameSeconds;
+    _sum += frameSeconds > stallSeconds ? stallSeconds : frameSeconds;
     _inWindow++;
     if (_inWindow < windowFrames) {
       return false;

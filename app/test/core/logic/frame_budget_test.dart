@@ -33,12 +33,17 @@ void main() {
       expect(b.tripped, isFalse);
     });
 
-    test('a single long stall is not counted as a frame', () {
-      final FrameBudget b = FrameBudget(warmupFrames: 0, windowFrames: 10);
-      _feed(b, 9, 1 / 60);
-      expect(b.add(2), isFalse);
-      expect(b.add(1 / 60), isFalse, reason: 'the stall did not fill the window');
+    test('one long pause does not trip a healthy device', () {
+      final FrameBudget b = FrameBudget();
+      _feed(b, 45, 1 / 60);
+      _feed(b, 89, 1 / 60);
+      expect(b.add(5), isFalse, reason: 'the pause counts as half a second at most');
       expect(b.tripped, isFalse);
+    });
+
+    test('a device that takes over half a second a frame still trips', () {
+      final FrameBudget b = FrameBudget();
+      expect(_feed(b, 45 + 90, 0.55), isTrue);
     });
 
     test('a slowdown after a good first window is still caught', () {
