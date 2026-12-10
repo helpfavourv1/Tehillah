@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
@@ -70,6 +71,7 @@ Future<Boot> boot() async {
   final GlobalErrorHandler errors = GlobalErrorHandler(
     sink: (AppError error, StackTrace? stack) {
       log.log(LogLevel.error, 'app', '${error.code}: ${error.message}${stack == null ? '' : '\n$stack'}');
+      debugPrint('APPERR ${error.code}: ${error.message}\n${stack ?? ''}');
     },
   );
 
