@@ -22,6 +22,11 @@ on:
         required: false
         default: "default"
 
+      sync:
+        description: "1 to take a screenshot at every SPIKE shot log line (flow probe)"
+        required: false
+        default: "0"
+
       orientation:
         description: "portrait or landscape (probe only)"
         required: false
@@ -78,6 +83,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           PROBE_ORIENTATION: ${{ inputs.orientation }}
+          PROBE_SYNC: ${{ inputs.sync }}
         with:
           api-level: 34
           arch: x86_64

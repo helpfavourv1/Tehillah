@@ -22,6 +22,25 @@ for _ in $(seq 1 60); do
   if adb logcat -d | grep -q "SPIKE clips"; then break; fi
   sleep 5
 done
+if [ "${PROBE_SYNC:-0}" = "1" ]; then
+  # One screenshot per "SPIKE shot:" log line, until "SPIKE flow: done" (or 25 minutes).
+  n=0
+  seen=0
+  : > probe/shots.txt
+  for _ in $(seq 1 1500); do
+    log="$(adb logcat -d -s flutter 2>/dev/null)"
+    count="$(printf '%s\n' "$log" | grep -c 'SPIKE shot:')"
+    while [ "$seen" -lt "$count" ]; do
+      seen=$((seen + 1))
+      n=$((n + 1))
+      adb exec-out screencap -p > "probe/screen${n}.png"
+      printf '%s %s\n' "$n" "$(printf '%s\n' "$log" | grep 'SPIKE shot:' | sed -n "${seen}p" | sed 's/.*SPIKE shot: //')" >> probe/shots.txt
+    done
+    if printf '%s\n' "$log" | grep -q 'SPIKE flow: done'; then break; fi
+    sleep 1
+  done
+  set --
+else
 sleep "$FIRST"
 n=1
 adb exec-out screencap -p > "probe/screen${n}.png"
@@ -30,6 +49,7 @@ for gap in "$@"; do
   n=$((n + 1))
   adb exec-out screencap -p > "probe/screen${n}.png"
 done
+fi
 adb logcat -d -v time > probe/logcat_full.txt
 {
   echo "--- frames skipped and ANR lines"
