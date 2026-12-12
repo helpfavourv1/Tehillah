@@ -121,6 +121,7 @@ void main() {
       final ValueNotifier<AdState> state = ValueNotifier<AdState>(
           const AdState(initialized: true, bannerVisible: true, bannerHeightDp: 50));
       await tester.pumpWidget(harness(slot(state, <List<Object>>[])));
+      await tester.pump();
       expect(find.byKey(const Key('banner')), findsOneWidget);
       expect(tester.getSize(find.byType(AdSlot)).height, 50 + 2 * Sp.sm);
       expect(tester.getSize(find.byKey(const Key('banner'))).height, 50);
@@ -130,10 +131,41 @@ void main() {
       final ValueNotifier<AdState> state = ValueNotifier<AdState>(
           const AdState(initialized: true, bannerVisible: true, bannerHeightDp: 50));
       await tester.pumpWidget(harness(slot(state, <List<Object>>[])));
+      await tester.pump();
       state.value = const AdState(initialized: true);
       await tester.pump();
       expect(tester.getSize(find.byType(AdSlot)).height, 0);
       expect(find.byKey(const Key('banner')), findsNothing);
+    });
+
+    testWidgets('only the page on top holds the banner, so it is never mounted twice',
+        (WidgetTester tester) async {
+      final ValueNotifier<AdState> state = ValueNotifier<AdState>(
+          const AdState(initialized: true, bannerVisible: true, bannerHeightDp: 50));
+      final GlobalKey<NavigatorState> nav = GlobalKey<NavigatorState>();
+      int mounted = 0;
+      int peak = 0;
+      Widget banner(BuildContext c, int w) => _Counting(
+            onMount: () => peak = ++mounted > peak ? mounted : peak,
+            onUnmount: () => mounted--,
+          );
+      Widget page() => AdSlot(state: state, onMetrics: (int w, bool k) {}, bannerBuilder: banner);
+      await tester.pumpWidget(harness(Navigator(
+        key: nav,
+        onGenerateRoute: (RouteSettings s) =>
+            PageRouteBuilder<void>(pageBuilder: (BuildContext c, Animation<double> a, Animation<double> b) => page()),
+      )));
+      await tester.pump();
+      expect(mounted, 1);
+      nav.currentState!.push(PageRouteBuilder<void>(
+        pageBuilder: (BuildContext c, Animation<double> a, Animation<double> b) => page(),
+      ));
+      await tester.pumpAndSettle();
+      expect(mounted, 1);
+      nav.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(mounted, 1);
+      expect(peak, 1);
     });
 
     testWidgets('collapses while the keyboard is open, gap and border included',
@@ -453,4 +485,30 @@ void main() {
       expect(tester.getSize(find.byType(AnimatedFractionallySizedBox)).width, track.size.width);
     });
   });
+}
+
+class _Counting extends StatefulWidget {
+  const _Counting({required this.onMount, required this.onUnmount});
+  final VoidCallback onMount;
+  final VoidCallback onUnmount;
+
+  @override
+  State<_Counting> createState() => _CountingState();
+}
+
+class _CountingState extends State<_Counting> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onMount();
+  }
+
+  @override
+  void dispose() {
+    widget.onUnmount();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
 }

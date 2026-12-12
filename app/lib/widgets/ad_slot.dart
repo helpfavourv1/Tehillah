@@ -39,6 +39,12 @@ class _AdSlotState extends State<AdSlot> {
   int? _reportedWidth;
   bool? _reportedKeyboard;
 
+  /// True once this slot's page has been the top route for a full frame. The
+  /// banner is one native view and may sit in only one place, so a page under
+  /// another route lets go of it at once and a page that comes to the top takes
+  /// it one frame later, after the other page has released it.
+  bool _owning = false;
+
   void _report(int width, bool keyboard) {
     if (width == _reportedWidth && keyboard == _reportedKeyboard) {
       return;
@@ -53,8 +59,24 @@ class _AdSlotState extends State<AdSlot> {
     });
   }
 
+  void _claim(bool onTop) {
+    if (!onTop) {
+      _owning = false;
+      return;
+    }
+    if (_owning) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted && !_owning && (ModalRoute.of(context)?.isCurrent ?? true)) {
+        setState(() => _owning = true);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    _claim(ModalRoute.of(context)?.isCurrent ?? true);
     final bool keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final AppPalette palette = AppTheme.of(context).palette;
     return LayoutBuilder(
@@ -65,7 +87,7 @@ class _AdSlotState extends State<AdSlot> {
           listenable: widget.state,
           builder: (BuildContext context, Widget? _) {
             final AdState state = widget.state.value;
-            if (!state.bannerVisible || state.bannerHeightDp <= 0 || keyboard || width <= 0) {
+            if (!_owning || !state.bannerVisible || state.bannerHeightDp <= 0 || keyboard || width <= 0) {
               return const SizedBox.shrink();
             }
             return DecoratedBox(
