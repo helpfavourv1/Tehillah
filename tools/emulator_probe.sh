@@ -53,6 +53,7 @@ done
 fi
 adb logcat -d -v time > probe/logcat_full.txt
 adb logcat -d -v time -s flutter:I | grep -A30 APPERR | head -200 > probe/errors.txt || true
+[ -s probe/errors.txt ] || echo "no APPERR lines" > probe/errors.txt
 {
   echo "--- frames skipped and ANR lines"
   grep -E "Skipped [0-9]+ frames|ANR in|am_anr|Application Not Responding" probe/logcat_full.txt | head -60
