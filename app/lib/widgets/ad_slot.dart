@@ -39,44 +39,61 @@ class _AdSlotState extends State<AdSlot> {
   int? _reportedWidth;
   bool? _reportedKeyboard;
 
-  /// True once this slot's page has been the top route for a full frame. The
-  /// banner is one native view and may sit in only one place, so a page under
-  /// another route lets go of it at once and a page that comes to the top takes
-  /// it one frame later, after the other page has released it.
-  bool _owning = false;
+  /// The one slot that may draw the banner. The banner is a single native
+  /// view; two slots drawing it at once is an error in the ad plugin.
+  static _AdSlotState? _owner;
 
-  void _report(int width, bool keyboard) {
-    if (width == _reportedWidth && keyboard == _reportedKeyboard) {
-      return;
-    }
-    _reportedWidth = width;
-    _reportedKeyboard = keyboard;
-    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (!mounted) {
-        return;
-      }
-      widget.onMetrics(width, keyboard);
-    });
-  }
+  bool _owning = false;
+  bool _claiming = false;
+
+  bool get _onTop => ModalRoute.of(context)?.isCurrent ?? true;
 
   void _claim(bool onTop) {
     if (!onTop) {
       _owning = false;
-      return;
-    }
-    if (_owning) {
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (mounted && !_owning && (ModalRoute.of(context)?.isCurrent ?? true)) {
-        setState(() => _owning = true);
+      if (identical(_owner, this)) {
+        _owner = null;
       }
+      return;
+    }
+    if (_owning || _claiming) {
+      return;
+    }
+    _claiming = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      _claiming = false;
+      if (!mounted || _owning || !_onTop) {
+        return;
+      }
+      final _AdSlotState? previous = _owner;
+      _owner = this;
+      if (previous == null || identical(previous, this) || !previous.mounted) {
+        setState(() => _owning = true);
+        return;
+      }
+      // The previous page lets go now; this one draws a frame later, once the
+      // old banner view has been removed from the tree.
+      previous.setState(() => previous._owning = false);
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted && identical(_owner, this)) {
+          setState(() => _owning = true);
+        }
+      });
+      WidgetsBinding.instance.scheduleFrame();
     });
   }
 
   @override
+  void dispose() {
+    if (identical(_owner, this)) {
+      _owner = null;
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    _claim(ModalRoute.of(context)?.isCurrent ?? true);
+    _claim(_onTop);
     final bool keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final AppPalette palette = AppTheme.of(context).palette;
     return LayoutBuilder(
