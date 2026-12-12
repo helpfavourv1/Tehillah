@@ -46,6 +46,20 @@ class _AdSlotState extends State<AdSlot> {
   bool _owning = false;
   bool _claiming = false;
 
+  void _report(int width, bool keyboard) {
+    if (width == _reportedWidth && keyboard == _reportedKeyboard) {
+      return;
+    }
+    _reportedWidth = width;
+    _reportedKeyboard = keyboard;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) {
+        return;
+      }
+      widget.onMetrics(width, keyboard);
+    });
+  }
+
   bool get _onTop => ModalRoute.of(context)?.isCurrent ?? true;
 
   void _claim(bool onTop) {
