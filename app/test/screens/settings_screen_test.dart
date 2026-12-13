@@ -50,6 +50,7 @@ const SettingsLabels labels = SettingsLabels(
   emailLogDetail: 'Opens an email to support',
   about: 'About',
   licenses: 'Licenses',
+  rewards: 'Rewards',
   privacyPolicy: 'Privacy policy',
   support: 'Support',
   version: 'Version 1.0.0 (1)',
@@ -100,6 +101,7 @@ Widget settings({
       onDeleteBibles: () => l('delete'),
       onEmailLog: () => l('log'),
       onLicenses: () => l('licenses'),
+      onRewards: () => l('rewards'),
       onPrivacyPolicy: () => l('policy'),
       onSupport: () => l('support'),
       onBack: () => l('back'),
@@ -172,6 +174,7 @@ void main() {
       await tester.tap(find.text('Bible reader'));
       await tester.tap(find.text('Remove ads'));
       await tester.tap(find.text('Send debug log'));
+      await tester.tap(find.text('Rewards'));
       await tester.tap(find.text('Licenses'));
       await tester.tap(find.text('Privacy policy'));
       await tester.tap(find.text('Support'));
@@ -180,6 +183,7 @@ void main() {
         'reader',
         'upgrade',
         'log',
+        'rewards',
         'licenses',
         'policy',
         'support',

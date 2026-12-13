@@ -231,27 +231,24 @@ void main() {
   });
 
   group('LoadoutProvider', () {
-    test('a new player has only the starter ball and no gear', () {
+    test('a new player starts with the starter ball and everything open', () {
       final LoadoutProvider loadout = LoadoutProvider(progress);
       expect(loadout.value.selected, Loadout.starter);
-      expect(loadout.value.unlockedBalls, <String>{'love'});
-      expect(loadout.value.unlockedGear, isEmpty);
+      expect(loadout.value.unlockedBalls, hasLength(9));
+      expect(loadout.value.unlockedGear, hasLength(6));
       loadout.dispose();
     });
 
-    test('a locked ball cannot be chosen', () {
+    test('an unknown ball or gear cannot be chosen', () {
       final LoadoutProvider loadout = LoadoutProvider(progress);
-      expect(loadout.selectBall('joy'), isFalse);
-      expect(loadout.selectGear('beltOfTruth'), isFalse);
+      expect(loadout.selectBall('nope'), isFalse);
+      expect(loadout.selectGear('nope'), isFalse);
       expect(loadout.value.selected, Loadout.starter);
       loadout.dispose();
     });
 
-    test('earning a lamp unlocks a ball that can then be chosen and is saved', () async {
+    test('any ball can be chosen at once and the choice is saved', () async {
       final LoadoutProvider loadout = LoadoutProvider(progress);
-      for (int round = 1; round <= 4; round++) {
-        progress.applyMatch(_win(round));
-      }
       expect(loadout.value.ballUnlocked('joy'), isTrue);
       expect(loadout.selectBall('joy'), isTrue);
       expect(loadout.value.selected.ballId, 'joy');
@@ -263,8 +260,8 @@ void main() {
       loadout.dispose();
     });
 
-    test('a saved choice that is not unlocked is replaced by the starter', () {
-      progress.update((Progress p) => p.copyWith(loadout: const Loadout(ballId: 'joy', gearId: 'nope')));
+    test('a saved choice that no longer exists is replaced by the starter', () {
+      progress.update((Progress p) => p.copyWith(loadout: const Loadout(ballId: 'nope', gearId: 'nope')));
       final LoadoutProvider loadout = LoadoutProvider(progress);
       expect(loadout.value.selected, Loadout.starter);
       loadout.dispose();

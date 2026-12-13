@@ -37,17 +37,6 @@ class ModesPage extends StatelessWidget {
     }
   }
 
-  String? _lockedHint(Labels labels, MatchMode mode) {
-    if (mode == MatchMode.sevenDays) {
-      return labels.l.modeLockedSevenDays;
-    }
-    final int? stage = ModeRules.unlockStage(mode);
-    if (stage == null) {
-      return null;
-    }
-    return labels.l.modeLockedStage(labels.stageName(PlayFlow.stageById(stage).nameKey));
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppServices s = AppScope.of(context);
@@ -64,16 +53,11 @@ class ModesPage extends StatelessWidget {
                 mode: mode,
                 name: labels.modeName(mode),
                 subtitle: labels.modeSubtitle(mode),
-                unlocked: ModeRules.isUnlocked(mode, progress),
+                unlocked: true,
                 value: _value(labels, mode, progress),
-                lockedHint:
-                    ModeRules.isUnlocked(mode, progress) ? null : _lockedHint(labels, mode),
               ),
           ],
           onSelect: (MatchMode mode) {
-            if (!ModeRules.isUnlocked(mode, progress)) {
-              return;
-            }
             final NavigatorState nav = Navigator.of(context);
             switch (mode) {
               case MatchMode.journey:

@@ -153,8 +153,7 @@ class _ResultPageState extends State<ResultPage> {
     return ListenableBuilder(
       listenable: s.ads,
       builder: (BuildContext context, Widget? child) {
-        final bool offerRetry =
-            !won && config.mode == MatchMode.journey && s.ads.value.rewardedReady;
+        final bool offerRetry = !won && s.ads.value.rewardedReady;
         return ResultScreen(
           labels: labels.result(),
           won: won,

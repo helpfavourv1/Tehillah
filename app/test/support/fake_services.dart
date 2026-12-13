@@ -57,7 +57,6 @@ Future<AppServices> fakeServices({
     consent: consent,
     entitlement: entitlement,
     flags: flags,
-    progress: progress,
     log: log,
   );
   final FakePacks packService = FakePacks();

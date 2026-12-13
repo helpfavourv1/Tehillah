@@ -11,6 +11,7 @@ import 'package:tehillah/app/pages/modes_page.dart';
 import 'package:tehillah/app/pages/reader_page.dart';
 import 'package:tehillah/app/pages/reader_search_page.dart';
 import 'package:tehillah/app/pages/result_page.dart';
+import 'package:tehillah/app/pages/rewards_page.dart';
 import 'package:tehillah/app/pages/settings_page.dart';
 import 'package:tehillah/app/pages/sling_page.dart';
 import 'package:tehillah/app/pages/upgrade_page.dart';
@@ -37,6 +38,7 @@ abstract final class AppRoutes {
   static const String bookmarks = '/bookmarks';
   static const String upgrade = '/upgrade';
   static const String licenses = '/licenses';
+  static const String rewards = '/rewards';
 }
 
 /// Page transitions: a fade with a 20 px slide, 350 ms in and 280 ms out.
@@ -109,6 +111,8 @@ Route<Object?>? onGenerateRoute(RouteSettings settings) {
       return appRoute<Object?>(settings, (BuildContext c) => const SettingsPage());
     case AppRoutes.upgrade:
       return appRoute<Object?>(settings, (BuildContext c) => const UpgradePage());
+    case AppRoutes.rewards:
+      return appRoute<Object?>(settings, (BuildContext c) => const RewardsPage());
     case AppRoutes.licenses:
       return appRoute<Object?>(settings, (BuildContext c) => const LicensesPage());
     case AppRoutes.home:

@@ -20,6 +20,7 @@ class Stage3D extends StatefulWidget {
     required this.onUnavailable,
     super.key,
     this.onReady,
+    this.loading,
     this.loadTimeout = const Duration(seconds: 25),
     this.adaptDetail = true,
   });
@@ -34,6 +35,9 @@ class Stage3D extends StatefulWidget {
 
   /// Called once the scene has loaded and is on screen.
   final VoidCallback? onReady;
+
+  /// Drawn over [backdrop] while the scene loads.
+  final Widget? loading;
 
   /// A device whose 3D driver never answers must not leave the player on a
   /// blank screen; after this long the flat rig takes over.
@@ -95,7 +99,10 @@ class _Stage3DState extends State<Stage3D> {
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return ColoredBox(color: widget.backdrop, child: const SizedBox.expand());
+      return ColoredBox(
+        color: widget.backdrop,
+        child: SizedBox.expand(child: widget.loading),
+      );
     }
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {

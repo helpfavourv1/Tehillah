@@ -110,7 +110,6 @@ Future<Boot> boot() async {
     consent: consent,
     entitlement: entitlement,
     flags: flags,
-    progress: progress,
     log: log,
   );
 

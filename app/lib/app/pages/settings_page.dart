@@ -198,6 +198,7 @@ class SettingsPage extends StatelessWidget {
           onDeleteBibles: () => unawaited(_deleteBibles(context, s, labels)),
           onEmailLog: () => unawaited(_emailLog(s, labels)),
           onLicenses: () => _push(context, AppRoutes.licenses),
+          onRewards: () => _push(context, AppRoutes.rewards),
           onPrivacyPolicy: () => unawaited(_open(s, labels, AppConfig.privacyUrl)),
           onSupport: () => unawaited(_open(s, labels, AppConfig.supportUrl)),
           onBack: () => Navigator.of(context).pop(),

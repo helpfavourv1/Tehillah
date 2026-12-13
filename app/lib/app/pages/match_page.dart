@@ -28,6 +28,7 @@ import 'package:tehillah/screens/match_screen.dart';
 import 'package:tehillah/theme/app_theme.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/widgets/app_chip.dart';
+import 'package:tehillah/widgets/stage_loading.dart';
 
 /// Owns one match: the game, the controller, the sounds, and the moment the
 /// result is recorded. The result is written exactly once, when the whistle
@@ -48,6 +49,11 @@ class _MatchPageState extends State<MatchPage> {
   bool _finished = false;
   late MatchConfig _config = widget.args.config;
   late bool _briefing = widget.args.briefing;
+
+  /// True once the 3D pitch is drawn (or the flat one has taken over). The
+  /// kickoff timer and the start tap wait for it, so the card never runs out
+  /// over a blank screen.
+  bool _stageReady = false;
   bool _extraSelah = false;
   bool _rewarding = false;
   late final CommentaryScript _commentary = CommentaryScript(seed: widget.args.config.seed);
@@ -164,8 +170,14 @@ class _MatchPageState extends State<MatchPage> {
     ));
   }
 
+  void _markStageReady() {
+    if (!_stageReady && mounted) {
+      setState(() => _stageReady = true);
+    }
+  }
+
   void _kickOff() {
-    if (!_briefing || !mounted) {
+    if (!_briefing || !mounted || !_stageReady) {
       return;
     }
     setState(() => _briefing = false);
@@ -229,8 +241,10 @@ class _MatchPageState extends State<MatchPage> {
       rules: quick ? const <String>[] : labels.modeRules(mode),
       rewardLabel: offerSelah ? labels.l.adRewardExtraSelah : null,
       onReward: offerSelah ? () => unawaited(_watchForSelah(s, labels)) : null,
-      autoStartAfter: quick ? const Duration(milliseconds: 2400) : null,
-      holdTimer: _rewarding,
+      autoStartAfter: quick
+          ? (offerSelah ? const Duration(seconds: 6) : const Duration(milliseconds: 2400))
+          : null,
+      holdTimer: _rewarding || !_stageReady,
       onStart: _kickOff,
     );
   }
@@ -268,7 +282,12 @@ class _MatchPageState extends State<MatchPage> {
           stage: MatchStage(
             world: game.scene,
             backdrop: AppTheme.of(context).palette.bgPrimary,
-            onUnavailable: () => unawaited(game.useFlatRig()),
+            loading: StageLoading(label: labelsOf(context).l.stageLoading),
+            onReady: _markStageReady,
+            onUnavailable: () {
+              unawaited(game.useFlatRig());
+              _markStageReady();
+            },
           ),
         );
       },

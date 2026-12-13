@@ -35,6 +35,7 @@ HomeScreen home({
     onLoadout: () => tap('loadout'),
     onAchievements: () => tap('achievements'),
     onSettings: () => tap('settings'),
+    onRewards: () => tap('rewards'),
     bottom: bottom,
   );
 }
@@ -68,7 +69,7 @@ void main() {
   });
 
   testWidgets('every control reaches its callback', (WidgetTester tester) async {
-    useSurface(tester);
+    useSurface(tester, const Size(360, 1100));
     final Map<String, int> taps = <String, int>{};
     await tester.pumpWidget(harness(home(taps: taps)));
     await tester.tap(find.text('Continue: Garden'));
@@ -77,6 +78,7 @@ void main() {
     await tester.tap(find.text('Daily Bread'));
     await tester.tap(find.text('Verse library'));
     await tester.tap(find.text('Achievements'));
+    await tester.tap(find.text('Rewards'));
     await tester.tap(find.byType(IconChip));
     expect(taps, <String, int>{
       'play': 1,
@@ -85,6 +87,7 @@ void main() {
       'daily': 1,
       'verses': 1,
       'achievements': 1,
+      'rewards': 1,
       'settings': 1,
     });
   });

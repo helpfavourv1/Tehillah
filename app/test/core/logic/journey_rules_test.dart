@@ -18,10 +18,11 @@ void main() {
   final StageDef s1 = StageCatalog.stages[0];
   final StageDef s2 = StageCatalog.stages[1];
 
-  test('a new career has only stage 1 open and starts at its round 1', () {
+  test('a new career has every stage open and starts at stage 1, round 1', () {
     final Progress p = Progress.empty();
     expect(ProgressionRules.stageUnlocked(p, 1), isTrue);
-    expect(ProgressionRules.stageUnlocked(p, 2), isFalse);
+    expect(ProgressionRules.stageUnlocked(p, 2), isTrue);
+    expect(ProgressionRules.stageUnlocked(p, 12), isTrue);
     final next = ProgressionRules.nextJourneyMatch(p)!;
     expect(next.stage.id, 1);
     expect(next.round, 1);
@@ -48,8 +49,8 @@ void main() {
     expect(next.round, 1);
   });
 
-  test('a round in a locked stage is never open', () {
-    expect(ProgressionRules.roundUnlocked(Progress.empty(), s2, 1), isFalse);
+  test('the first round of any stage is open from the start', () {
+    expect(ProgressionRules.roundUnlocked(Progress.empty(), s2, 1), isTrue);
   });
 
   test('stage stars and rounds cleared are counted', () {

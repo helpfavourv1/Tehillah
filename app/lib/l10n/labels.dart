@@ -11,6 +11,7 @@ import 'package:tehillah/core/models/verse_ref.dart';
 import 'package:tehillah/game/hud/match_hud.dart';
 import 'package:tehillah/game/input/aim_layer.dart';
 import 'package:tehillah/l10n/gen/app_localizations.dart';
+import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/screens/achievements_screen.dart';
 import 'package:tehillah/screens/app_language_sheet.dart';
 import 'package:tehillah/screens/bookmarks_screen.dart';
@@ -33,6 +34,7 @@ import 'package:tehillah/screens/reminder_time_sheet.dart';
 import 'package:tehillah/screens/result_screen.dart';
 import 'package:tehillah/screens/settings_screen.dart';
 import 'package:tehillah/screens/sling_screen.dart';
+import 'package:tehillah/screens/rewards_screen.dart';
 import 'package:tehillah/screens/upgrade_screen.dart';
 import 'package:tehillah/screens/verse_actions_sheet.dart';
 import 'package:tehillah/screens/verse_library_screen.dart';
@@ -324,6 +326,8 @@ final class Labels {
         achievementsSummary: (int unlocked, int total) =>
             l.homeAchievementsSummary(unlocked, total),
         settings: l.homeSettings,
+        rewards: l.homeRewards,
+        rewardsSubtitle: l.homeRewardsSubtitle,
       );
 
   /// What a result screen says about [id] from `MatchRecorded.newUnlocks`.
@@ -660,6 +664,7 @@ final class Labels {
         emailLogDetail: l.setEmailLogDetail,
         about: l.setAbout,
         licenses: l.setLicenses,
+        rewards: l.setRewards,
         privacyPolicy: l.setPrivacyPolicy,
         support: l.setSupport,
         version: l.setVersion(version, build),
@@ -689,4 +694,36 @@ final class Labels {
         emptyTitle: l.licEmptyTitle,
         emptySubtitle: l.licEmptySubtitle,
       );
+
+  RewardsLabels rewards() => RewardsLabels(
+        title: l.rewardsTitle,
+        back: l.commonBack,
+        intro: l.rewardsIntro,
+        ready: l.rewardsReady,
+        loading: l.rewardsLoading,
+        off: l.rewardsOff,
+      );
+
+  List<RewardEntry> rewardEntries() => <RewardEntry>[
+        RewardEntry(
+            id: 'extraSelah',
+            icon: AppIcons.lamp,
+            title: l.rewardsExtraSelahTitle,
+            body: l.rewardsExtraSelahBody),
+        RewardEntry(
+            id: 'retry',
+            icon: AppIcons.retry,
+            title: l.rewardsRetryTitle,
+            body: l.rewardsRetryBody),
+        RewardEntry(
+            id: 'stones',
+            icon: AppIcons.target,
+            title: l.rewardsStonesTitle,
+            body: l.rewardsStonesBody),
+        RewardEntry(
+            id: 'streak',
+            icon: AppIcons.streak,
+            title: l.rewardsStreakTitle,
+            body: l.rewardsStreakBody),
+      ];
 }

@@ -13,6 +13,7 @@ import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/providers/feedback_provider.dart';
 import 'package:tehillah/screens/sling_screen.dart';
 import 'package:tehillah/theme/app_theme.dart';
+import 'package:tehillah/widgets/stage_loading.dart';
 
 /// Sling and Stone. A round is recorded only when the player moves on from the
 /// end panel; leaving from the pause sheet records nothing.
@@ -101,6 +102,7 @@ class _SlingPageState extends State<SlingPage> {
           stage: Stage3D(
             create: () => SlingScene(game.scene, palette: AppTheme.of(context).palette),
             backdrop: AppTheme.of(context).palette.bgPrimary,
+            loading: StageLoading(label: labelsOf(context).l.stageLoading),
             onUnavailable: () => unawaited(game.useFlatRig()),
           ),
           onPlayAgain: (int stars) {

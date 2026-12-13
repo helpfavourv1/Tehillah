@@ -7,15 +7,11 @@ AdInputs _in({
   bool consent = true,
   EntitlementStatus entitlement = EntitlementStatus.notOwned,
   RemoteFlags flags = RemoteFlags.defaults,
-  int sessions = 3,
-  Duration? since,
 }) =>
     AdInputs(
       canRequestAds: consent,
       entitlement: entitlement,
       flags: flags,
-      sessions: sessions,
-      sinceLastInterstitial: since,
     );
 
 void main() {
@@ -44,14 +40,7 @@ void main() {
   });
 
   group('interstitial', () {
-    test('never in the first session', () {
-      expect(AdPolicy.interstitialShow(_in(sessions: 1)), isFalse);
-      expect(AdPolicy.interstitialShow(_in(sessions: 2)), isTrue);
-    });
-
-    test('ten minutes apart, no sooner', () {
-      expect(AdPolicy.interstitialShow(_in(since: const Duration(minutes: 9, seconds: 59))), isFalse);
-      expect(AdPolicy.interstitialShow(_in(since: const Duration(minutes: 10))), isTrue);
+    test('allowed whenever consent, ownership and the switches allow it', () {
       expect(AdPolicy.interstitialShow(_in()), isTrue);
     });
 

@@ -172,10 +172,8 @@ abstract final class ProgressionRules {
     );
   }
 
-  /// Whether a Journey stage is open: the first always is, each later one
-  /// opens when the stage before it has its lamp.
-  static bool stageUnlocked(Progress progress, int stageId) =>
-      stageId <= 1 || progress.lamps.contains(stageId - 1);
+  /// Every Journey stage is open from the first launch.
+  static bool stageUnlocked(Progress progress, int stageId) => true;
 
   /// Stars earned across the rounds of [stage] (at most three per round).
   static int stageStars(Progress progress, StageDef stage) => stage.opponents
@@ -291,25 +289,11 @@ abstract final class ProgressionRules {
     return run;
   }
 
-  /// Ids of everything unlocked: `ball:<id>`, `gear:<id>`, `mode:<name>`.
-  static Set<String> unlocksFor(Progress progress) {
-    final int lamps = progress.lamps.length;
-    final Set<String> ids = <String>{};
-    for (final BallDef ball in BallCatalog.all) {
-      if (ball.unlockLamps <= lamps) {
-        ids.add('ball:${ball.id}');
-      }
-    }
-    for (final GearDef gear in GearCatalog.all) {
-      if (gear.unlockLamps <= lamps) {
-        ids.add('gear:${gear.id}');
-      }
-    }
-    for (final MatchMode mode in MatchMode.values) {
-      if (ModeRules.isUnlocked(mode, progress)) {
-        ids.add('mode:${mode.name}');
-      }
-    }
-    return ids;
-  }
+  /// Ids of everything available: `ball:<id>`, `gear:<id>`, `mode:<name>`.
+  /// All of it is open from the first launch.
+  static Set<String> unlocksFor(Progress progress) => <String>{
+        for (final BallDef ball in BallCatalog.all) 'ball:${ball.id}',
+        for (final GearDef gear in GearCatalog.all) 'gear:${gear.id}',
+        for (final MatchMode mode in MatchMode.values) 'mode:${mode.name}',
+      };
 }

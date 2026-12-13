@@ -45,10 +45,9 @@ void main() {
   late EntitlementProvider entitlement;
   late FlagsProvider flags;
   late ProgressProvider progress;
-  late DateTime now;
   late AdProvider adProvider;
 
-  Future<void> build({int sessions = 3}) async {
+  Future<void> build() async {
     storage = FakeStorage();
     log = FakeLog();
     consentPort = FakeConsent();
@@ -60,16 +59,12 @@ void main() {
     flags = FlagsProvider(flagsPort, log);
     progress = ProgressProvider(ProgressStore(storage, log), log);
     await progress.load();
-    progress.update((Progress p) => p.copyWith(sessions: sessions));
-    now = DateTime.utc(2026, 11, 22, 12);
     adProvider = AdProvider(
       ads: ads,
       consent: consent,
       entitlement: entitlement,
       flags: flags,
-      progress: progress,
       log: log,
-      clock: () => now,
     );
   }
 
@@ -258,7 +253,7 @@ void main() {
       expect(await adProvider.showRewarded(), RewardResult.unavailable);
     });
 
-    test('an interstitial shows once, then waits ten minutes', () async {
+    test('an interstitial shows every time one is loaded, with no waiting', () async {
       await build();
       await entitlement.start();
       consentPort.next = _allowed;
@@ -267,21 +262,17 @@ void main() {
       expect(adProvider.canShowInterstitial, isTrue);
       expect(await adProvider.showInterstitial(), isTrue);
       await _settle();
-      expect(adProvider.canShowInterstitial, isFalse);
-      now = now.add(const Duration(minutes: 9));
-      expect(adProvider.canShowInterstitial, isFalse);
-      now = now.add(const Duration(minutes: 1));
       expect(adProvider.canShowInterstitial, isTrue);
+      expect(await adProvider.showInterstitial(), isTrue);
     });
 
-    test('no interstitial in the first session', () async {
-      await build(sessions: 1);
+    test('an interstitial shows even in the first session', () async {
+      await build();
       await entitlement.start();
       consentPort.next = _allowed;
       await consent.refreshOnLaunch();
       await _settle();
-      expect(await adProvider.showInterstitial(), isFalse);
-      expect(ads.calls.contains('showInterstitial'), isFalse);
+      expect(await adProvider.showInterstitial(), isTrue);
     });
 
     test('rewarded works after Remove Ads', () async {

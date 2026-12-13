@@ -7,7 +7,6 @@ import 'package:tehillah/core/ports/ads_port.dart';
 import 'package:tehillah/core/ports/log_port.dart';
 import 'package:tehillah/providers/consent_provider.dart';
 import 'package:tehillah/providers/entitlement_provider.dart';
-import 'package:tehillah/providers/progress_provider.dart';
 import 'package:tehillah/providers/safe_notifier.dart';
 
 /// What the ad slot and the result screen read.
@@ -57,21 +56,16 @@ final class AdProvider extends SafeNotifier<AdState> {
     required ConsentProvider consent,
     required EntitlementProvider entitlement,
     required ValueListenable<RemoteFlags> flags,
-    required ProgressProvider progress,
     required LogPort log,
-    DateTime Function()? clock,
   })  : _ads = ads,
         _consent = consent,
         _entitlement = entitlement,
         _flags = flags,
-        _progress = progress,
         _log = log,
-        _clock = clock ?? DateTime.now,
         super(const AdState()) {
     _consent.addListener(_reevaluate);
     _entitlement.addListener(_reevaluate);
     _flags.addListener(_reevaluate);
-    _progress.addListener(_reevaluate);
     _bannerSub = _ads.bannerState.listen(
       (BannerState s) {
         _banner = s;
@@ -89,9 +83,7 @@ final class AdProvider extends SafeNotifier<AdState> {
   final ConsentProvider _consent;
   final EntitlementProvider _entitlement;
   final ValueListenable<RemoteFlags> _flags;
-  final ProgressProvider _progress;
   final LogPort _log;
-  final DateTime Function() _clock;
 
   StreamSubscription<BannerState>? _bannerSub;
   BannerState _banner = BannerState.hidden;
@@ -104,15 +96,11 @@ final class AdProvider extends SafeNotifier<AdState> {
   bool _interstitialLoading = false;
   bool _rewardedReady = false;
   bool _rewardedLoading = false;
-  DateTime? _lastInterstitial;
 
   AdInputs get _inputs => AdInputs(
         canRequestAds: _consent.value.canRequestAds,
         entitlement: _entitlement.value.status,
         flags: _flags.value,
-        sessions: _progress.progress.sessions,
-        sinceLastInterstitial:
-            _lastInterstitial == null ? null : _clock().difference(_lastInterstitial!),
       );
 
   /// The slot reports its width so an adaptive banner can be requested.
@@ -147,9 +135,6 @@ final class AdProvider extends SafeNotifier<AdState> {
       _log.log(LogLevel.warning, 'ads', 'interstitial failed: $error');
     }
     _interstitialReady = false;
-    if (shown) {
-      _lastInterstitial = _clock();
-    }
     _publish();
     unawaited(_loadInterstitial());
     return shown;
@@ -303,7 +288,6 @@ final class AdProvider extends SafeNotifier<AdState> {
     _consent.removeListener(_reevaluate);
     _entitlement.removeListener(_reevaluate);
     _flags.removeListener(_reevaluate);
-    _progress.removeListener(_reevaluate);
     unawaited(_bannerSub?.cancel());
     super.dispose();
   }

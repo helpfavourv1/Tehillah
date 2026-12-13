@@ -13,24 +13,10 @@ import 'package:tehillah/core/models/shot_params.dart';
 void main() {
   final OpponentDef opp = StageCatalog.stages[4].opponents[1];
 
-  test('modes unlock after the stages the blueprint names', () {
-    final Progress none = Progress();
-    expect(ModeRules.isUnlocked(MatchMode.journey, none), isTrue);
-    expect(ModeRules.isUnlocked(MatchMode.dailyBread, none), isTrue);
-    expect(ModeRules.isUnlocked(MatchMode.friendly, none), isFalse);
-    expect(ModeRules.isUnlocked(MatchMode.friendly, Progress(lamps: <int>{1})), isTrue);
-    expect(ModeRules.isUnlocked(MatchMode.watchman, Progress(lamps: <int>{1, 2})), isFalse);
-    expect(ModeRules.isUnlocked(MatchMode.watchman, Progress(lamps: <int>{3})), isTrue);
-    expect(ModeRules.isUnlocked(MatchMode.jericho, Progress(lamps: <int>{5})), isTrue);
-    expect(ModeRules.isUnlocked(MatchMode.slingAndStone, Progress(lamps: <int>{6})), isTrue);
-  });
-
-  test('Seven Days opens after the first Daily Bread', () {
-    expect(ModeRules.isUnlocked(MatchMode.sevenDays, Progress()), isFalse);
-    final Progress p = Progress(dailyHistory: <String, DailyRecord>{
-      '2026-11-19': const DailyRecord(dateKey: '2026-11-19', won: true, goals: 4),
-    });
-    expect(ModeRules.isUnlocked(MatchMode.sevenDays, p), isTrue);
+  test('every mode is open from the first launch', () {
+    for (final MatchMode mode in MatchMode.values) {
+      expect(ModeRules.isUnlocked(mode, Progress()), isTrue, reason: mode.name);
+    }
   });
 
   test('journey config copies the stage and the round\'s opponent', () {

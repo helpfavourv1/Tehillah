@@ -100,6 +100,7 @@ class _HomePageState extends State<HomePage> {
           onLoadout: () => _open(AppRoutes.loadout),
           onAchievements: () => _open(AppRoutes.achievements),
           onSettings: () => _open(AppRoutes.settings),
+          onRewards: () => _open(AppRoutes.rewards),
           bottom: AdSlot(
             state: s.ads,
             onMetrics: (int widthDp, bool keyboardOpen) {

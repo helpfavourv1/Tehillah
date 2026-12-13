@@ -52,6 +52,7 @@ final class SettingsLabels {
     required this.emailLogDetail,
     required this.about,
     required this.licenses,
+    required this.rewards,
     required this.privacyPolicy,
     required this.support,
     required this.version,
@@ -101,6 +102,7 @@ final class SettingsLabels {
   final String emailLogDetail;
   final String about;
   final String licenses;
+  final String rewards;
   final String privacyPolicy;
   final String support;
 
@@ -145,6 +147,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onDeleteBibles,
     required this.onEmailLog,
     required this.onLicenses,
+    required this.onRewards,
     required this.onPrivacyPolicy,
     required this.onSupport,
     required this.onBack,
@@ -188,6 +191,7 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback onDeleteBibles;
   final VoidCallback onEmailLog;
   final VoidCallback onLicenses;
+  final VoidCallback onRewards;
   final VoidCallback onPrivacyPolicy;
   final VoidCallback onSupport;
   final VoidCallback onBack;
@@ -357,6 +361,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ]),
           _group(labels.about, <Widget>[
+            AppRow(label: labels.rewards, leading: AppIcons.star, onTap: onRewards),
             AppRow(label: labels.licenses, leading: AppIcons.license, onTap: onLicenses),
             AppRow(label: labels.privacyPolicy, leading: AppIcons.privacy, onTap: onPrivacyPolicy),
             AppRow(label: labels.support, leading: AppIcons.info, onTap: onSupport),

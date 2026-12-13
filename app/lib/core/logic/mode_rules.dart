@@ -12,34 +12,9 @@ import 'package:tehillah/core/models/stage_def.dart';
 
 /// How each mode is built from the one match core, and when it unlocks.
 abstract final class ModeRules {
-  /// The Journey stage that must be cleared (its lamp earned) before a mode
-  /// opens. Null for modes with no stage condition.
-  static int? unlockStage(MatchMode mode) {
-    switch (mode) {
-      case MatchMode.friendly:
-        return 1;
-      case MatchMode.watchman:
-        return 3;
-      case MatchMode.jericho:
-        return 5;
-      case MatchMode.slingAndStone:
-        return 6;
-      case MatchMode.journey:
-      case MatchMode.sevenDays:
-      case MatchMode.dailyBread:
-        return null;
-    }
-  }
-
-  /// Whether the player can open a mode. Seven Days opens after the first
-  /// Daily Bread.
-  static bool isUnlocked(MatchMode mode, Progress progress) {
-    if (mode == MatchMode.sevenDays) {
-      return progress.dailyHistory.isNotEmpty;
-    }
-    final int? stage = unlockStage(mode);
-    return stage == null || progress.lamps.contains(stage);
-  }
+  /// Every mode is open from the first launch. Progress (lamps, stars,
+  /// achievements) is something to earn, never a gate on what can be played.
+  static bool isUnlocked(MatchMode mode, Progress progress) => true;
 
   /// Difficulty implied by an opponent's keeper, 0 to 1. The stage catalog
   /// builds keepers as reaction = 0.30 + 0.60 * strength.

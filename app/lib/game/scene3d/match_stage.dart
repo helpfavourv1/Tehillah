@@ -12,6 +12,7 @@ class MatchStage extends StatelessWidget {
     required this.onUnavailable,
     super.key,
     this.onReady,
+    this.loading,
     this.loadTimeout = const Duration(seconds: 25),
     this.adaptDetail = true,
   });
@@ -26,6 +27,9 @@ class MatchStage extends StatelessWidget {
   /// Called once the scene has loaded and is on screen.
   final VoidCallback? onReady;
 
+  /// Drawn over [backdrop] while the scene loads.
+  final Widget? loading;
+
   /// After this long without a scene the flat rig takes over.
   final Duration loadTimeout;
   final bool adaptDetail;
@@ -37,6 +41,7 @@ class MatchStage extends StatelessWidget {
       backdrop: backdrop,
       onUnavailable: onUnavailable,
       onReady: onReady,
+      loading: loading,
       loadTimeout: loadTimeout,
       adaptDetail: adaptDetail,
     );

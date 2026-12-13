@@ -167,18 +167,12 @@ void main() {
   });
 
   group('unlocks', () {
-    test('a new career has the starter ball and the open modes only', () {
+    test('a new career has every ball, gear piece and mode open', () {
       final Set<String> u = ProgressionRules.unlocksFor(Progress());
-      expect(u, contains('ball:love'));
-      expect(u, containsAll(<String>['mode:journey', 'mode:dailyBread']));
-      expect(u, isNot(contains('mode:friendly')));
-      expect(u.where((String id) => id.startsWith('ball:')).length, 1);
-    });
-
-    test('lamps open balls, gear and modes', () {
-      final Set<String> u = ProgressionRules.unlocksFor(Progress(lamps: <int>{1, 2, 3, 4, 5, 6}));
-      expect(u, containsAll(<String>['mode:friendly', 'mode:watchman', 'mode:jericho', 'mode:slingAndStone']));
-      expect(u.where((String id) => id.startsWith('ball:')).length, greaterThan(3));
+      expect(u, containsAll(<String>['ball:love', 'ball:joy', 'mode:journey', 'mode:friendly']));
+      expect(u, containsAll(<String>['mode:watchman', 'mode:jericho', 'mode:slingAndStone', 'mode:sevenDays']));
+      expect(u.where((String id) => id.startsWith('ball:')).length, 9);
+      expect(u.where((String id) => id.startsWith('gear:')).length, 6);
     });
 
     test('lampsEarned needs all four rounds of a stage', () {

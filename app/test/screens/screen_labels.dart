@@ -30,6 +30,8 @@ const HomeLabels homeLabels = HomeLabels(
   achievements: 'Achievements',
   achievementsSummary: _ach,
   settings: 'Settings',
+  rewards: 'Rewards',
+  rewardsSubtitle: 'Watch an ad for a boost',
 );
 
 String _ballName(BallDef b) => 'Ball ${b.id}';

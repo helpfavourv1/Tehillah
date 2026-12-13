@@ -32,11 +32,7 @@ class JourneyPage extends StatelessWidget {
               JourneyStageItem(
                 id: stage.id,
                 name: labels.stageName(stage.nameKey),
-                status: progress.lamps.contains(stage.id)
-                    ? StageStatus.cleared
-                    : ProgressionRules.stageUnlocked(progress, stage.id)
-                        ? StageStatus.open
-                        : StageStatus.locked,
+                status: progress.lamps.contains(stage.id) ? StageStatus.cleared : StageStatus.open,
                 stars: ProgressionRules.stageStars(progress, stage),
                 maxStars: stage.rounds * 3,
                 roundsCleared: ProgressionRules.roundsCleared(progress, stage),

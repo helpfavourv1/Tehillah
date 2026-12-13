@@ -29,6 +29,8 @@ final class HomeLabels {
     required this.achievements,
     required this.achievementsSummary,
     required this.settings,
+    required this.rewards,
+    required this.rewardsSubtitle,
   });
 
   final String appName;
@@ -60,6 +62,10 @@ final class HomeLabels {
   /// "2 of 9".
   final String Function(int unlocked, int total) achievementsSummary;
   final String settings;
+
+  /// The card that opens the list of rewards.
+  final String rewards;
+  final String rewardsSubtitle;
 }
 
 /// The front door: football first. One filled Play button, then cards to the
@@ -84,6 +90,7 @@ class HomeScreen extends StatelessWidget {
     required this.onLoadout,
     required this.onAchievements,
     required this.onSettings,
+    required this.onRewards,
     super.key,
     this.nextStageName,
     this.bottom,
@@ -111,6 +118,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onLoadout;
   final VoidCallback onAchievements;
   final VoidCallback onSettings;
+  final VoidCallback onRewards;
   final Widget? bottom;
 
   @override
@@ -179,6 +187,14 @@ class HomeScreen extends StatelessWidget {
             leading: AppIcons.achievements,
             chevron: true,
             onTap: onAchievements,
+          ),
+          const SizedBox(height: Sp.sm),
+          AppCard(
+            label: labels.rewards,
+            subtitle: labels.rewardsSubtitle,
+            leading: AppIcons.star,
+            chevron: true,
+            onTap: onRewards,
           ),
         ],
       ),
