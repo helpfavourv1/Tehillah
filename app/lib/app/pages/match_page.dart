@@ -170,10 +170,18 @@ class _MatchPageState extends State<MatchPage> {
     ));
   }
 
+  /// The stage can report back while it is still being built (when 3D is
+  /// unavailable it does so at once), so the change waits for the frame to end.
   void _markStageReady() {
-    if (!_stageReady && mounted) {
-      setState(() => _stageReady = true);
+    if (_stageReady || !mounted) {
+      return;
     }
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted && !_stageReady) {
+        setState(() => _stageReady = true);
+      }
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void _kickOff() {
