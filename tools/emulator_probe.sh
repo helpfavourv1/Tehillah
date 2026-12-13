@@ -36,6 +36,9 @@ if [ "${PROBE_SYNC:-0}" = "1" ]; then
       n=$((n + 1))
       adb exec-out screencap -p > "probe/screen${n}.png"
       printf '%s %s\n' "$n" "$(printf '%s\n' "$cur" | sed 's/.*SPIKE shot: //')" >> probe/shots.txt
+      case "$cur" in
+        *"SPIKE shot: ad-"*) sleep 10; adb shell input keyevent KEYCODE_BACK || true ;;
+      esac
     fi
     if printf '%s\n' "$log" | grep -q 'SPIKE flow: done'; then break; fi
     sleep 1
