@@ -18,6 +18,7 @@ const List<String> _routes = <String>[
   AppRoutes.daily,
   AppRoutes.verses,
   AppRoutes.achievements,
+  AppRoutes.rewards,
   AppRoutes.loadout,
   AppRoutes.settings,
   AppRoutes.upgrade,
