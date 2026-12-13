@@ -158,15 +158,6 @@
   "modeJerichoSubtitle": "Seven rounds against one opponent",
   "modeSevenDaysSubtitle": "One themed match a day for a week",
   "modeDailySubtitle": "One seeded challenge a day",
-  "modeLockedStage": "Clear {stage} to unlock",
-  "@modeLockedStage": {
-    "placeholders": {
-      "stage": {
-        "type": "String"
-      }
-    }
-  },
-  "modeLockedSevenDays": "Play Daily Bread once to unlock",
   "modeValueRound": "Round {round} of {total}",
   "@modeValueRound": {
     "placeholders": {

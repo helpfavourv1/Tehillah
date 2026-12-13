@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "한 상대와 7라운드",
   "modeSevenDaysSubtitle": "일주일 동안 매일 주제가 있는 경기 한 판",
   "modeDailySubtitle": "매일 시드가 정해진 도전 하나",
-  "modeLockedStage": "{stage}을(를) 클리어하면 열려요",
-  "modeLockedSevenDays": "일용할 양식을 한 번 플레이하면 열려요",
   "modeValueRound": "{total}라운드 중 {round}라운드",
   "modeValueStars": "{stars, plural, other{별 {stars}개}}",
   "modeValueDay": "{total}일 중 {day}일째",

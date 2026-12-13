@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "与同一位对手连打七轮",
   "modeSevenDaysSubtitle": "一周内每天一场主题比赛",
   "modeDailySubtitle": "每天一个固定种子挑战",
-  "modeLockedStage": "通关{stage}即可解锁",
-  "modeLockedSevenDays": "玩一次日用饮食即可解锁",
   "modeValueRound": "第 {round}/{total} 轮",
   "modeValueStars": "{stars, plural, other{{stars} 颗星}}",
   "modeValueDay": "第 {day}/{total} 天",

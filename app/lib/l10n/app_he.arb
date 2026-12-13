@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "שבעה סיבובים מול יריב אחד",
   "modeSevenDaysSubtitle": "משחק אחד עם נושא בכל יום במשך שבוע",
   "modeDailySubtitle": "אתגר אחד עם זרע קבוע בכל יום",
-  "modeLockedStage": "סיימו את {stage} כדי לפתוח",
-  "modeLockedSevenDays": "שחקו את לחם חוקנו פעם אחת כדי לפתוח",
   "modeValueRound": "סיבוב {round} מתוך {total}",
   "modeValueStars": "{stars, plural, =1{כוכב אחד} =2{שני כוכבים} other{{stars} כוכבים}}",
   "modeValueDay": "יום {day} מתוך {total}",

@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "Sept manches contre un même adversaire",
   "modeSevenDaysSubtitle": "Un match thématique par jour pendant une semaine",
   "modeDailySubtitle": "Un défi du jour avec graine",
-  "modeLockedStage": "Terminez {stage} pour débloquer",
-  "modeLockedSevenDays": "Jouez une fois Pain quotidien pour débloquer",
   "modeValueRound": "Manche {round} sur {total}",
   "modeValueStars": "{stars, plural, =1{1 étoile} other{{stars} étoiles}}",
   "modeValueDay": "Jour {day} sur {total}",

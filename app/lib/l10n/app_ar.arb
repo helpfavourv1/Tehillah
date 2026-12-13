@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "سبع جولات ضد خصم واحد",
   "modeSevenDaysSubtitle": "مباراة بموضوع محدد كل يوم لمدة أسبوع",
   "modeDailySubtitle": "تحدٍّ واحد بذرة ثابتة كل يوم",
-  "modeLockedStage": "أنهِ {stage} لفتحها",
-  "modeLockedSevenDays": "العب خبز الكفاف مرة واحدة لفتحه",
   "modeValueRound": "الجولة {round} من {total}",
   "modeValueStars": "{stars, plural, =1{نجمة واحدة} =2{نجمتان} few{{stars} نجوم} other{{stars} نجمة}}",
   "modeValueDay": "اليوم {day} من {total}",

@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "Siete rondas contra un mismo rival",
   "modeSevenDaysSubtitle": "Un partido temático al día durante una semana",
   "modeDailySubtitle": "Un reto con semilla al día",
-  "modeLockedStage": "Supera {stage} para desbloquear",
-  "modeLockedSevenDays": "Juega Pan Diario una vez para desbloquear",
   "modeValueRound": "Ronda {round} de {total}",
   "modeValueStars": "{stars, plural, =1{1 estrella} other{{stars} estrellas}}",
   "modeValueDay": "Día {day} de {total}",

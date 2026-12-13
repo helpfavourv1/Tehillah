@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "Sieben Runden gegen einen Gegner",
   "modeSevenDaysSubtitle": "Ein Themenspiel pro Tag eine Woche lang",
   "modeDailySubtitle": "Eine Herausforderung pro Tag",
-  "modeLockedStage": "Schließe {stage} ab, um freizuschalten",
-  "modeLockedSevenDays": "Spiele einmal Tägliches Brot, um freizuschalten",
   "modeValueRound": "Runde {round} von {total}",
   "modeValueStars": "{stars, plural, =1{1 Stern} other{{stars} Sterne}}",
   "modeValueDay": "Tag {day} von {total}",

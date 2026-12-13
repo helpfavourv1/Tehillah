@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "एक प्रतिद्वंद्वी के विरुद्ध सात राउंड",
   "modeSevenDaysSubtitle": "एक सप्ताह तक रोज़ एक थीम वाला मैच",
   "modeDailySubtitle": "रोज़ एक निश्चित-बीज चुनौती",
-  "modeLockedStage": "अनलॉक करने के लिए {stage} पूरा करें",
-  "modeLockedSevenDays": "अनलॉक करने के लिए एक बार दैनिक रोटी खेलें",
   "modeValueRound": "राउंड {round}/{total}",
   "modeValueStars": "{stars, plural, =1{1 तारा} other{{stars} तारे}}",
   "modeValueDay": "दिन {day}/{total}",

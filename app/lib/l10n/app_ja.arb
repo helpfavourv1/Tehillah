@@ -75,8 +75,6 @@
   "modeJerichoSubtitle": "同じ相手と7ラウンド",
   "modeSevenDaysSubtitle": "1週間、毎日テーマ付きの試合が1つ",
   "modeDailySubtitle": "毎日1つのシード付きチャレンジ",
-  "modeLockedStage": "{stage}をクリアして解放",
-  "modeLockedSevenDays": "日ごとの糧を1回プレイして解放",
   "modeValueRound": "ラウンド {round}/{total}",
   "modeValueStars": "{stars, plural, other{星{stars}つ}}",
   "modeValueDay": "{day}日目/{total}日",
