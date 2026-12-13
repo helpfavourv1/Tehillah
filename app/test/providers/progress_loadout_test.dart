@@ -178,15 +178,14 @@ void main() {
       await progress.flush();
     });
 
-    test('winning all four rounds earns the lamp and opens unlocks', () async {
+    test('winning all four rounds earns the lamp and announces nothing new to unlock', () async {
       late MatchRecorded last;
       for (int round = 1; round <= 4; round++) {
         last = progress.applyMatch(_win(round));
       }
       expect(last.newLamps, <int>{1});
-      expect(last.newUnlocks, contains('ball:joy'));
-      expect(progress.newUnlocks, contains('ball:joy'));
-      expect(progress.newUnlocks, isNot(contains('ball:love')));
+      expect(last.newUnlocks, isEmpty);
+      expect(progress.newUnlocks, isEmpty);
       progress.markUnlocksAnnounced();
       expect(progress.newUnlocks, isEmpty);
       await progress.flush();

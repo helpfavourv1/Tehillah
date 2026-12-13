@@ -69,7 +69,7 @@ void main() {
   });
 
   testWidgets('every control reaches its callback', (WidgetTester tester) async {
-    useSurface(tester, const Size(360, 1100));
+    useSurface(tester);
     final Map<String, int> taps = <String, int>{};
     await tester.pumpWidget(harness(home(taps: taps)));
     await tester.tap(find.text('Continue: Garden'));
@@ -78,6 +78,8 @@ void main() {
     await tester.tap(find.text('Daily Bread'));
     await tester.tap(find.text('Verse library'));
     await tester.tap(find.text('Achievements'));
+    await tester.ensureVisible(find.text('Rewards'));
+    await tester.pump();
     await tester.tap(find.text('Rewards'));
     await tester.tap(find.byType(IconChip));
     expect(taps, <String, int>{
