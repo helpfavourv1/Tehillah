@@ -19,10 +19,13 @@ final class KickoffFact {
 }
 
 final class KickoffLabels {
-  const KickoffLabels({required this.tapToStart});
+  const KickoffLabels({required this.tapToStart, required this.preparing});
 
   /// The hint under the card, for example "Tap to kick off".
   final String tapToStart;
+
+  /// The hint shown instead while the pitch is still being prepared.
+  final String preparing;
 }
 
 /// The line-up card laid over the pitch before the first kick: which stage and
@@ -48,6 +51,7 @@ class KickoffBanner extends StatefulWidget {
     this.onReward,
     this.autoStartAfter,
     this.holdTimer = false,
+    this.pitchReady = true,
   }) : assert((rewardLabel == null) == (onReward == null));
 
   final KickoffLabels labels;
@@ -65,6 +69,9 @@ class KickoffBanner extends StatefulWidget {
   final VoidCallback? onReward;
   final Duration? autoStartAfter;
   final bool holdTimer;
+
+  /// False while the 3D pitch is loading: the hint says so.
+  final bool pitchReady;
   final VoidCallback onStart;
 
   @override
@@ -195,7 +202,7 @@ class _KickoffBannerState extends State<KickoffBanner> {
                       ],
                       const SizedBox(height: Sp.md),
                       Text(
-                        widget.labels.tapToStart,
+                        widget.pitchReady ? widget.labels.tapToStart : widget.labels.preparing,
                         textAlign: TextAlign.center,
                         style: theme.text.footnote.copyWith(color: theme.palette.textSecondary),
                       ),

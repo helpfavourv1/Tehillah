@@ -374,7 +374,7 @@ final class Labels {
         progress: (int value, int threshold) => l.achProgress(value, threshold),
       );
 
-  KickoffLabels kickoff() => KickoffLabels(tapToStart: l.kickoffTap);
+  KickoffLabels kickoff() => KickoffLabels(tapToStart: l.kickoffTap, preparing: l.stageLoading);
 
   LoadoutLabels loadout() => LoadoutLabels(
         title: l.loadoutTitle,

@@ -10,11 +10,12 @@ Widget banner({
   required VoidCallback onStart,
   Duration? auto,
   bool hold = false,
+  bool ready = true,
   VoidCallback? onReward,
 }) {
   return harness(
     KickoffBanner(
-      labels: const KickoffLabels(tapToStart: 'Tap to kick off'),
+      labels: const KickoffLabels(tapToStart: 'Tap to kick off', preparing: 'Preparing the pitch'),
       title: 'Garden',
       roundLabel: 'Round 1 of 3',
       opponentName: 'Keeper One',
@@ -24,12 +25,20 @@ Widget banner({
       onReward: onReward,
       autoStartAfter: auto,
       holdTimer: hold,
+      pitchReady: ready,
       onStart: onStart,
     ),
   );
 }
 
 void main() {
+  testWidgets('says the pitch is being prepared until it is ready', (WidgetTester tester) async {
+    useSurface(tester);
+    await tester.pumpWidget(banner(onStart: () {}, ready: false));
+    expect(find.text('Preparing the pitch'), findsOneWidget);
+    expect(find.text('Tap to kick off'), findsNothing);
+  });
+
   testWidgets('shows the stage, opponent, fact and hint', (WidgetTester tester) async {
     useSurface(tester);
     await tester.pumpWidget(banner(onStart: () {}));

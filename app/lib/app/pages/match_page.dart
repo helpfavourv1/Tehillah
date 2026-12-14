@@ -253,6 +253,7 @@ class _MatchPageState extends State<MatchPage> {
           ? (offerSelah ? const Duration(seconds: 6) : const Duration(milliseconds: 2400))
           : null,
       holdTimer: _rewarding || !_stageReady,
+      pitchReady: _stageReady,
       onStart: _kickOff,
     );
   }

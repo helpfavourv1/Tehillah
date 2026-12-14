@@ -140,6 +140,9 @@ Future<void> _kick(Size s, int i) async {
   final double side = i.isEven ? 0.58 : 0.42;
   await _drag(Offset(s.width * 0.5, s.height * 0.66), Offset(s.width * side, s.height * 0.52));
   await _pause(2.5);
+  if (_topRoute() == AppRoutes.result) {
+    return;
+  }
   // If the opponent is shooting, a tap in the goal is the dive.
   await _tap(Offset(s.width * (i.isEven ? 0.4 : 0.6), s.height * 0.5));
   await _pause(3.5);
@@ -187,6 +190,9 @@ Future<void> _drive() async {
   _navigator()?.popUntil((Route<Object?> r) => r.isFirst);
   unawaited(_navigator()?.pushNamed(AppRoutes.settings));
   await _pause(3);
+  // The Rewards row can sit below the fold: scroll up first.
+  await _drag(Offset(_screen().width * 0.5, _screen().height * 0.8), Offset(_screen().width * 0.5, _screen().height * 0.3), hold: 0.2);
+  await _pause(1);
   final bool inSettings = await _tapText('Rewards');
   debugPrint('SPIKE play: rewards tapped in settings: $inSettings');
   await _shot('rewards-from-settings');
