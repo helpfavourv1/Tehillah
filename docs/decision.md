@@ -518,3 +518,7 @@ look while staying inside the existing architecture, size budget and testing gat
 - **Landscape.** Verified on a 2340×1080 emulator: the same projection fits the goal, keeper,
   shooter and ball; the goal spans about a quarter of the width because the shooter's feet must
   stay on screen.
+
+## ADR: crimson in-app accent (2026-12-15)
+
+Ak chose crimson as the in-app accent so the app matches the crimson dove icon. Light accent `#B01238` (dim `#960F30`, white label), dark `#FF5C7A` (dim `#D9405D`, near-black label), sepia `#A8112F`. Error moved to a burnt orange (`#B23A08` light, `#FF9F5A` dark, `#A33806` sepia) so errors stay distinct from the accent; errors are always paired with an icon or label. Verse card surfaces take a faint rose tint. Pitch greens and the success green are unchanged. The website palette and `theme-color` follow the same values. All text pairs stay at 4.5:1 or better (tokens_test).
