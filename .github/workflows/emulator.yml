@@ -32,6 +32,21 @@ on:
         required: false
         default: "portrait"
 
+      size:
+        description: "Landscape screen size, e.g. 1280x800 (a Fire HD 8) or 1024x600 (a Fire 7); empty keeps 2340x1080"
+        required: false
+        default: ""
+
+      density:
+        description: "Screen density for that size, e.g. 189 for 1280x800 or 171 for 1024x600; empty keeps the default"
+        required: false
+        default: ""
+
+      image:
+        description: "Emulator image: google_apis (Google services present) or default (plain Android, no Google services, like a Fire tablet)"
+        required: false
+        default: "google_apis"
+
 permissions:
   contents: write
 
@@ -84,10 +99,12 @@ jobs:
         env:
           PROBE_ORIENTATION: ${{ inputs.orientation }}
           PROBE_SYNC: ${{ inputs.sync }}
+          PROBE_SIZE: ${{ inputs.size }}
+          PROBE_DENSITY: ${{ inputs.density }}
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          target: ${{ inputs.image }}
           profile: pixel_5
           disable-animations: true
           ram-size: 4096M

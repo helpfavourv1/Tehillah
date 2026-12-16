@@ -15,7 +15,10 @@ adb logcat -c
 if [ "${PROBE_ORIENTATION:-portrait}" = "landscape" ]; then
   adb shell settings put system accelerometer_rotation 0 || true
   adb shell settings put system user_rotation 1 || true
-  adb shell wm size 2340x1080 || true
+  adb shell wm size "${PROBE_SIZE:-2340x1080}" || true
+fi
+if [ -n "${PROBE_DENSITY:-}" ]; then
+  adb shell wm density "$PROBE_DENSITY" || true
 fi
 adb install -r "$APK" > probe/install.txt 2>&1
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > probe/launch.txt 2>&1
