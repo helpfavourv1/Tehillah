@@ -16,9 +16,14 @@ abstract final class AppConfig {
   /// `version:` in pubspec.yaml. A test keeps the two equal.
   static const int buildNumber = 1;
 
-  /// Where an update to the Android app is offered.
-  static const String playStoreUrl =
+  /// Where this build's store listing lives: updates and ratings open it.
+  /// The Amazon Appstore build changes this one line.
+  static const String storeListingUrl =
       'https://play.google.com/store/apps/details?id=$applicationId';
+
+  /// Whether this build's store sells Remove Ads. The Amazon Appstore build
+  /// turns it off, and the Upgrade page then says so plainly.
+  static const bool removeAdsOffered = true;
 
   /// The one purchase: removes the banner and interstitials.
   static const String removeAdsProductId = 'com.zdmgold.tehillah.removeads';

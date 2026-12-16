@@ -31,7 +31,7 @@ Future<bool> maybePromptUpdate(BuildContext context, AppServices s) async {
     cancelLabel: labels.l.updateLater,
   );
   if (update) {
-    unawaited(s.url.openLink(AppConfig.playStoreUrl));
+    unawaited(s.url.openLink(AppConfig.storeListingUrl));
   } else {
     s.settings.update((SettingsModel m) => m.copyWith(dismissedUpdateBuild: latest));
   }

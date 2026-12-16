@@ -26,6 +26,7 @@ const UpgradeLabels upLabels = UpgradeLabels(
   ownedDetail: 'Thank you for supporting the game',
   pending: 'Your purchase is pending',
   unavailable: 'The store is not available right now',
+  notOffered: 'Remove ads is not yet available in this store.',
 );
 
 const LicensesLabels liLabels = LicensesLabels(
@@ -41,6 +42,7 @@ Widget upgrade(
   EntitlementStatus status, {
   String? price = r'$2.99',
   bool restoring = false,
+  bool offered = true,
   List<String>? log,
 }) {
   return harness(
@@ -49,6 +51,7 @@ Widget upgrade(
       status: status,
       restoring: restoring,
       priceLabel: price,
+      offered: offered,
       onBuy: () => log?.add('buy'),
       onRestore: () => log?.add('restore'),
       onBack: () => log?.add('back'),
@@ -58,6 +61,15 @@ Widget upgrade(
 
 void main() {
   group('UpgradeScreen', () {
+    testWidgets('a store that does not sell Remove Ads says so and shows no buy or restore control', (WidgetTester tester) async {
+      useSurface(tester);
+      await tester.pumpWidget(upgrade(EntitlementStatus.notOwned, price: null, offered: false));
+      expect(find.text('Remove ads is not yet available in this store.'), findsOneWidget);
+      expect(find.text('Remove ads'), findsOneWidget); // the nav title only
+      expect(find.text('Restore purchase'), findsNothing);
+      expect(find.text('The store is not available right now'), findsNothing);
+    });
+
     testWidgets('not owned shows Buy with the price and Restore', (WidgetTester tester) async {
       useSurface(tester);
       final List<String> log = <String>[];

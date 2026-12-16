@@ -11,7 +11,7 @@ void main() {
     expect(AppConfig.buildNumber, int.parse(m!.group(1)!));
   });
 
-  test('the update link points at this application', () {
-    expect(AppConfig.playStoreUrl, contains('id=${AppConfig.applicationId}'));
+  test('the store listing link points at this application', () {
+    expect(AppConfig.storeListingUrl, contains(AppConfig.applicationId));
   });
 }

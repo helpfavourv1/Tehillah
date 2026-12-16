@@ -25,6 +25,7 @@ final class UpgradeLabels {
     required this.ownedDetail,
     required this.pending,
     required this.unavailable,
+    required this.notOffered,
   });
 
   final String title;
@@ -51,6 +52,9 @@ final class UpgradeLabels {
 
   /// The store did not answer, so there is no price to show.
   final String unavailable;
+
+  /// Shown instead of the buy button when this store does not sell Remove Ads.
+  final String notOffered;
 }
 
 /// The optional Remove Ads page, reached from Settings; never a blocking
@@ -67,6 +71,7 @@ class UpgradeScreen extends StatelessWidget {
     required this.onBack,
     super.key,
     this.priceLabel,
+    this.offered = true,
   });
 
   final UpgradeLabels labels;
@@ -75,6 +80,9 @@ class UpgradeScreen extends StatelessWidget {
 
   /// The store's localized price, or null before the store has answered.
   final String? priceLabel;
+
+  /// False when this store does not sell Remove Ads at all.
+  final bool offered;
   final VoidCallback onBuy;
   final VoidCallback onRestore;
   final VoidCallback onBack;
@@ -141,6 +149,21 @@ class UpgradeScreen extends StatelessWidget {
                 ],
               ),
             )
+          else if (!offered)
+            CardSurface(
+              child: Row(
+                children: <Widget>[
+                  AppIcon(AppIcons.removeAds, size: IconSizes.hero, color: p.textSecondary),
+                  const SizedBox(width: Sp.md),
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(labels.notOffered, style: theme.text.callout.copyWith(color: p.textSecondary)),
+                    ),
+                  ),
+                ],
+              ),
+            )
           else ...<Widget>[
             PrimaryButton(
               label: price == null ? labels.buy : labels.buyWithPrice(price),
@@ -158,12 +181,14 @@ class UpgradeScreen extends StatelessWidget {
               ),
             ],
           ],
-          const SizedBox(height: Sp.md),
-          SecondaryButton(
-            label: restoring ? labels.restoring : labels.restore,
-            icon: AppIcons.restore,
-            onPressed: restoring ? null : onRestore,
-          ),
+          if (offered) ...<Widget>[
+            const SizedBox(height: Sp.md),
+            SecondaryButton(
+              label: restoring ? labels.restoring : labels.restore,
+              icon: AppIcons.restore,
+              onPressed: restoring ? null : onRestore,
+            ),
+          ],
         ],
       ),
     );
