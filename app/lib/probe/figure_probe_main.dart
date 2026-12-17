@@ -37,22 +37,11 @@ Future<void> _run() async {
   await Future<void>.delayed(const Duration(seconds: 2));
   await _timed('compute no-op', () => compute<int, int>((int x) => x + 1, 1));
   await _timed('static resources', () => Scene.initializeStaticResources());
-  final ByteData data = await _timed('read figure bytes', () => rootBundle.load('assets/models/figure.glb'));
-  final Uint8List bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-  final Node a = await _timed('fromGlbBytes (1st)', () => Node.fromGlbBytes(bytes, maxTextureSize: 1024));
-  await _timed('animation clips', () async {
-    int n = 0;
-    for (final Animation animation in a.parsedAnimations) {
-      a.createAnimationClip(animation)
-        ..loop = false
-        ..playing = false
-        ..weight = 0;
-      n++;
-    }
-    debugPrint('FIG clips made: $n');
-  });
-  await _timed('fromGlbBytes (2nd)', () => Node.fromGlbBytes(bytes, maxTextureSize: 1024));
-  await _timed('clone', () async => a.clone());
+  for (final String name in <String>['figure', 'v3', 'v2', 'v1', 'figure', 'v3']) {
+    final ByteData data = await rootBundle.load('assets/models/${name == 'figure' ? 'figure' : name}.glb');
+    final Uint8List bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    await _timed('fromGlbBytes $name (${bytes.length} bytes)', () => Node.fromGlbBytes(bytes, maxTextureSize: 1024));
+  }
   await _timed('stadium', () => Node.fromGlbAsset('assets/models/stadium.glb', maxTextureSize: 1024));
   debugPrint('SPIKE shot: figure-probe-done');
   await Future<void>.delayed(const Duration(seconds: 6));
