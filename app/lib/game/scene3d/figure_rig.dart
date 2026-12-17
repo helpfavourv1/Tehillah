@@ -63,7 +63,6 @@ final class FigureRig {
       return material;
     }
     return PhysicallyBasedMaterial(
-      definition: material.definition,
       baseColorTexture: material.baseColorTexture,
       normalTexture: material.normalTexture,
     )
