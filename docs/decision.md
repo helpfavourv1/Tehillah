@@ -522,3 +522,9 @@ look while staying inside the existing architecture, size budget and testing gat
 ## ADR: crimson in-app accent (2026-12-15)
 
 Ak chose crimson as the in-app accent so the app matches the crimson dove icon. Light accent `#B01238` (dim `#960F30`, white label), dark `#FF5C7A` (dim `#D9405D`, near-black label), sepia `#A8112F`. Error moved to a burnt orange (`#B23A08` light, `#FF9F5A` dark, `#A33806` sepia) so errors stay distinct from the accent; errors are always paired with an icon or label. Verse card surfaces take a faint rose tint. Pitch greens and the success green are unchanged. The website palette and `theme-color` follow the same values. All text pairs stay at 4.5:1 or better (tokens_test).
+
+## ADR: figure model slimmed for load time (p9n)
+
+Real-device result: "Preparing the pitch" took about a minute on a Redmi-class phone and the stage fell back to the flat rig. Emulator logs showed the figure model (loaded twice) was ~37 s of the load; the pitch, stadium and kits together were ~3 s.
+
+Decision: `tools/slim_figure.py` drops the three clips the game never plays and swaps the two embedded textures for 4x4 pictures (every figure is re-textured from the kit images at run time). The pitch loads first; the stadium and crowd join afterwards only when the essentials took 5 s or less, otherwise simple stands and no shadows. A load that fails or times out (15 s) puts the rest of the run on the flat rig at once. The 3D engine's one-time set-up starts on the home screen.

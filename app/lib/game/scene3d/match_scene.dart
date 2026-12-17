@@ -48,8 +48,11 @@ final class MatchScene implements StageScene {
   /// missing; the caller then falls back to the flat rig.
   @override
   Future<void> load() async {
+    final Stopwatch watch = Stopwatch()..start();
+    void mark(String step) => debugPrint('LOAD ${watch.elapsedMilliseconds} ms: $step');
     debugPrint('SPIKE load: static resources');
     await SceneGpu.ensure();
+    mark('static resources');
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
     debugPrint('SPIKE load: kits');
@@ -59,10 +62,13 @@ final class MatchScene implements StageScene {
     } on Object catch (error) {
       debugPrint('MatchScene: ball texture unavailable ($error)');
     }
+    mark('kits and ball');
     debugPrint('SPIKE load: shooter');
     _shooter = await FigureRig.load(figureAsset);
+    mark('shooter');
     debugPrint('SPIKE load: keeper');
     _keeper = await FigureRig.load(figureAsset);
+    mark('keeper');
     debugPrint('SPIKE load: done');
     scene
       ..add(_shooter.node)
