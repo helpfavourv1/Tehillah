@@ -5,6 +5,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:tehillah/app/app.dart';
 import 'package:tehillah/app/boot.dart';
 import 'package:tehillah/app/boot_failure.dart';
+import 'package:tehillah/game/scene3d/figure_rig.dart';
+import 'package:tehillah/game/scene3d/match_scene.dart';
 import 'package:tehillah/game/scene3d/scene_gpu.dart';
 
 Future<void> main() async {
@@ -19,6 +21,7 @@ Future<void> main() async {
       Future<void>.delayed(const Duration(milliseconds: 1500), () async {
         try {
           await SceneGpu.ensure();
+          FigureRig.preload(MatchScene.figureAsset);
         } on Object catch (_) {
           // The stage reports 3D as unavailable when a match needs it.
         }

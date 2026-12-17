@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Slims app/assets/models/figure.glb for fast loading.
 
-Drops animation clips the game never plays and replaces the two embedded
-textures with 4x4 pictures: every figure is re-textured from the kit images at
-run time, so the originals were only decoded and thrown away.
+Drops animation clips the game never plays and replaces the embedded base
+colour picture with a 4x4 one: every figure is re-textured from the kit images
+at run time, so the original was only decoded and thrown away. The normal map
+is kept as it is.
 
 Usage: tools/slim_figure.py <in.glb> <out.glb>
 """
@@ -29,7 +30,13 @@ def main(src: str, dst: str) -> None:
     tiny = io.BytesIO()
     Image.new("RGB", (4, 4), (200, 200, 200)).save(tiny, "PNG")
     tiny_bytes = tiny.getvalue()
-    image_views = {img["bufferView"] for img in doc["images"]}
+    base_sources = {
+        doc["textures"][m["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]
+        for m in doc["materials"]
+        if "baseColorTexture" in m.get("pbrMetallicRoughness", {})
+    }
+    replaced_views = {doc["images"][i]["bufferView"] for i in base_sources}
+    all_image_views = {img["bufferView"] for img in doc["images"]}
 
     # Keep only accessors still used, then only bufferViews still used.
     used_acc = set()
@@ -69,14 +76,14 @@ def main(src: str, dst: str) -> None:
             s["output"] = acc_map[s["output"]]
     doc["accessors"] = new_acc
 
-    used_views = {a["bufferView"] for a in new_acc if "bufferView" in a} | image_views
+    used_views = {a["bufferView"] for a in new_acc if "bufferView" in a} | all_image_views
     out = bytearray()
     view_map = {}
     new_views = []
     for i, v in enumerate(doc["bufferViews"]):
         if i not in used_views:
             continue
-        chunk = tiny_bytes if i in image_views else binary[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
+        chunk = tiny_bytes if i in replaced_views else binary[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
         while len(out) % 4:
             out.append(0)
         nv = dict(v)

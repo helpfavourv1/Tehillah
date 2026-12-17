@@ -14,8 +14,8 @@ import 'package:tehillah/game/scene3d/stage_scene.dart';
 /// When the device cannot run the 3D scene, [onUnavailable] is called once and
 /// the screen falls back to the flat rig.
 abstract final class Stage3DHealth {
-  /// True once a 3D load has failed or timed out in this run: later stages go
-  /// straight to the flat rig instead of making the player wait again.
+  /// True once a 3D load has failed (not merely run out of time) in this run:
+  /// later stages go straight to the flat rig instead of trying again.
   static bool failed = false;
 
   /// A device that loads the essentials slower than this gets simple stands
@@ -31,7 +31,7 @@ class Stage3D extends StatefulWidget {
     super.key,
     this.onReady,
     this.loading,
-    this.loadTimeout = const Duration(seconds: 15),
+    this.loadTimeout = const Duration(seconds: 20),
     this.adaptDetail = true,
   });
 
@@ -94,7 +94,11 @@ class _Stage3DState extends State<Stage3D> {
       unawaited(_scene.enhance(full: took <= Stage3DHealth.fullDetailWithin));
     } on Object catch (error, stack) {
       debugPrint('Stage3D: 3D unavailable: $error\n$stack');
-      Stage3DHealth.failed = true;
+      // A timeout only means this match could not wait: the model keeps
+      // unpacking in the background and the next match finds it ready.
+      if (error is! TimeoutException) {
+        Stage3DHealth.failed = true;
+      }
       if (mounted) {
         widget.onUnavailable();
       }
