@@ -13,6 +13,16 @@ import 'package:tehillah/game/scene3d/stage_scene.dart';
 ///
 /// When the device cannot run the 3D scene, [onUnavailable] is called once and
 /// the screen falls back to the flat rig.
+abstract final class Stage3DHealth {
+  /// True once a 3D load has failed or timed out in this run: later stages go
+  /// straight to the flat rig instead of making the player wait again.
+  static bool failed = false;
+
+  /// A device that loads the essentials slower than this gets simple stands
+  /// and no shadows instead of the stadium model.
+  static const Duration fullDetailWithin = Duration(seconds: 5);
+}
+
 class Stage3D extends StatefulWidget {
   const Stage3D({
     required this.create,
@@ -21,7 +31,7 @@ class Stage3D extends StatefulWidget {
     super.key,
     this.onReady,
     this.loading,
-    this.loadTimeout = const Duration(seconds: 25),
+    this.loadTimeout = const Duration(seconds: 15),
     this.adaptDetail = true,
   });
 
@@ -64,14 +74,27 @@ class _Stage3DState extends State<Stage3D> {
   }
 
   Future<void> _load() async {
+    if (Stage3DHealth.failed) {
+      debugPrint('Stage3D: 3D failed earlier in this run; using the flat rig');
+      widget.onUnavailable();
+      return;
+    }
+    final Stopwatch watch = Stopwatch()..start();
     try {
       await _scene.load().timeout(widget.loadTimeout);
-      if (mounted) {
-        setState(() => _ready = true);
-        widget.onReady?.call();
+      if (!mounted) {
+        return;
       }
+      final Duration took = watch.elapsed;
+      debugPrint('Stage3D: essentials loaded in ${took.inMilliseconds} ms');
+      setState(() => _ready = true);
+      widget.onReady?.call();
+      // The stadium joins the pitch afterwards, and only on a device that
+      // proved fast; a slow one never waits on it.
+      unawaited(_scene.enhance(full: took <= Stage3DHealth.fullDetailWithin));
     } on Object catch (error, stack) {
       debugPrint('Stage3D: 3D unavailable: $error\n$stack');
+      Stage3DHealth.failed = true;
       if (mounted) {
         widget.onUnavailable();
       }

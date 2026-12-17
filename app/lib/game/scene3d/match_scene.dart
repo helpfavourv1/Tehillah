@@ -39,6 +39,7 @@ final class MatchScene implements StageScene {
   late final FigureRig _keeper;
   late final KitLibrary _kits;
   bool _ready = false;
+  bool _disposed = false;
   MatchSide? _dressedFor;
 
   bool get isReady => _ready;
@@ -51,14 +52,6 @@ final class MatchScene implements StageScene {
     await SceneGpu.ensure();
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
-    try {
-      debugPrint('SPIKE load: stadium');
-      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 2048));
-      _crowd = StadiumCrowd.build(scene, seed: 11);
-    } on Object catch (error) {
-      debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
-      PitchBuilder.addFallbackStands(scene);
-    }
     debugPrint('SPIKE load: kits');
     _kits = await KitLibrary.load();
     try {
@@ -79,7 +72,32 @@ final class MatchScene implements StageScene {
   }
 
   @override
+  Future<void> enhance({required bool full}) async {
+    if (_disposed) {
+      return;
+    }
+    if (!full) {
+      PitchBuilder.dropShadows(scene);
+      PitchBuilder.addFallbackStands(scene);
+      return;
+    }
+    try {
+      final StadiumCrowd crowd = await PitchBuilder.addStadium(scene, stadiumAsset);
+      if (_disposed) {
+        return;
+      }
+      _crowd = crowd;
+    } on Object catch (error) {
+      debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
+      if (!_disposed) {
+        PitchBuilder.addFallbackStands(scene);
+      }
+    }
+  }
+
+  @override
   void reduceDetail() {
+    PitchBuilder.dropShadows(scene);
     final StadiumCrowd? old = _crowd;
     if (old == null) {
       return;
@@ -90,6 +108,7 @@ final class MatchScene implements StageScene {
 
   @override
   void dispose() {
+    _disposed = true;
     scene.dispose();
   }
 
