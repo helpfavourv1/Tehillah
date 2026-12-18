@@ -55,6 +55,7 @@ final class MatchScene implements StageScene {
     mark('static resources');
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
+    FigureRig.preload(figureAsset);
     debugPrint('SPIKE load: kits');
     _kits = await KitLibrary.load();
     try {

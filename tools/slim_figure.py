@@ -6,16 +6,65 @@ colour picture with a 4x4 one: every figure is re-textured from the kit images
 at run time, so the original was only decoded and thrown away. The normal map
 is kept as it is.
 
+It also drops the animation of the finger and toe-tip bones, and every channel
+that holds one constant value equal to the bone's resting pose (four in five
+channels): the engine pays for each
+channel when it unpacks the model, which is what made it slow to load, not the
+geometry or the textures. Playback is unchanged because the bone already sits
+at that value.
+
 Usage: tools/slim_figure.py <in.glb> <out.glb>
 """
 import io
+import re
 import json
 import struct
 import sys
 
+import numpy as np
 from PIL import Image
 
 DROP_ANIMATIONS = {"defeat_b", "victory_b", "idle_transition"}
+REST_TOLERANCE = 1e-3
+
+# Finger and toe-tip bones are a few pixels on screen; their animation is not
+# worth the load time, so they stay in the rest pose.
+TINY_BONES = re.compile(r"Hand(Index|Middle|Pinky|Ring|Thumb)\d|Toe_End")
+
+
+def read_f32(doc, binary, index, width):
+    a = doc["accessors"][index]
+    v = doc["bufferViews"][a["bufferView"]]
+    offset = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+    assert a["componentType"] == 5126
+    return np.frombuffer(binary, dtype="<f4", count=a["count"] * width, offset=offset).reshape(a["count"], width).astype(np.float64)
+
+
+def drop_rest_channels(doc, binary):
+    """Removes channels that never move their bone away from its rest value."""
+    rest_defaults = {"translation": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1]}
+    width = {"translation": 3, "rotation": 4, "scale": 3}
+    before = after = 0
+    for anim in doc["animations"]:
+        kept = []
+        for channel in anim["channels"]:
+            path = channel["target"]["path"]
+            values = read_f32(doc, binary, anim["samplers"][channel["sampler"]]["output"], width[path])
+            rest = np.array(doc["nodes"][channel["target"]["node"]].get(path, rest_defaults[path]), dtype=np.float64)
+            flat = np.abs(values - values[0]).max() < REST_TOLERANCE
+            at_rest = np.abs(values[0] - rest).max() < REST_TOLERANCE
+            before += 1
+            tiny = TINY_BONES.search(doc["nodes"][channel["target"]["node"]].get("name", ""))
+            if not (tiny or (flat and at_rest)):
+                kept.append(channel)
+        used = sorted({c["sampler"] for c in kept})
+        remap = {old: new for new, old in enumerate(used)}
+        anim["samplers"] = [anim["samplers"][i] for i in used]
+        for c in kept:
+            c["sampler"] = remap[c["sampler"]]
+        anim["channels"] = kept
+        after += len(kept)
+    print(f"channels {before} -> {after}")
 
 
 def main(src: str, dst: str) -> None:
@@ -26,6 +75,7 @@ def main(src: str, dst: str) -> None:
     binary = data[28 + jlen:28 + jlen + blen]
 
     doc["animations"] = [a for a in doc["animations"] if a["name"] not in DROP_ANIMATIONS]
+    drop_rest_channels(doc, binary)
 
     tiny = io.BytesIO()
     Image.new("RGB", (4, 4), (200, 200, 200)).save(tiny, "PNG")
