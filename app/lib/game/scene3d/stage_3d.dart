@@ -20,7 +20,7 @@ abstract final class Stage3DHealth {
 
   /// A device that loads the essentials slower than this gets simple stands
   /// and no shadows instead of the stadium model.
-  static const Duration fullDetailWithin = Duration(seconds: 5);
+  static const Duration fullDetailWithin = Duration(seconds: 15);
 }
 
 class Stage3D extends StatefulWidget {
