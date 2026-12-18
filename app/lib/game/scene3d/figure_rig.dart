@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_scene/scene.dart';
+import 'package:tehillah/game/scene3d/clip_table.dart';
 import 'package:tehillah/game/scene3d/scene_gpu.dart';
 
 /// One time and weight for a clip in a [FigureRig.pose] call.
@@ -14,6 +16,25 @@ final class FigureRig {
 
   final Node node;
   final Map<String, AnimationClip> _clips;
+
+  /// Where each clip starts inside the model's one long animation, in seconds.
+  /// Printed by tools/slim_figure.py; the engine unpacks one animation far
+  /// faster than ten.
+  static const Map<String, double> clipStart = <String, double>{
+    'defeat': 0.0,
+    'gk_block': 5.8,
+    'gk_catch': 9.3,
+    'gk_dive': 12.433,
+    'gk_idle': 16.7,
+    'gk_miss': 22.367,
+    'idle_a': 26.333,
+    'penalty_kick': 31.0,
+    'sling_pitch': 33.533,
+    'victory': 37.033,
+  };
+
+  /// The clips run one frame past their listed length.
+  static const double _clipSlack = 0.033;
 
   static final Map<String, Future<Node>> _templates = <String, Future<Node>>{};
 
@@ -75,13 +96,14 @@ final class FigureRig {
 
   static Future<FigureRig> load(String asset) async {
     final Node node = _copyOf(await template(asset));
-    final Map<String, AnimationClip> clips = <String, AnimationClip>{};
-    for (final Animation animation in node.parsedAnimations) {
-      clips[animation.name] = node.createAnimationClip(animation)
-        ..loop = false
-        ..playing = false
-        ..weight = 0;
-    }
+    final Animation all = node.parsedAnimations.firstWhere((Animation a) => a.name == 'all');
+    final Map<String, AnimationClip> clips = <String, AnimationClip>{
+      for (final String name in clipStart.keys)
+        name: node.createAnimationClip(all)
+          ..loop = false
+          ..playing = false
+          ..weight = 0,
+    };
     return FigureRig._(node, clips);
   }
 
@@ -95,9 +117,10 @@ final class FigureRig {
         entry.value.weight = 0;
         continue;
       }
+      final double length = (ClipTable.duration[entry.key] ?? 0) + _clipSlack;
       entry.value
         ..weight = m.weight
-        ..seek(m.time);
+        ..seek(clipStart[entry.key]! + math.min(m.time, length));
     }
   }
 }

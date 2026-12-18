@@ -6,12 +6,10 @@ colour picture with a 4x4 one: every figure is re-textured from the kit images
 at run time, so the original was only decoded and thrown away. The normal map
 is kept as it is.
 
-It also drops the animation of the finger and toe-tip bones, and every channel
-that holds one constant value equal to the bone's resting pose (four in five
-channels): the engine pays for each
-channel when it unpacks the model, which is what made it slow to load, not the
-geometry or the textures. Playback is unchanged because the bone already sits
-at that value.
+It also joins every animation clip into one long clip (see merge_animations),
+thins out keys a straight line reproduces, and leaves finger and toe-tip bones
+in the rest pose: the engine's unpacking time grows with the number of clips
+and of keyframes. Channels that never leave the rest pose are left out.
 
 Usage: tools/slim_figure.py <in.glb> <out.glb>
 """
@@ -27,8 +25,12 @@ from PIL import Image
 DROP_ANIMATIONS = {"defeat_b", "victory_b", "idle_transition"}
 REST_TOLERANCE = 1e-3
 
-# Finger and toe-tip bones are a few pixels on screen; their animation is not
-# worth the load time, so they stay in the rest pose.
+# Keys that a straight line between their neighbours reproduces to within this
+# (a fifth of a degree on a rotation, two millimetres on a move) are removed.
+KEY_TOLERANCE = 2e-3
+
+# Finger and toe-tip bones are a few pixels on screen; they stay in the rest
+# pose so their animation does not have to be unpacked.
 TINY_BONES = re.compile(r"Hand(Index|Middle|Pinky|Ring|Thumb)\d|Toe_End")
 
 
@@ -40,31 +42,112 @@ def read_f32(doc, binary, index, width):
     return np.frombuffer(binary, dtype="<f4", count=a["count"] * width, offset=offset).reshape(a["count"], width).astype(np.float64)
 
 
-def drop_rest_channels(doc, binary):
-    """Removes channels that never move their bone away from its rest value."""
-    rest_defaults = {"translation": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1]}
-    width = {"translation": 3, "rotation": 4, "scale": 3}
-    before = after = 0
-    for anim in doc["animations"]:
-        kept = []
+GAP = 1.0
+STEP_EPSILON = 1e-4
+REST = {"translation": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]}
+WIDTH = {"translation": 3, "rotation": 4, "scale": 3}
+
+
+def keep_mask(times, values, step):
+    """Which keys to keep: the ends plus any key the line between its kept
+    neighbours does not reproduce."""
+    n = len(times)
+    keep = np.zeros(n, bool)
+    keep[0] = keep[-1] = True
+    if step:
+        for i in range(1, n):
+            keep[i] = not np.allclose(values[i], values[i - 1], atol=KEY_TOLERANCE, rtol=0)
+        return keep
+    stack = [(0, n - 1)]
+    while stack:
+        lo, hi = stack.pop()
+        if hi - lo < 2:
+            continue
+        t = (times[lo + 1:hi] - times[lo]) / max(times[hi] - times[lo], 1e-9)
+        line = values[lo] + (values[hi] - values[lo]) * t[:, None]
+        err = np.abs(values[lo + 1:hi] - line).max(axis=1)
+        worst = int(err.argmax())
+        if err[worst] > KEY_TOLERANCE:
+            mid = lo + 1 + worst
+            keep[mid] = True
+            stack.append((lo, mid))
+            stack.append((mid, hi))
+    return keep
+
+
+def merge_animations(doc, binary):
+    """Joins every clip into one animation called "all", end to end.
+
+    The engine pays about half a second per animation when it unpacks a model,
+    whatever the animation holds, so ten clips cost ten times what one long
+    clip does. The game seeks each clip by time, so it only needs to know where
+    each one starts: the offsets are printed for lib/game/scene3d/clip_offsets.dart.
+    """
+    clips = sorted(doc["animations"], key=lambda a: a["name"])
+    spans = {}
+    data = {}  # (node, path) -> {clip name: (times, values, step)}
+    offset = 0.0
+    for anim in clips:
+        end = 0.0
         for channel in anim["channels"]:
             path = channel["target"]["path"]
-            values = read_f32(doc, binary, anim["samplers"][channel["sampler"]]["output"], width[path])
-            rest = np.array(doc["nodes"][channel["target"]["node"]].get(path, rest_defaults[path]), dtype=np.float64)
-            flat = np.abs(values - values[0]).max() < REST_TOLERANCE
-            at_rest = np.abs(values[0] - rest).max() < REST_TOLERANCE
-            before += 1
-            tiny = TINY_BONES.search(doc["nodes"][channel["target"]["node"]].get("name", ""))
-            if not (tiny or (flat and at_rest)):
-                kept.append(channel)
-        used = sorted({c["sampler"] for c in kept})
-        remap = {old: new for new, old in enumerate(used)}
-        anim["samplers"] = [anim["samplers"][i] for i in used]
-        for c in kept:
-            c["sampler"] = remap[c["sampler"]]
-        anim["channels"] = kept
-        after += len(kept)
-    print(f"channels {before} -> {after}")
+            sampler = anim["samplers"][channel["sampler"]]
+            times = read_f32(doc, binary, sampler["input"], 1)[:, 0]
+            values = read_f32(doc, binary, sampler["output"], WIDTH[path])
+            if times[0] > 0.0:  # the engine holds the first pose before the first key
+                times = np.concatenate(([0.0], times))
+                values = np.concatenate((values[:1], values))
+            end = max(end, float(times[-1]))
+            if TINY_BONES.search(doc["nodes"][channel["target"]["node"]].get("name", "")):
+                continue
+            step = sampler.get("interpolation") == "STEP"
+            keep = keep_mask(times, values, step)
+            data.setdefault((channel["target"]["node"], path), {})[anim["name"]] = (times[keep], values[keep], step)
+        spans[anim["name"]] = (offset, end)
+        offset += end + GAP
+
+    channels, samplers = [], []
+    kept = 0
+    for (node, path), per_clip in sorted(data.items()):
+        rest = np.array(doc["nodes"][node].get(path, REST[path]), dtype=np.float64)
+        flat = all(np.abs(v - v[0]).max() < REST_TOLERANCE and np.abs(v[0] - rest).max() < REST_TOLERANCE for _, v, _ in per_clip.values())
+        if flat:
+            continue
+        t_all, v_all = [], []
+        for name, (start, end) in sorted(spans.items(), key=lambda kv: kv[1][0]):
+            if name not in per_clip:
+                t_all += [start, start + end]
+                v_all += [rest, rest]
+                continue
+            times, values, step = per_clip[name]
+            for k in range(len(times)):
+                t_all.append(start + float(times[k]))
+                v_all.append(values[k])
+                if step and k + 1 < len(times):
+                    t_all.append(start + float(times[k + 1]) - STEP_EPSILON)
+                    v_all.append(values[k])
+        ids = []
+        t_arr = np.array(t_all, dtype="<f4")
+        v_arr = np.array(v_all, dtype="<f4")
+        for arr, kind in ((t_arr, "SCALAR"), (v_arr, {3: "VEC3", 4: "VEC4"}[WIDTH[path]])):
+            while len(binary) % 4:
+                binary.append(0)
+            raw = arr.tobytes()
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(raw)})
+            binary.extend(raw)
+            accessor = {"bufferView": len(doc["bufferViews"]) - 1, "componentType": 5126, "count": int(len(arr)), "type": kind}
+            if kind == "SCALAR":
+                accessor["min"] = [float(t_arr.min())]
+                accessor["max"] = [float(t_arr.max())]
+            doc["accessors"].append(accessor)
+            ids.append(len(doc["accessors"]) - 1)
+        samplers.append({"input": ids[0], "output": ids[1], "interpolation": "LINEAR"})
+        channels.append({"sampler": len(samplers) - 1, "target": {"node": node, "path": path}})
+        kept += 1
+    doc["animations"] = [{"name": "all", "channels": channels, "samplers": samplers}]
+    print(f"channels kept {kept}; clip offsets (seconds):")
+    for name, (start, end) in sorted(spans.items(), key=lambda kv: kv[1][0]):
+        print(f"    '{name}': {start:.3f},   // lasts {end:.3f}")
 
 
 def main(src: str, dst: str) -> None:
@@ -75,7 +158,8 @@ def main(src: str, dst: str) -> None:
     binary = data[28 + jlen:28 + jlen + blen]
 
     doc["animations"] = [a for a in doc["animations"] if a["name"] not in DROP_ANIMATIONS]
-    drop_rest_channels(doc, binary)
+    binary = bytearray(binary)
+    merge_animations(doc, binary)
 
     tiny = io.BytesIO()
     Image.new("RGB", (4, 4), (200, 200, 200)).save(tiny, "PNG")
