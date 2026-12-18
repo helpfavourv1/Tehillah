@@ -37,7 +37,7 @@ Future<void> _run() async {
   await Future<void>.delayed(const Duration(seconds: 2));
   await _timed('compute no-op', () => compute<int, int>((int x) => x + 1, 1));
   await _timed('static resources', () => Scene.initializeStaticResources());
-  for (final String name in <String>['figure', 'v1', 'v2', 'v3', 'v4', 'figure']) {
+  for (final String name in <String>['figure', 'va', 'vb', 'vc', 've', 'figure', 'va', 'vc']) {
     final ByteData data = await rootBundle.load('assets/models/${name == 'figure' ? 'figure' : name}.glb');
     final Uint8List bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     await _timed('fromGlbBytes $name (${bytes.length} bytes)', () => Node.fromGlbBytes(bytes, maxTextureSize: 1024));
