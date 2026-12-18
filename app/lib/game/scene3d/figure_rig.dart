@@ -42,6 +42,9 @@ final class FigureRig {
   /// The clips run one frame past their listed length.
   static const double _clipSlack = 0.033;
 
+  /// The longest a figure stays hidden while its animation unpacks.
+  static const Duration _hiddenFor = Duration(seconds: 6);
+
   static final Map<String, Future<Node>> _templates = <String, Future<Node>>{};
 
   /// Reads and unpacks the model once per run. The unpacking is slow but runs
@@ -103,17 +106,25 @@ final class FigureRig {
 
   /// A figure that is on the pitch at once but stays hidden until [asset]'s
   /// animation has been unpacked in the background and attached, so nobody
-  /// sees it stiff in its bind pose. If the animation cannot load the figure
-  /// is shown still rather than not at all.
+  /// sees it stiff in its bind pose, for at most [_hiddenFor]. If the animation
+  /// cannot load the figure is shown still rather than not at all.
   static Future<FigureRig> load(String asset) async {
     final FigureRig rig = FigureRig._(_copyOf(await template(meshAsset)));
     rig.node.visible = false;
+    // A player is never missing for long: if the animation is slow to arrive
+    // the figure shows standing still and starts moving when it does.
+    Timer(_hiddenFor, () {
+      if (!rig._disposed) {
+        rig.node.visible = true;
+      }
+    });
     unawaited(rig._attach(asset));
     return rig;
   }
 
   Future<void> _attach(String asset) async {
     try {
+      final Stopwatch watch = Stopwatch()..start();
       final Node source = await template(asset);
       if (_disposed) {
         return;
@@ -125,6 +136,7 @@ final class FigureRig {
           ..playing = false
           ..weight = 0;
       }
+      debugPrint('FigureRig: animation attached after ${watch.elapsedMilliseconds} ms');
     } on Object catch (error) {
       debugPrint('FigureRig: animation unavailable ($error); figure stays still');
     }
