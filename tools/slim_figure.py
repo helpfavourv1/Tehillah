@@ -6,13 +6,15 @@ colour picture with a 4x4 one: every figure is re-textured from the kit images
 at run time, so the original was only decoded and thrown away. The normal map
 is kept as it is.
 
-It also joins every animation clip into one long clip (see merge_animations):
-the engine's unpacking time grows with the number of clips, not with their
-size. Channels that never leave the rest pose are left out.
+It also joins every animation clip into one long clip (see merge_animations),
+thins out keys a straight line reproduces, and leaves finger and toe-tip bones
+in the rest pose: the engine's unpacking time grows with the number of clips
+and of keyframes. Channels that never leave the rest pose are left out.
 
 Usage: tools/slim_figure.py <in.glb> <out.glb>
 """
 import io
+import re
 import json
 import struct
 import sys
@@ -22,6 +24,14 @@ from PIL import Image
 
 DROP_ANIMATIONS = {"defeat_b", "victory_b", "idle_transition"}
 REST_TOLERANCE = 1e-3
+
+# Keys that a straight line between their neighbours reproduces to within this
+# (a fifth of a degree on a rotation, two millimetres on a move) are removed.
+KEY_TOLERANCE = 2e-3
+
+# Finger and toe-tip bones are a few pixels on screen; they stay in the rest
+# pose so their animation does not have to be unpacked.
+TINY_BONES = re.compile(r"Hand(Index|Middle|Pinky|Ring|Thumb)\d|Toe_End")
 
 
 def read_f32(doc, binary, index, width):
@@ -36,6 +46,33 @@ GAP = 1.0
 STEP_EPSILON = 1e-4
 REST = {"translation": [0.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0, 1.0], "scale": [1.0, 1.0, 1.0]}
 WIDTH = {"translation": 3, "rotation": 4, "scale": 3}
+
+
+def keep_mask(times, values, step):
+    """Which keys to keep: the ends plus any key the line between its kept
+    neighbours does not reproduce."""
+    n = len(times)
+    keep = np.zeros(n, bool)
+    keep[0] = keep[-1] = True
+    if step:
+        for i in range(1, n):
+            keep[i] = not np.allclose(values[i], values[i - 1], atol=KEY_TOLERANCE, rtol=0)
+        return keep
+    stack = [(0, n - 1)]
+    while stack:
+        lo, hi = stack.pop()
+        if hi - lo < 2:
+            continue
+        t = (times[lo + 1:hi] - times[lo]) / max(times[hi] - times[lo], 1e-9)
+        line = values[lo] + (values[hi] - values[lo]) * t[:, None]
+        err = np.abs(values[lo + 1:hi] - line).max(axis=1)
+        worst = int(err.argmax())
+        if err[worst] > KEY_TOLERANCE:
+            mid = lo + 1 + worst
+            keep[mid] = True
+            stack.append((lo, mid))
+            stack.append((mid, hi))
+    return keep
 
 
 def merge_animations(doc, binary):
@@ -61,7 +98,11 @@ def merge_animations(doc, binary):
                 times = np.concatenate(([0.0], times))
                 values = np.concatenate((values[:1], values))
             end = max(end, float(times[-1]))
-            data.setdefault((channel["target"]["node"], path), {})[anim["name"]] = (times, values, sampler.get("interpolation") == "STEP")
+            if TINY_BONES.search(doc["nodes"][channel["target"]["node"]].get("name", "")):
+                continue
+            step = sampler.get("interpolation") == "STEP"
+            keep = keep_mask(times, values, step)
+            data.setdefault((channel["target"]["node"], path), {})[anim["name"]] = (times[keep], values[keep], step)
         spans[anim["name"]] = (offset, end)
         offset += end + GAP
 
