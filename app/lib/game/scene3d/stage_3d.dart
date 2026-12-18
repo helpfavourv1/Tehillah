@@ -17,10 +17,6 @@ abstract final class Stage3DHealth {
   /// True once a 3D load has failed (not merely run out of time) in this run:
   /// later stages go straight to the flat rig instead of trying again.
   static bool failed = false;
-
-  /// A device that loads the essentials slower than this gets simple stands
-  /// and no shadows instead of the stadium model.
-  static const Duration fullDetailWithin = Duration(seconds: 15);
 }
 
 class Stage3D extends StatefulWidget {
@@ -89,9 +85,8 @@ class _Stage3DState extends State<Stage3D> {
       debugPrint('Stage3D: essentials loaded in ${took.inMilliseconds} ms');
       setState(() => _ready = true);
       widget.onReady?.call();
-      // The stadium joins the pitch afterwards, and only on a device that
-      // proved fast; a slow one never waits on it.
-      unawaited(_scene.enhance(full: took <= Stage3DHealth.fullDetailWithin));
+      // The stadium joins the pitch afterwards; nobody waits on it.
+      unawaited(_scene.enhance());
     } on Object catch (error, stack) {
       debugPrint('Stage3D: 3D unavailable: $error\n$stack');
       // A timeout only means this match could not wait: the model keeps

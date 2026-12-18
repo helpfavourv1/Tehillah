@@ -13,10 +13,9 @@ abstract interface class StageScene {
   /// Poses everything for this instant.
   void sync();
 
-  /// Adds the heavy extras (the stadium model and its crowd) after the pitch is
-  /// already on screen. With [full] false the device is slow: simple stands go
-  /// up instead and nothing costly is loaded. Never throws.
-  Future<void> enhance({required bool full});
+  /// Adds the stadium model and its crowd after the pitch is already on
+  /// screen, so the player never waits on them. Never throws.
+  Future<void> enhance();
 
   /// Lightens the picture for a slow device (a thinner crowd). Called at most
   /// once, while the scene is on screen.
