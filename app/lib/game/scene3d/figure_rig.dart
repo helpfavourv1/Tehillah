@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:tehillah/game/scene3d/clip_table.dart';
 import 'package:tehillah/game/scene3d/scene_gpu.dart';
@@ -12,10 +13,15 @@ typedef ClipMix = ({double time, double weight});
 /// running: each frame the scene says which clips show, at what time and with
 /// what weight, so a kick lines up with the match's own timeline exactly.
 final class FigureRig {
-  FigureRig._(this.node, this._clips);
+  FigureRig._(this.node);
 
   final Node node;
-  final Map<String, AnimationClip> _clips;
+  final Map<String, AnimationClip> _clips = <String, AnimationClip>{};
+  bool _disposed = false;
+
+  /// The same figure without any animation: it unpacks in a fraction of a
+  /// second, so the pitch never waits for the long animation to arrive.
+  static const String meshAsset = 'assets/models/figure_mesh.glb';
 
   /// Where each clip starts inside the model's one long animation, in seconds.
   /// Printed by tools/slim_figure.py; the engine unpacks one animation far
@@ -56,6 +62,7 @@ final class FigureRig {
   /// Starts [template] in the background; failures are left for the stage to
   /// meet when it needs the figure.
   static void preload(String asset) {
+    unawaited(template(meshAsset).then((Node _) {}, onError: (Object _) {}));
     unawaited(template(asset).then((Node _) {}, onError: (Object _) {}));
   }
 
@@ -94,17 +101,41 @@ final class FigureRig {
       ..doubleSided = material.doubleSided;
   }
 
+  /// A figure that is on the pitch at once but stays hidden until [asset]'s
+  /// animation has been unpacked in the background and attached, so nobody
+  /// sees it stiff in its bind pose. If the animation cannot load the figure
+  /// is shown still rather than not at all.
   static Future<FigureRig> load(String asset) async {
-    final Node node = _copyOf(await template(asset));
-    final Animation all = node.parsedAnimations.firstWhere((Animation a) => a.name == 'all');
-    final Map<String, AnimationClip> clips = <String, AnimationClip>{
-      for (final String name in clipStart.keys)
-        name: node.createAnimationClip(all)
+    final FigureRig rig = FigureRig._(_copyOf(await template(meshAsset)));
+    rig.node.visible = false;
+    unawaited(rig._attach(asset));
+    return rig;
+  }
+
+  Future<void> _attach(String asset) async {
+    try {
+      final Node source = await template(asset);
+      if (_disposed) {
+        return;
+      }
+      final Animation all = source.parsedAnimations.firstWhere((Animation a) => a.name == 'all');
+      for (final String name in clipStart.keys) {
+        _clips[name] = node.createAnimationClip(all)
           ..loop = false
           ..playing = false
-          ..weight = 0,
-    };
-    return FigureRig._(node, clips);
+          ..weight = 0;
+      }
+    } on Object catch (error) {
+      debugPrint('FigureRig: animation unavailable ($error); figure stays still');
+    }
+    if (!_disposed) {
+      node.visible = true;
+    }
+  }
+
+  /// Stops a late-arriving animation from touching a figure that is gone.
+  void dispose() {
+    _disposed = true;
   }
 
   bool has(String name) => _clips.containsKey(name);

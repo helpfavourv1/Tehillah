@@ -111,6 +111,10 @@ final class MatchScene implements StageScene {
   @override
   void dispose() {
     _disposed = true;
+    if (_ready) {
+      _shooter.dispose();
+      _keeper.dispose();
+    }
     scene.dispose();
   }
 

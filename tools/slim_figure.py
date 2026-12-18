@@ -150,7 +150,7 @@ def merge_animations(doc, binary):
         print(f"    '{name}': {start:.3f},   // lasts {end:.3f}")
 
 
-def main(src: str, dst: str) -> None:
+def main(src: str, dst: str, mesh_only: bool = False) -> None:
     data = open(src, "rb").read()
     jlen = struct.unpack("<I", data[12:16])[0]
     doc = json.loads(data[20:20 + jlen])
@@ -160,6 +160,8 @@ def main(src: str, dst: str) -> None:
     doc["animations"] = [a for a in doc["animations"] if a["name"] not in DROP_ANIMATIONS]
     binary = bytearray(binary)
     merge_animations(doc, binary)
+    if mesh_only:
+        doc["animations"] = []
 
     tiny = io.BytesIO()
     Image.new("RGB", (4, 4), (200, 200, 200)).save(tiny, "PNG")
@@ -247,4 +249,4 @@ def main(src: str, dst: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], len(sys.argv) > 3 and sys.argv[3] == "--mesh-only")
