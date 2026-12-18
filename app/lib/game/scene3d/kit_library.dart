@@ -24,11 +24,12 @@ final class KitLibrary {
   final Map<KitId, Texture2D> _textures;
 
   static Future<KitLibrary> load() async {
-    final Map<KitId, Texture2D> textures = <KitId, Texture2D>{};
-    for (final KitId id in KitId.values) {
-      textures[id] = await decodeAsset(id.asset);
-    }
-    return KitLibrary._(textures);
+    final List<Texture2D> decoded = await Future.wait(<Future<Texture2D>>[
+      for (final KitId id in KitId.values) decodeAsset(id.asset),
+    ]);
+    return KitLibrary._(<KitId, Texture2D>{
+      for (int i = 0; i < KitId.values.length; i++) KitId.values[i]: decoded[i],
+    });
   }
 
   /// Decodes a bundled picture into a GPU texture.

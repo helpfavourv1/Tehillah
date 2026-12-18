@@ -6,8 +6,9 @@ colour picture with a 4x4 one: every figure is re-textured from the kit images
 at run time, so the original was only decoded and thrown away. The normal map
 is kept as it is.
 
-It also drops every animation channel that holds one constant value equal to
-the bone's resting pose (four in five channels): the engine pays for each
+It also drops the animation of the finger and toe-tip bones, and every channel
+that holds one constant value equal to the bone's resting pose (four in five
+channels): the engine pays for each
 channel when it unpacks the model, which is what made it slow to load, not the
 geometry or the textures. Playback is unchanged because the bone already sits
 at that value.
@@ -15,6 +16,7 @@ at that value.
 Usage: tools/slim_figure.py <in.glb> <out.glb>
 """
 import io
+import re
 import json
 import struct
 import sys
@@ -24,6 +26,10 @@ from PIL import Image
 
 DROP_ANIMATIONS = {"defeat_b", "victory_b", "idle_transition"}
 REST_TOLERANCE = 1e-3
+
+# Finger and toe-tip bones are a few pixels on screen; their animation is not
+# worth the load time, so they stay in the rest pose.
+TINY_BONES = re.compile(r"Hand(Index|Middle|Pinky|Ring|Thumb)\d|Toe_End")
 
 
 def read_f32(doc, binary, index, width):
@@ -48,7 +54,8 @@ def drop_rest_channels(doc, binary):
             flat = np.abs(values - values[0]).max() < REST_TOLERANCE
             at_rest = np.abs(values[0] - rest).max() < REST_TOLERANCE
             before += 1
-            if not (flat and at_rest):
+            tiny = TINY_BONES.search(doc["nodes"][channel["target"]["node"]].get("name", ""))
+            if not (tiny or (flat and at_rest)):
                 kept.append(channel)
         used = sorted({c["sampler"] for c in kept})
         remap = {old: new for new, old in enumerate(used)}
