@@ -105,9 +105,9 @@ class _Stage3DState extends State<Stage3D> {
       widget.onUnavailable();
       return;
     }
-    final bool lite = await Stage3DHealth.wasSlow();
     final Stopwatch watch = Stopwatch()..start();
     try {
+      final Future<bool> lite = Stage3DHealth.wasSlow();
       await _scene.load().timeout(widget.loadTimeout);
       if (!mounted) {
         return;
@@ -117,7 +117,7 @@ class _Stage3DState extends State<Stage3D> {
       setState(() => _ready = true);
       widget.onReady?.call();
       // The stadium joins the pitch afterwards; nobody waits on it.
-      unawaited(_scene.enhance(lite: lite));
+      unawaited(lite.then((bool slow) => _scene.enhance(lite: slow)));
     } on Object catch (error, stack) {
       debugPrint('Stage3D: 3D unavailable: $error\n$stack');
       // A timeout only means this match could not wait: the model keeps
