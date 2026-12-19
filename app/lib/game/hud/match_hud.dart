@@ -124,8 +124,10 @@ class MatchHud extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final AppThemeData theme = AppTheme.of(context);
-    final EdgeInsets safe = MediaQuery.paddingOf(context);
+    final MediaQueryData mq = MediaQuery.of(context);
+    final EdgeInsets safe = mq.padding;
     final bool canSelah = enabled && view.canUseSelah;
+    final bool wide = mq.size.width > mq.size.height;
     final bool stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final Widget nerve = NerveMeterView(
       value: state.nerve,
@@ -158,44 +160,59 @@ class MatchHud extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              IconChip(icon: AppIcons.pause, semanticLabel: labels.pause, onTap: onPause),
-              const SizedBox(width: Sp.sm),
-              Expanded(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: Sp.sm,
-                  runSpacing: Sp.xs,
-                  children: <Widget>[
-                    StatPill(label: labels.you, value: '${state.playerScore}'),
-                    StatPill(label: labels.opponent, value: '${state.opponentScore}'),
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: wide ? (mq.size.width * 0.3).clamp(200.0, 260.0) : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      IconChip(icon: AppIcons.pause, semanticLabel: labels.pause, onTap: onPause),
+                      const SizedBox(width: Sp.sm),
+                      Expanded(
+                        child: Wrap(
+                          alignment: wide ? WrapAlignment.start : WrapAlignment.center,
+                          spacing: Sp.sm,
+                          runSpacing: Sp.xs,
+                          children: <Widget>[
+                            StatPill(label: labels.you, value: '${state.playerScore}'),
+                            StatPill(label: labels.opponent, value: '${state.opponentScore}'),
+                          ],
+                        ),
+                      ),
+                      if (!wide) ...<Widget>[
+                        const SizedBox(width: Sp.sm),
+                        const SizedBox(width: Metrics.touchTarget),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: Sp.sm),
+                  _KickMarks(
+                    side: MatchSide.player,
+                    name: labels.you,
+                    view: view,
+                    labels: labels,
+                    alignment: wide ? MainAxisAlignment.start : MainAxisAlignment.center,
+                  ),
+                  const SizedBox(height: Sp.xs),
+                  _KickMarks(
+                    side: MatchSide.opponent,
+                    name: labels.opponent,
+                    view: view,
+                    labels: labels,
+                    alignment: wide ? MainAxisAlignment.start : MainAxisAlignment.center,
+                  ),
+                  if (state.isSuddenDeath) ...<Widget>[
+                    const SizedBox(height: Sp.sm),
+                    Center(child: AppChip(label: labels.suddenDeath, icon: AppIcons.warning, tone: ChipTone.warning)),
                   ],
-                ),
+                ],
               ),
-              const SizedBox(width: Sp.sm),
-              const SizedBox(width: Metrics.touchTarget),
-            ],
+            ),
           ),
-          const SizedBox(height: Sp.sm),
-          _KickMarks(
-            side: MatchSide.player,
-            name: labels.you,
-            view: view,
-            labels: labels,
-          ),
-          const SizedBox(height: Sp.xs),
-          _KickMarks(
-            side: MatchSide.opponent,
-            name: labels.opponent,
-            view: view,
-            labels: labels,
-          ),
-          if (state.isSuddenDeath) ...<Widget>[
-            const SizedBox(height: Sp.sm),
-            Center(child: AppChip(label: labels.suddenDeath, icon: AppIcons.warning, tone: ChipTone.warning)),
-          ],
           const Spacer(),
           if (prompt != null)
             Padding(
@@ -235,8 +252,10 @@ class _KickMarks extends StatelessWidget {
     required this.name,
     required this.view,
     required this.labels,
+    required this.alignment,
   });
 
+  final MainAxisAlignment alignment;
   final MatchSide side;
   final String name;
   final MatchView view;
@@ -254,7 +273,7 @@ class _KickMarks extends StatelessWidget {
     ];
     final int slots = taken.length > state.kicksPerSide ? taken.length : state.kicksPerSide;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: alignment,
       children: <Widget>[
         Flexible(
           child: Padding(

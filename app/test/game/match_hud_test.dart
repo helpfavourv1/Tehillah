@@ -5,6 +5,7 @@ import 'package:tehillah/core/logic/match_engine.dart';
 import 'package:tehillah/core/models/kick_record.dart';
 import 'package:tehillah/core/models/match_side.dart';
 import 'package:tehillah/core/models/match_state.dart';
+import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/hud/match_hud.dart';
 import 'package:tehillah/providers/match_provider.dart';
 import 'package:tehillah/theme/app_icon.dart';
@@ -214,4 +215,19 @@ void main() {
     expect(find.text('You'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  for (final Size size in const <Size>[Size(1280, 800), Size(1024, 600), Size(800, 360), Size(1920, 1200)]) {
+    testWidgets('on a ${size.width.toInt()}x${size.height.toInt()} landscape screen the scoreboard stays clear of the goal', (WidgetTester tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(harness(hud(viewOf())));
+      final ScreenRect goal = PitchProjection.fit(size.width, size.height).goalRect;
+      for (final Finder f in <Finder>[find.text('You').first, find.text('Rival').first, find.byType(IconChip).first]) {
+        final Rect r = tester.getRect(f);
+        final bool overlaps = r.right > goal.left && r.left < goal.right && r.bottom > goal.top && r.top < goal.bottom;
+        expect(overlaps, isFalse, reason: '$f at $r overlaps the goal $goal');
+      }
+    });
+  }
 }
