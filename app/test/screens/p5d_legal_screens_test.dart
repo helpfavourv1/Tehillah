@@ -27,6 +27,7 @@ const UpgradeLabels upLabels = UpgradeLabels(
   pending: 'Your purchase is pending',
   unavailable: 'The store is not available right now',
   notOffered: 'Remove ads is not yet available in this store.',
+  rewards: 'Rewards',
 );
 
 const LicensesLabels liLabels = LicensesLabels(
@@ -54,6 +55,7 @@ Widget upgrade(
       offered: offered,
       onBuy: () => log?.add('buy'),
       onRestore: () => log?.add('restore'),
+      onRewards: () => log?.add('rewards'),
       onBack: () => log?.add('back'),
     ),
   );
@@ -78,6 +80,14 @@ void main() {
       await tester.tap(find.text(r'Remove ads, $2.99'));
       await tester.tap(find.text('Restore purchase'));
       expect(log, <String>['buy', 'restore']);
+    });
+
+    testWidgets('the Rewards row opens the rewards, even where Remove Ads is not sold', (WidgetTester tester) async {
+      useSurface(tester);
+      final List<String> log = <String>[];
+      await tester.pumpWidget(upgrade(EntitlementStatus.notOwned, log: log, offered: false));
+      await tester.tap(find.text('Rewards'));
+      expect(log, <String>['rewards']);
     });
 
     testWidgets('owned hides Buy but keeps Restore visible', (WidgetTester tester) async {
@@ -131,6 +141,7 @@ void main() {
             priceLabel: r'$2.99',
             onBuy: () {},
             onRestore: () {},
+            onRewards: () {},
             onBack: () {},
           ),
           textScale: 3,

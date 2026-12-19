@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/purchase_flow.dart';
+import 'package:tehillah/app/router.dart';
 import 'package:tehillah/core/config/app_config.dart';
 import 'package:tehillah/l10n/labels.dart';
 import 'package:tehillah/providers/app_scope.dart';
@@ -29,6 +30,7 @@ class UpgradePage extends StatelessWidget {
           offered: AppConfig.removeAdsOffered,
           onBuy: () => unawaited(buyRemoveAds(s, labels)),
           onRestore: () => unawaited(restorePurchase(s, labels)),
+          onRewards: () => unawaited(Navigator.of(context).pushNamed(AppRoutes.rewards)),
           onBack: () => Navigator.of(context).pop(),
         );
       },

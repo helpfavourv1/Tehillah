@@ -685,6 +685,7 @@ final class Labels {
         pending: l.upPending,
         unavailable: l.upUnavailable,
         notOffered: l.upNotOffered,
+        rewards: l.rewardsTitle,
       );
 
   LicensesLabels licenses() => LicensesLabels(

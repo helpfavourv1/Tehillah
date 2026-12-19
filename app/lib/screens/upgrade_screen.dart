@@ -5,6 +5,7 @@ import 'package:tehillah/theme/app_theme.dart';
 import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/theme/tokens.dart';
 import 'package:tehillah/widgets/app_card.dart';
+import 'package:tehillah/widgets/app_row.dart';
 import 'package:tehillah/widgets/nav_bar.dart';
 import 'package:tehillah/widgets/primary_button.dart';
 import 'package:tehillah/widgets/screen_frame.dart';
@@ -26,6 +27,7 @@ final class UpgradeLabels {
     required this.pending,
     required this.unavailable,
     required this.notOffered,
+    required this.rewards,
   });
 
   final String title;
@@ -55,6 +57,9 @@ final class UpgradeLabels {
 
   /// Shown instead of the buy button when this store does not sell Remove Ads.
   final String notOffered;
+
+  /// The row that opens the list of optional rewards.
+  final String rewards;
 }
 
 /// The optional Remove Ads page, reached from Settings; never a blocking
@@ -68,6 +73,7 @@ class UpgradeScreen extends StatelessWidget {
     required this.restoring,
     required this.onBuy,
     required this.onRestore,
+    required this.onRewards,
     required this.onBack,
     super.key,
     this.priceLabel,
@@ -85,6 +91,7 @@ class UpgradeScreen extends StatelessWidget {
   final bool offered;
   final VoidCallback onBuy;
   final VoidCallback onRestore;
+  final VoidCallback onRewards;
   final VoidCallback onBack;
 
   @override
@@ -189,6 +196,11 @@ class UpgradeScreen extends StatelessWidget {
               onPressed: restoring ? null : onRestore,
             ),
           ],
+          const SizedBox(height: Sp.lg),
+          CardSurface(
+            padding: EdgeInsets.zero,
+            child: AppRow(label: labels.rewards, leading: AppIcons.star, onTap: onRewards),
+          ),
         ],
       ),
     );
