@@ -221,7 +221,7 @@ void main() {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(harness(hud(viewOf())));
+      await tester.pumpWidget(harness(hud(viewOf()), size: size));
       final ScreenRect goal = PitchProjection.fit(size.width, size.height).goalRect;
       for (final Finder f in <Finder>[find.text('You').first, find.text('Rival').first, find.byType(IconChip).first]) {
         final Rect r = tester.getRect(f);
