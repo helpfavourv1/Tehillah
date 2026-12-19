@@ -532,3 +532,16 @@ Decision: `tools/slim_figure.py` drops the three clips the game never plays and 
 Update (p9n-10): the emulator timing probe showed the engine's unpacking time grows with the number of animation clips (about half a second each) and not with channels, keyframes, textures or geometry. `tools/slim_figure.py` now joins the ten used clips into one long animation; `FigureRig.clipStart` gives each clip's start and the rig seeks `start + time`. Fingers keep their animation.
 
 Update (p9n-11): a four-way emulator test showed the figure's unpack time follows the total length of the animations loaded (about 0.2 s per second of clip with every bone, about 0.07 with one bone), not the clip, channel or keyframe count alone. The merged animation therefore also drops keys a straight line reproduces (2e-3), leaves finger and toe-tip bones at rest, and the stadium now always loads after the pitch is up. Emulator: unpack 6-9 s, was ~38 s for two figures; the phone ran about 1.6x the emulator's time.
+
+Update (p9n-13 to p9n-16): the figure now loads as two files. `figure_mesh.glb` has no animation and unpacks almost at once, so the pitch, kits and players are up first. `figure.glb` (the merged animation) unpacks in the background and each `FigureRig` attaches its clips when it arrives; a figure stays hidden until then, at most 6 s, then shows standing still. The stadium model and crowd always join after the pitch is up. When the frame budget trips, `Stage3DHealth.markSlow()` stores the time, and for the next 7 days the match starts with simple stands and no shadows. Emulator result: essentials in about 8.5 s on a shared emulator, down from 16-21 s; not measured on a phone.
+
+## ADR: Rewards on the Remove Ads page and landscape scoreboard (p9n-17, p9n-18)
+
+The Remove Ads page ends with a Rewards row, shown even where the store does not sell Remove Ads (the Amazon build), so a rewarded ad stays one tap away from every place a player looks for help with ads. In landscape the match scoreboard (pause, score pills, kick dots) sits in the top-left corner, at most 30% of the width and between 200 and 260 wide, because the goal sits near the top of a wide screen; a test checks it clears the goal at 1280x800, 1024x600, 800x360 and 1920x1200.
+
+## ADR: Unlock, interstitial, Rewards and Amazon fork (record)
+
+- **Unlock.** Every game mode is unlocked for good; nothing is sold except Remove Ads, and ads are never required for any unlock.
+- **Interstitial.** One interstitial shows on the results screen of every finished match, never during play, and never for a player who has removed ads.
+- **Rewards page.** Four opt-in rewarded-ad uses (extra Selah before a match, streak rescue, extra stones, retry a lost Journey match) are listed on one page, reached from Home, Settings and the Remove Ads page. Extra Selah is offered on the kick-off card, before the first kick, once per match.
+- **Amazon fork.** `helpfavourv1/Tehillah-Amazon` is generated from this repo by `sync-from-main.sh` and `amazon/patch.py`: its own application ID and signing, Remove Ads shown as "not yet available in this store", Google AdMob test IDs until the Amazon submission, no Google Play billing. It is re-synced after every main change.
