@@ -15,6 +15,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:tehillah/app/app.dart';
 import 'package:tehillah/app/boot.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/game/geometry/pitch_projection.dart';
+import 'package:tehillah/game/tuning.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -136,15 +138,21 @@ Future<bool> _tapText(String text) async {
 }
 
 Future<void> _kick(Size s, int i) async {
-  // Aim: press on the ball, drag toward a goal corner, hold to charge, lift.
-  final double side = i.isEven ? 0.58 : 0.42;
-  await _drag(Offset(s.width * 0.5, s.height * 0.66), Offset(s.width * side, s.height * 0.52));
+  // Aim: press on the ball (found with the game's own projection, so it works
+  // in any orientation), drag toward a goal corner, lift.
+  final PitchProjection proj = PitchProjection.fit(s.width, s.height);
+  final ScreenPoint? ball = proj.project(0, 0, Tuning.spotDistance);
+  final ScreenRect goal = proj.goalRect;
+  final Offset from = ball == null ? Offset(s.width * 0.5, s.height * 0.66) : Offset(ball.x, ball.y);
+  final double gx = goal.left + (goal.right - goal.left) * (i.isEven ? 0.8 : 0.2);
+  final double gy = goal.top + (goal.bottom - goal.top) * 0.4;
+  await _drag(from, Offset(gx, gy));
   await _pause(2.5);
   if (_topRoute() == AppRoutes.result) {
     return;
   }
   // If the opponent is shooting, a tap in the goal is the dive.
-  await _tap(Offset(s.width * (i.isEven ? 0.4 : 0.6), s.height * 0.5));
+  await _tap(Offset(goal.left + (goal.right - goal.left) * (i.isEven ? 0.3 : 0.7), (goal.top + goal.bottom) / 2));
   await _pause(3.5);
 }
 
@@ -154,9 +162,9 @@ Future<void> _drive() async {
   await _pause(25);
   await _shot('load-late', settle: 0);
   final Size s = _screen();
-  await _tap(Offset(s.width * 0.5, s.height * 0.4));
+  await _tapText('Tap to kick off');
   await _shot('after-first-tap', settle: 2);
-  await _tap(Offset(s.width * 0.5, s.height * 0.4));
+  await _tapText('Tap to kick off');
   await _pause(4);
 
   // Play to the result screen.
