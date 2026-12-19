@@ -14,8 +14,9 @@ abstract interface class StageScene {
   void sync();
 
   /// Adds the stadium model and its crowd after the pitch is already on
-  /// screen, so the player never waits on them. Never throws.
-  Future<void> enhance();
+  /// screen, so the player never waits on them. With [lite] (a device already
+  /// found slow) simple stands and no shadows go up instead. Never throws.
+  Future<void> enhance({required bool lite});
 
   /// Lightens the picture for a slow device (a thinner crowd). Called at most
   /// once, while the scene is on screen.

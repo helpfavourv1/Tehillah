@@ -79,8 +79,13 @@ final class MatchScene implements StageScene {
   }
 
   @override
-  Future<void> enhance() async {
+  Future<void> enhance({required bool lite}) async {
     if (_disposed) {
+      return;
+    }
+    if (lite) {
+      PitchBuilder.dropShadows(scene);
+      PitchBuilder.addFallbackStands(scene);
       return;
     }
     try {
