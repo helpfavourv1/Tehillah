@@ -57,7 +57,7 @@ class Stage3D extends StatefulWidget {
     super.key,
     this.onReady,
     this.loading,
-    this.loadTimeout = const Duration(seconds: 20),
+    this.loadTimeout = const Duration(seconds: 45),
     this.adaptDetail = true,
   });
 

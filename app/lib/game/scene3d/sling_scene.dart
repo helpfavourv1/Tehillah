@@ -88,7 +88,7 @@ final class SlingScene implements StageScene {
     _parts = PitchBuilder.build(scene);
     // The picture's own ball is the stone, drawn by this scene.
     _parts.ball.visible = false;
-    FigureRig.preloadMesh();
+    FigureRig.preload(figureAsset);
     _kits = await KitLibrary.load();
     _addBackdrop();
     _stone = Node(
@@ -99,6 +99,9 @@ final class SlingScene implements StageScene {
     )..visible = false;
     scene.add(_stone);
     _thrower = await FigureRig.load(figureAsset);
+    if (!await _thrower.animated) {
+      throw StateError('figure animation unavailable');
+    }
     _kits.dress(_thrower.node, KitId.homeOutfield);
     scene.add(_thrower.node);
     _ready = true;

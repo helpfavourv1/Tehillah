@@ -55,7 +55,7 @@ final class MatchScene implements StageScene {
     mark('static resources');
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
-    FigureRig.preloadMesh();
+    FigureRig.preload(figureAsset);
     debugPrint('SPIKE load: kits');
     _kits = await KitLibrary.load(seed: world.appearanceSeed);
     try {
@@ -70,12 +70,23 @@ final class MatchScene implements StageScene {
     debugPrint('SPIKE load: keeper');
     _keeper = await FigureRig.load(figureAsset);
     mark('keeper');
+    await _animated(<FigureRig>[_shooter, _keeper]);
+    mark('animation');
     debugPrint('SPIKE load: done');
     scene
       ..add(_shooter.node)
       ..add(_keeper.node);
     _ready = true;
     sync();
+  }
+
+  /// A figure without its animation would stand still while the match clock
+  /// plays the kick, so the stage is not offered until the clips are on.
+  Future<void> _animated(List<FigureRig> rigs) async {
+    final List<bool> ok = await Future.wait(rigs.map((FigureRig r) => r.animated));
+    if (ok.contains(false)) {
+      throw StateError('figure animation unavailable');
+    }
   }
 
   @override
