@@ -88,7 +88,7 @@ final class SlingScene implements StageScene {
     _parts = PitchBuilder.build(scene);
     // The picture's own ball is the stone, drawn by this scene.
     _parts.ball.visible = false;
-    FigureRig.preload(figureAsset);
+    FigureRig.preloadMesh();
     _kits = await KitLibrary.load();
     _addBackdrop();
     _stone = Node(

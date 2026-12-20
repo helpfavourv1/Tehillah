@@ -64,6 +64,13 @@ final class FigureRig {
 
   /// Starts [template] in the background; failures are left for the stage to
   /// meet when it needs the figure.
+  /// Only the still figure, which is all the pitch waits for. The animation
+  /// unpacks after it, so it never competes with the kits and ball for the
+  /// device's threads while the loading screen is up.
+  static void preloadMesh() {
+    unawaited(template(meshAsset).then((Node _) {}, onError: (Object _) {}));
+  }
+
   static void preload(String asset) {
     unawaited(template(meshAsset).then((Node _) {}, onError: (Object _) {}));
     unawaited(template(asset).then((Node _) {}, onError: (Object _) {}));

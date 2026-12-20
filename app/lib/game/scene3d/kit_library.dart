@@ -34,8 +34,13 @@ final class KitLibrary {
     'assets/models/kits/away_amber_black.webp',
   ];
 
+  /// Set only by CI probes, to look at one design on the pitch.
+  @visibleForTesting
+  static int? forcedShirt;
+
   /// The opponent's shirt for a match [seed].
-  static String opponentShirtFor(int seed) => opponentShirts[seed.abs() % opponentShirts.length];
+  static String opponentShirtFor(int seed) =>
+      opponentShirts[(forcedShirt ?? seed).abs() % opponentShirts.length];
 
   static Future<KitLibrary> load({int seed = 0}) async {
     debugPrint('KITS opponent shirt: ${opponentShirtFor(seed)}');
