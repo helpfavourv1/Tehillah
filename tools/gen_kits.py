@@ -37,16 +37,17 @@ def regions(mask):
     from scipy import ndimage as ndi
     lab, _ = ndi.label(ndi.binary_opening(mask, iterations=2))
     rows = np.mgrid[0:N, 0:N][0]
-    sleeves = (lab == 4) | ((lab == 2) & (rows < SLEEVE_ROWS))
+    sleeves = (lab == 4) | ((lab == 2) & (rows >= SLEEVE_ROWS))
     return {
-        "torso": (lab == 1) | (lab == 8),
+        "torso": lab == 1,
         "sleeves": sleeves,
-        "shorts": (lab == 2) & (rows >= SLEEVE_ROWS),
+        "shorts": (lab == 2) & (rows < SLEEVE_ROWS),
         "socks": lab == 3,
+        "band": lab == 8,
     }
 
 
-# Rows of the right-hand panel above which it is the sleeve, below the shorts.
+# Rows of the right-hand panel above which it is the shorts, below the right sleeve.
 SLEEVE_ROWS = 330
 
 
@@ -83,6 +84,7 @@ def paint_parts(plain_name, parts, mask, out_name):
     pattern = parts["torso"].copy()
     for name in ("sleeves", "shorts", "socks"):
         pattern = np.where(reg[name][..., None], parts[name], pattern)
+    pattern = np.where(reg["band"][..., None], solid("#141414"), pattern)  # the captain's armband
     paint(plain_name, pattern, mask, out_name)
 
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_scene/scene.dart';
 
@@ -37,6 +38,7 @@ final class KitLibrary {
   static String opponentShirtFor(int seed) => opponentShirts[seed.abs() % opponentShirts.length];
 
   static Future<KitLibrary> load({int seed = 0}) async {
+    debugPrint('KITS opponent shirt: ${opponentShirtFor(seed)}');
     final List<Texture2D> decoded = await Future.wait(<Future<Texture2D>>[
       for (final KitId id in KitId.values)
         decodeAsset(id == KitId.awayOutfield ? opponentShirtFor(seed) : id.asset),
