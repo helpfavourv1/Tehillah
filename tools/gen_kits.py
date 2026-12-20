@@ -31,6 +31,29 @@ def cloth_mask():
     return diff > 90
 
 
+def regions(mask):
+    """Splits the cloth into the parts of a kit (found on the emulator by
+    painting each panel its own colour): torso, sleeves, shorts and socks."""
+    from scipy import ndimage as ndi
+    lab, _ = ndi.label(ndi.binary_opening(mask, iterations=2))
+    rows = np.mgrid[0:N, 0:N][0]
+    sleeves = (lab == 4) | ((lab == 2) & (rows < SLEEVE_ROWS))
+    return {
+        "torso": (lab == 1) | (lab == 8),
+        "sleeves": sleeves,
+        "shorts": (lab == 2) & (rows >= SLEEVE_ROWS),
+        "socks": lab == 3,
+    }
+
+
+# Rows of the right-hand panel above which it is the sleeve, below the shorts.
+SLEEVE_ROWS = 330
+
+
+def solid(h):
+    return np.tile(hex_rgb(h), (N, N, 1))
+
+
 def hex_rgb(h):
     return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32)
 
@@ -54,6 +77,15 @@ def paint(plain_name, pattern, mask, out_name):
     Image.fromarray(out.astype(np.uint8)).save(OUT / out_name, quality=92, method=6)
 
 
+def paint_parts(plain_name, parts, mask, out_name):
+    """Like paint, with a different pattern on each part of the kit."""
+    reg = regions(mask)
+    pattern = parts["torso"].copy()
+    for name in ("sleeves", "shorts", "socks"):
+        pattern = np.where(reg[name][..., None], parts[name], pattern)
+    paint(plain_name, pattern, mask, out_name)
+
+
 def main():
     mask = cloth_mask()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -62,20 +94,33 @@ def main():
     yellow, emerald = hex_rgb("#E8DD1B"), hex_rgb("#0E9C62")
     steel = hex_rgb("#1D2733")
     # Home: crimson and navy, wide vertical stripes.
-    paint("home_outfield.webp", stripes(64, 0.5, crimson, navy), mask, "home_outfield.webp")
-    # Away: black and white, the classic thin vertical stripes.
-    paint("away_outfield.webp", stripes(52, 0.5, white, black), mask, "away_outfield.webp")
+    paint_parts("home_outfield.webp", {
+        "torso": stripes(64, 0.5, crimson, navy), "sleeves": solid("#B3123A"),
+        "shorts": solid("#101E4F"), "socks": solid("#B3123A")}, mask, "home_outfield.webp")
     # Home keeper: bright yellow with a dark diagonal sash.
     paint("home_keeper.webp",
           np.where((stripes(420, 0.22, steel, yellow, np.pi / 4)[..., 0:1] < 100), steel, yellow),
           mask, "home_keeper.webp")
     # Away keeper: emerald with fine dark pinstripes.
     paint("away_keeper.webp", stripes(30, 0.12, steel, emerald), mask, "away_keeper.webp")
-    # Opponent designs (shirts an opponent can wear; see KitLibrary.opponentShirts).
-    paint("away_outfield.webp", stripes(150, 0.5, white, navy, 0.0), mask, "away_navy_white.webp")
-    paint("away_outfield.webp", np.tile(hex_rgb("#7FC4EE"), (N, N, 1)), mask, "away_sky.webp")
-    paint("away_outfield.webp", stripes(150, 0.5, hex_rgb("#D8202F"), white, 0.0), mask, "away_red_white.webp")
-    paint("away_outfield.webp", stripes(150, 0.5, hex_rgb("#F2A900"), black, 0.0), mask, "away_amber_black.webp")
+    # Opponent designs (KitLibrary.opponentShirts), one pattern per kit part.
+    sky, sky2 = hex_rgb("#7FC4EE"), hex_rgb("#6DB6E6")
+    amber, red = hex_rgb("#F2A900"), hex_rgb("#D8202F")
+    paint_parts("away_outfield.webp", {
+        "torso": stripes(52, 0.5, white, black), "sleeves": stripes(52, 0.5, white, black),
+        "shorts": solid("#141414"), "socks": solid("#141414")}, mask, "away_outfield.webp")
+    paint_parts("away_outfield.webp", {
+        "torso": solid("#F4F4F2"), "sleeves": solid("#101E4F"),
+        "shorts": solid("#101E4F"), "socks": solid("#F4F4F2")}, mask, "away_navy_white.webp")
+    paint_parts("away_outfield.webp", {
+        "torso": stripes(96, 0.5, sky, sky2), "sleeves": stripes(96, 0.5, sky, sky2),
+        "shorts": solid("#F4F4F2"), "socks": solid("#7FC4EE")}, mask, "away_sky.webp")
+    paint_parts("away_outfield.webp", {
+        "torso": solid("#D8202F"), "sleeves": solid("#F4F4F2"),
+        "shorts": solid("#F4F4F2"), "socks": solid("#D8202F")}, mask, "away_red_white.webp")
+    paint_parts("away_outfield.webp", {
+        "torso": stripes(70, 0.5, amber, black), "sleeves": solid("#141414"),
+        "shorts": solid("#141414"), "socks": solid("#F2A900")}, mask, "away_amber_black.webp")
     print("kits written to", OUT)
 
 
