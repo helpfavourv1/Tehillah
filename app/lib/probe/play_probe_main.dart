@@ -16,14 +16,19 @@ import 'package:tehillah/app/app.dart';
 import 'package:tehillah/app/boot.dart';
 import 'package:tehillah/app/router.dart';
 import 'package:tehillah/game/geometry/pitch_projection.dart';
+import 'package:tehillah/game/scene3d/figure_rig.dart';
 import 'package:tehillah/game/scene3d/kit_library.dart';
 import 'package:tehillah/game/tuning.dart';
 
 /// Which opponent shirt this run looks at (null keeps the match's own pick).
 const int? _shirt = null;
 
+/// Seconds the animation is held back, to look like a slow phone.
+const int _animationDelay = 0;
+
 Future<void> main() async {
   KitLibrary.forcedShirt = _shirt;
+  FigureRig.debugAnimationDelay = const Duration(seconds: _animationDelay);
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
   final Boot started = await boot();

@@ -75,6 +75,12 @@ def keep_mask(times, values, step):
     return keep
 
 
+# Clips that end on a held pose are cut here (seconds). The game clamps their
+# time to the new length, so the last frame simply holds. Looping clips (idle)
+# are never cut.
+CLIP_LIMITS = {"victory": 3.5, "defeat": 3.0}
+
+
 def merge_animations(doc, binary):
     """Joins every clip into one animation called "all", end to end.
 
@@ -97,6 +103,10 @@ def merge_animations(doc, binary):
             if times[0] > 0.0:  # the engine holds the first pose before the first key
                 times = np.concatenate(([0.0], times))
                 values = np.concatenate((values[:1], values))
+            limit = CLIP_LIMITS.get(anim["name"])
+            if limit is not None:
+                cut = times <= limit
+                times, values = times[cut], values[cut]
             end = max(end, float(times[-1]))
             if TINY_BONES.search(doc["nodes"][channel["target"]["node"]].get("name", "")):
                 continue

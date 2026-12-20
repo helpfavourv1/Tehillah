@@ -28,15 +28,15 @@ final class FigureRig {
   /// faster than ten.
   static const Map<String, double> clipStart = <String, double>{
     'defeat': 0.0,
-    'gk_block': 5.8,
-    'gk_catch': 9.3,
-    'gk_dive': 12.433,
-    'gk_idle': 16.7,
-    'gk_miss': 22.367,
-    'idle_a': 26.333,
-    'penalty_kick': 31.0,
-    'sling_pitch': 33.533,
-    'victory': 37.033,
+    'gk_block': 4.0,
+    'gk_catch': 7.5,
+    'gk_dive': 10.633,
+    'gk_idle': 14.9,
+    'gk_miss': 20.567,
+    'idle_a': 24.533,
+    'penalty_kick': 29.2,
+    'sling_pitch': 31.733,
+    'victory': 35.233,
   };
 
   /// The clips run one frame past their listed length.
@@ -116,8 +116,15 @@ final class FigureRig {
   /// Completes true once every clip is attached and the figure is shown.
   late final Future<bool> animated;
 
+  /// Set only by CI probes, to hold the animation back like a slow phone does.
+  @visibleForTesting
+  static Duration debugAnimationDelay = Duration.zero;
+
   Future<bool> _attach(String asset) async {
     try {
+      if (debugAnimationDelay > Duration.zero) {
+        await Future<void>.delayed(debugAnimationDelay);
+      }
       final Stopwatch watch = Stopwatch()..start();
       final Node source = await template(asset);
       if (_disposed) {
