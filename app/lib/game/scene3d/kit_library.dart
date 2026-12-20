@@ -23,9 +23,23 @@ final class KitLibrary {
 
   final Map<KitId, Texture2D> _textures;
 
-  static Future<KitLibrary> load() async {
+  /// The shirts an opponent can wear; a match picks one from its seed, so only
+  /// four pictures are ever decoded, however many designs there are.
+  static const List<String> opponentShirts = <String>[
+    'assets/models/kits/away_outfield.webp',
+    'assets/models/kits/away_navy_white.webp',
+    'assets/models/kits/away_sky.webp',
+    'assets/models/kits/away_red_white.webp',
+    'assets/models/kits/away_amber_black.webp',
+  ];
+
+  /// The opponent's shirt for a match [seed].
+  static String opponentShirtFor(int seed) => opponentShirts[seed.abs() % opponentShirts.length];
+
+  static Future<KitLibrary> load({int seed = 0}) async {
     final List<Texture2D> decoded = await Future.wait(<Future<Texture2D>>[
-      for (final KitId id in KitId.values) decodeAsset(id.asset),
+      for (final KitId id in KitId.values)
+        decodeAsset(id == KitId.awayOutfield ? opponentShirtFor(seed) : id.asset),
     ]);
     return KitLibrary._(<KitId, Texture2D>{
       for (int i = 0; i < KitId.values.length; i++) KitId.values[i]: decoded[i],

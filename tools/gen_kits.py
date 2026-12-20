@@ -71,6 +71,11 @@ def main():
           mask, "home_keeper.webp")
     # Away keeper: emerald with fine dark pinstripes.
     paint("away_keeper.webp", stripes(30, 0.12, steel, emerald), mask, "away_keeper.webp")
+    # Opponent designs (shirts an opponent can wear; see KitLibrary.opponentShirts).
+    paint("away_outfield.webp", stripes(150, 0.5, white, navy, 0.0), mask, "away_navy_white.webp")
+    paint("away_outfield.webp", np.tile(hex_rgb("#7FC4EE"), (N, N, 1)), mask, "away_sky.webp")
+    paint("away_outfield.webp", stripes(150, 0.5, hex_rgb("#D8202F"), white, 0.0), mask, "away_red_white.webp")
+    paint("away_outfield.webp", stripes(150, 0.5, hex_rgb("#F2A900"), black, 0.0), mask, "away_amber_black.webp")
     print("kits written to", OUT)
 
 

@@ -57,7 +57,7 @@ final class MatchScene implements StageScene {
     _parts = PitchBuilder.build(scene);
     FigureRig.preload(figureAsset);
     debugPrint('SPIKE load: kits');
-    _kits = await KitLibrary.load();
+    _kits = await KitLibrary.load(seed: world.appearanceSeed);
     try {
       PitchBuilder.texturize(_parts.ball, await KitLibrary.decodeAsset(ballAsset));
     } on Object catch (error) {
