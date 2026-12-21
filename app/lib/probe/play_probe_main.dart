@@ -24,7 +24,7 @@ import 'package:tehillah/game/tuning.dart';
 const int? _shirt = null;
 
 /// Seconds the animation is held back, to look like a slow phone.
-const int _animationDelay = 20;
+const int _animationDelay = 12;
 
 Future<void> main() async {
   KitLibrary.forcedShirt = _shirt;
