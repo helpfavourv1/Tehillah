@@ -133,6 +133,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          shopt -s nullglob
           TAG="probe-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" --prerelease --title "$TAG" --notes "Emulator probe output. Not an app build." --target "$GITHUB_SHA" probe/*.png probe/*.txt probe/*.mp4
+          gh release create "$TAG" --prerelease --title "$TAG" --notes "Emulator probe output. Not an app build." --target "$GITHUB_SHA" probe/*.png probe/*.txt

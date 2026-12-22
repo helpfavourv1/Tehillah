@@ -86,7 +86,7 @@ Future<void> _tap(Offset at) async {
 
 /// Press at [from], drag to [to] over [drag] seconds, hold for [hold] seconds
 /// (the power charges), then lift.
-Future<void> _drag(Offset from, Offset to, {double drag = 0.4, double hold = 0.9}) async {
+Future<void> _drag(Offset from, Offset to, {double drag = 0.4, double hold = 0.9, bool burst = false}) async {
   final int id = _nextPointer++;
   _send(PointerDownEvent(pointer: id, position: from));
   const int steps = 8;
@@ -98,6 +98,10 @@ Future<void> _drag(Offset from, Offset to, {double drag = 0.4, double hold = 0.9
     await _pause(drag / steps);
   }
   await _pause(hold);
+  if (burst) {
+    debugPrint('SPIKE burst: about to release');
+    await _pause(0.3);
+  }
   _send(PointerUpEvent(pointer: id, position: to));
 }
 
@@ -152,7 +156,7 @@ Future<void> _kick(Size s, int i) async {
   final Offset from = ball == null ? Offset(s.width * 0.5, s.height * 0.66) : Offset(ball.x, ball.y);
   final double gx = goal.left + (goal.right - goal.left) * (i.isEven ? 0.8 : 0.2);
   final double gy = goal.top + (goal.bottom - goal.top) * 0.4;
-  await _drag(from, Offset(gx, gy));
+  await _drag(from, Offset(gx, gy), burst: i < 6);
   await _pause(2.5);
   if (_topRoute() == AppRoutes.result) {
     return;

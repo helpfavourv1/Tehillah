@@ -28,22 +28,21 @@ for _ in $(seq 1 60); do
 done
 if [ "${PROBE_SYNC:-0}" = "1" ]; then
   # One screenshot per "SPIKE shot:" log line, until "SPIKE flow: done" (or 25 minutes).
-  # A screen recording in 170-second pieces, so a kick can be looked at frame by frame.
-  (
-    r=0
-    while [ ! -f probe/stop_recording ]; do
-      r=$((r + 1))
-      adb shell screenrecord --time-limit 170 --bit-rate 1500000 "/sdcard/rec${r}.mp4" || true
-      adb pull "/sdcard/rec${r}.mp4" "probe/rec${r}.mp4" || true
-    done
-  ) &
-  REC_PID=$!
   n=0
   last=""
+  bursts_done=0
   : > probe/shots.txt
   for _ in $(seq 1 1500); do
     log="$(adb logcat -d -v time -s flutter:I 2>/dev/null | grep -E 'SPIKE shot:|SPIKE flow: done|APPERR' || true)"
     cur="$(printf '%s\n' "$log" | grep 'SPIKE shot:' | tail -1)"
+    # A burst: the app says a kick is about to be released; take frames back to back.
+    burst="$(adb logcat -d -v time -s flutter:I 2>/dev/null | grep -c 'SPIKE burst:' || true)"
+    if [ "${burst:-0}" -gt "${bursts_done:-0}" ] && [ "${bursts_done:-0}" -lt 6 ]; then
+      bursts_done=$((bursts_done + 1))
+      for j in 1 2 3 4 5 6 7 8; do
+        adb exec-out screencap -p > "probe/burst${bursts_done}_${j}.png"
+      done
+    fi
     if [ -n "$cur" ] && [ "$cur" != "$last" ]; then
       last="$cur"
       n=$((n + 1))
@@ -56,10 +55,6 @@ if [ "${PROBE_SYNC:-0}" = "1" ]; then
     if printf '%s\n' "$log" | grep -q 'SPIKE flow: done'; then break; fi
     sleep 1
   done
-  touch probe/stop_recording
-  adb shell pkill -INT screenrecord || true
-  wait "$REC_PID" || true
-  rm -f probe/stop_recording
   set --
 else
 sleep "$FIRST"
