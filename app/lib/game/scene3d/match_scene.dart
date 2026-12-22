@@ -39,7 +39,6 @@ final class MatchScene implements StageScene {
   late final FigureRig _keeper;
   late final KitLibrary _kits;
   bool _ready = false;
-  bool _disposed = false;
   MatchSide? _dressedFor;
 
   bool get isReady => _ready;
@@ -48,14 +47,18 @@ final class MatchScene implements StageScene {
   /// missing; the caller then falls back to the flat rig.
   @override
   Future<void> load() async {
-    final Stopwatch watch = Stopwatch()..start();
-    void mark(String step) => debugPrint('LOAD ${watch.elapsedMilliseconds} ms: $step');
     debugPrint('SPIKE load: static resources');
     await SceneGpu.ensure();
-    mark('static resources');
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
-    FigureRig.preload(figureAsset);
+    try {
+      debugPrint('SPIKE load: stadium');
+      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 2048));
+      _crowd = StadiumCrowd.build(scene, seed: 11);
+    } on Object catch (error) {
+      debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
+      PitchBuilder.addFallbackStands(scene);
+    }
     debugPrint('SPIKE load: kits');
     _kits = await KitLibrary.load(seed: world.appearanceSeed);
     try {
@@ -63,15 +66,10 @@ final class MatchScene implements StageScene {
     } on Object catch (error) {
       debugPrint('MatchScene: ball texture unavailable ($error)');
     }
-    mark('kits and ball');
     debugPrint('SPIKE load: shooter');
     _shooter = await FigureRig.load(figureAsset);
-    mark('shooter');
     debugPrint('SPIKE load: keeper');
     _keeper = await FigureRig.load(figureAsset);
-    mark('keeper');
-    await _animated(<FigureRig>[_shooter, _keeper]);
-    mark('animation');
     debugPrint('SPIKE load: done');
     scene
       ..add(_shooter.node)
@@ -80,42 +78,8 @@ final class MatchScene implements StageScene {
     sync();
   }
 
-  /// A figure without its animation would stand still while the match clock
-  /// plays the kick, so the stage is not offered until the clips are on.
-  Future<void> _animated(List<FigureRig> rigs) async {
-    final List<bool> ok = await Future.wait(rigs.map((FigureRig r) => r.animated));
-    if (ok.contains(false)) {
-      throw StateError('figure animation unavailable');
-    }
-  }
-
-  @override
-  Future<void> enhance({required bool lite}) async {
-    if (_disposed) {
-      return;
-    }
-    if (lite) {
-      PitchBuilder.dropShadows(scene);
-      PitchBuilder.addFallbackStands(scene);
-      return;
-    }
-    try {
-      final StadiumCrowd crowd = await PitchBuilder.addStadium(scene, stadiumAsset);
-      if (_disposed) {
-        return;
-      }
-      _crowd = crowd;
-    } on Object catch (error) {
-      debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
-      if (!_disposed) {
-        PitchBuilder.addFallbackStands(scene);
-      }
-    }
-  }
-
   @override
   void reduceDetail() {
-    PitchBuilder.dropShadows(scene);
     final StadiumCrowd? old = _crowd;
     if (old == null) {
       return;
@@ -126,11 +90,6 @@ final class MatchScene implements StageScene {
 
   @override
   void dispose() {
-    _disposed = true;
-    if (_ready) {
-      _shooter.dispose();
-      _keeper.dispose();
-    }
     scene.dispose();
   }
 

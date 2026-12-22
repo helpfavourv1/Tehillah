@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart' hide Animation;
 import 'package:flutter_scene/scene.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tehillah/core/logic/frame_budget.dart';
 import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/scene3d/pitch_camera.dart';
@@ -14,41 +13,6 @@ import 'package:tehillah/game/scene3d/stage_scene.dart';
 ///
 /// When the device cannot run the 3D scene, [onUnavailable] is called once and
 /// the screen falls back to the flat rig.
-abstract final class Stage3DHealth {
-  static const String _slowKey = 'stage3d.slow_since';
-
-  /// How long a slow verdict is trusted, so one unlucky match (a busy phone)
-  /// cannot keep a capable device on the light scene for good.
-  static const Duration slowMemory = Duration(days: 7);
-
-  /// Whether an earlier match found this device too slow for the full stadium,
-  /// so the next one starts light instead of stuttering first.
-  static Future<bool> wasSlow() async {
-    try {
-      final int? at = await SharedPreferencesAsync().getInt(_slowKey);
-      if (at == null) {
-        return false;
-      }
-      final Duration age = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at));
-      return age < slowMemory;
-    } on Object {
-      return false;
-    }
-  }
-
-  static Future<void> markSlow() async {
-    try {
-      await SharedPreferencesAsync().setInt(_slowKey, DateTime.now().millisecondsSinceEpoch);
-    } on Object {
-      // Remembering is a convenience; the match carries on without it.
-    }
-  }
-
-  /// True once a 3D load has failed (not merely run out of time) in this run:
-  /// later stages go straight to the flat rig instead of trying again.
-  static bool failed = false;
-}
-
 class Stage3D extends StatefulWidget {
   const Stage3D({
     required this.create,
@@ -57,7 +21,7 @@ class Stage3D extends StatefulWidget {
     super.key,
     this.onReady,
     this.loading,
-    this.loadTimeout = const Duration(seconds: 45),
+    this.loadTimeout = const Duration(seconds: 25),
     this.adaptDetail = true,
   });
 
@@ -100,31 +64,14 @@ class _Stage3DState extends State<Stage3D> {
   }
 
   Future<void> _load() async {
-    if (Stage3DHealth.failed) {
-      debugPrint('Stage3D: 3D failed earlier in this run; using the flat rig');
-      widget.onUnavailable();
-      return;
-    }
-    final Stopwatch watch = Stopwatch()..start();
     try {
-      final Future<bool> lite = Stage3DHealth.wasSlow();
       await _scene.load().timeout(widget.loadTimeout);
-      if (!mounted) {
-        return;
+      if (mounted) {
+        setState(() => _ready = true);
+        widget.onReady?.call();
       }
-      final Duration took = watch.elapsed;
-      debugPrint('Stage3D: essentials loaded in ${took.inMilliseconds} ms');
-      setState(() => _ready = true);
-      widget.onReady?.call();
-      // The stadium joins the pitch afterwards; nobody waits on it.
-      unawaited(lite.then((bool slow) => _scene.enhance(lite: slow)));
     } on Object catch (error, stack) {
       debugPrint('Stage3D: 3D unavailable: $error\n$stack');
-      // A timeout only means this match could not wait: the model keeps
-      // unpacking in the background and the next match finds it ready.
-      if (error is! TimeoutException) {
-        Stage3DHealth.failed = true;
-      }
       if (mounted) {
         widget.onUnavailable();
       }
@@ -140,7 +87,6 @@ class _Stage3DState extends State<Stage3D> {
     if (_budget.add(step.inMicroseconds / Duration.microsecondsPerSecond)) {
       debugPrint('Stage3D: slow frames, lightening the scene');
       _scene.reduceDetail();
-      unawaited(Stage3DHealth.markSlow());
     }
   }
 

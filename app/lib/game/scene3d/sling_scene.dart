@@ -69,7 +69,6 @@ final class SlingScene implements StageScene {
   List<SlingTarget>? _builtFor;
   final List<_TargetNode> _targets = <_TargetNode>[];
   bool _ready = false;
-  bool _disposed = false;
   int _fallenCount = 0;
   double _cheerFrom = -100;
   double _clipAtLanding = 0;
@@ -88,7 +87,13 @@ final class SlingScene implements StageScene {
     _parts = PitchBuilder.build(scene);
     // The picture's own ball is the stone, drawn by this scene.
     _parts.ball.visible = false;
-    FigureRig.preload(figureAsset);
+    try {
+      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 2048));
+      _crowd = StadiumCrowd.build(scene, seed: 11);
+    } on Object catch (error) {
+      debugPrint('SlingScene: stadium model unavailable ($error); using simple stands');
+      PitchBuilder.addFallbackStands(scene);
+    }
     _kits = await KitLibrary.load();
     _addBackdrop();
     _stone = Node(
@@ -99,9 +104,6 @@ final class SlingScene implements StageScene {
     )..visible = false;
     scene.add(_stone);
     _thrower = await FigureRig.load(figureAsset);
-    if (!await _thrower.animated) {
-      throw StateError('figure animation unavailable');
-    }
     _kits.dress(_thrower.node, KitId.homeOutfield);
     scene.add(_thrower.node);
     _ready = true;
@@ -109,32 +111,7 @@ final class SlingScene implements StageScene {
   }
 
   @override
-  Future<void> enhance({required bool lite}) async {
-    if (_disposed) {
-      return;
-    }
-    if (lite) {
-      PitchBuilder.dropShadows(scene);
-      PitchBuilder.addFallbackStands(scene);
-      return;
-    }
-    try {
-      final StadiumCrowd crowd = await PitchBuilder.addStadium(scene, stadiumAsset);
-      if (_disposed) {
-        return;
-      }
-      _crowd = crowd;
-    } on Object catch (error) {
-      debugPrint('SlingScene: stadium model unavailable ($error); using simple stands');
-      if (!_disposed) {
-        PitchBuilder.addFallbackStands(scene);
-      }
-    }
-  }
-
-  @override
   void reduceDetail() {
-    PitchBuilder.dropShadows(scene);
     final StadiumCrowd? old = _crowd;
     if (old == null) {
       return;
@@ -145,10 +122,6 @@ final class SlingScene implements StageScene {
 
   @override
   void dispose() {
-    _disposed = true;
-    if (_ready) {
-      _thrower.dispose();
-    }
     scene.dispose();
   }
 

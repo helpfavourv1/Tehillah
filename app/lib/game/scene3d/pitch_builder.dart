@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter_scene/scene.dart';
 import 'package:tehillah/game/scene3d/scene_space.dart';
-import 'package:tehillah/game/scene3d/stadium_crowd.dart';
 import 'package:tehillah/game/tuning.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -61,22 +60,6 @@ abstract final class PitchBuilder {
     )..position = vm.Vector3(0, Tuning.ballRadius, SceneSpace.z(Tuning.spotDistance));
     scene.add(ball);
     return PitchParts(ball: ball, net: net);
-  }
-
-  /// Takes the shadow pass out of the picture, which is the single costliest
-  /// thing a weak GPU draws.
-  static void dropShadows(Scene scene) {
-    scene.directionalLight = DirectionalLight(
-      direction: vm.Vector3(0.30, -0.80, 0.50),
-      intensity: 2.3,
-    );
-  }
-
-  /// Loads the stadium model and seats a crowd in it. Throws if the model
-  /// cannot load.
-  static Future<StadiumCrowd> addStadium(Scene scene, String asset) async {
-    scene.add(await Node.fromGlbAsset(asset, maxTextureSize: 1024));
-    return StadiumCrowd.build(scene, seed: 11);
   }
 
   /// Paints the panels on the ball.

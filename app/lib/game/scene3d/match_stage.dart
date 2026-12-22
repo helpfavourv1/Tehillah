@@ -13,7 +13,7 @@ class MatchStage extends StatelessWidget {
     super.key,
     this.onReady,
     this.loading,
-    this.loadTimeout = const Duration(seconds: 45),
+    this.loadTimeout = const Duration(seconds: 25),
     this.adaptDetail = true,
   });
 

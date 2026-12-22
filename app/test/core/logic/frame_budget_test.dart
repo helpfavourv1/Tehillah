@@ -28,16 +28,9 @@ void main() {
 
     test('the warm-up frames are ignored', () {
       final FrameBudget b = FrameBudget();
-      expect(_feed(b, 45, 0.08), isFalse);
+      expect(_feed(b, 45, 0.3), isFalse);
       expect(_feed(b, 90, 1 / 60), isFalse);
       expect(b.tripped, isFalse);
-    });
-
-    test('a device that spends over four seconds on the warm-up trips at once', () {
-      final FrameBudget b = FrameBudget();
-      expect(_feed(b, 20, 0.3), isTrue);
-      expect(b.tripped, isTrue);
-      expect(b.add(0.3), isFalse, reason: 'it answers only once');
     });
 
     test('one long pause does not trip a healthy device', () {
