@@ -12,6 +12,7 @@ import 'package:tehillah/game/scene3d/pitch_builder.dart';
 import 'package:tehillah/game/scene3d/scene_gpu.dart';
 import 'package:tehillah/game/scene3d/scene_space.dart';
 import 'package:tehillah/game/scene3d/stadium_crowd.dart';
+import 'package:tehillah/game/scene3d/stage_3d.dart';
 import 'package:tehillah/game/scene3d/stage_scene.dart';
 import 'package:tehillah/game/sling_world.dart';
 import 'package:tehillah/game/tuning.dart';
@@ -69,6 +70,7 @@ final class SlingScene implements StageScene {
   List<SlingTarget>? _builtFor;
   final List<_TargetNode> _targets = <_TargetNode>[];
   bool _ready = false;
+  bool _disposed = false;
   int _fallenCount = 0;
   double _cheerFrom = -100;
   double _clipAtLanding = 0;
@@ -83,17 +85,12 @@ final class SlingScene implements StageScene {
 
   @override
   Future<void> load() async {
+    final Future<bool> lite = Stage3DHealth.wasSlow();
     await SceneGpu.ensure();
     _parts = PitchBuilder.build(scene);
     // The picture's own ball is the stone, drawn by this scene.
     _parts.ball.visible = false;
-    try {
-      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 2048));
-      _crowd = StadiumCrowd.build(scene, seed: 11);
-    } on Object catch (error) {
-      debugPrint('SlingScene: stadium model unavailable ($error); using simple stands');
-      PitchBuilder.addFallbackStands(scene);
-    }
+    FigureRig.preload(figureAsset);
     _kits = await KitLibrary.load();
     _addBackdrop();
     _stone = Node(
@@ -104,14 +101,32 @@ final class SlingScene implements StageScene {
     )..visible = false;
     scene.add(_stone);
     _thrower = await FigureRig.load(figureAsset);
+    await _addStadium(await lite);
     _kits.dress(_thrower.node, KitId.homeOutfield);
     scene.add(_thrower.node);
     _ready = true;
     sync();
   }
 
+  /// The stadium and its crowd; a device already found slow gets simple
+  /// stands and no shadows instead.
+  Future<void> _addStadium(bool lite) async {
+    if (lite) {
+      PitchBuilder.dropShadows(scene);
+      PitchBuilder.addFallbackStands(scene);
+      return;
+    }
+    try {
+      _crowd = await PitchBuilder.addStadium(scene, stadiumAsset);
+    } on Object catch (error) {
+      debugPrint('SlingScene: stadium model unavailable ($error); using simple stands');
+      PitchBuilder.addFallbackStands(scene);
+    }
+  }
+
   @override
   void reduceDetail() {
+    PitchBuilder.dropShadows(scene);
     final StadiumCrowd? old = _crowd;
     if (old == null) {
       return;
@@ -122,6 +137,10 @@ final class SlingScene implements StageScene {
 
   @override
   void dispose() {
+    _disposed = true;
+    if (_ready) {
+      _thrower.dispose();
+    }
     scene.dispose();
   }
 

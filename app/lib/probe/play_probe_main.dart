@@ -23,7 +23,6 @@ import 'package:tehillah/game/tuning.dart';
 /// Which opponent shirt this run looks at (null keeps the match's own pick).
 const int? _shirt = null;
 
-
 Future<void> main() async {
   KitLibrary.forcedShirt = _shirt;
   WidgetsFlutterBinding.ensureInitialized();
