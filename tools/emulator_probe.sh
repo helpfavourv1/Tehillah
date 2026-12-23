@@ -37,7 +37,7 @@ if [ "${PROBE_SYNC:-0}" = "1" ]; then
     cur="$(printf '%s\n' "$log" | grep 'SPIKE shot:' | tail -1)"
     # A burst: the app says a kick is about to be released; take frames back to back.
     burst="$(adb logcat -d -v time -s flutter:I 2>/dev/null | grep -c 'SPIKE burst:' || true)"
-    if [ "${burst:-0}" -gt "${bursts_done:-0}" ] && [ "${bursts_done:-0}" -lt 6 ]; then
+    if [ "${burst:-0}" -gt "${bursts_done:-0}" ] && [ "${bursts_done:-0}" -lt 20 ]; then
       bursts_done=$((bursts_done + 1))
       for j in 1 2 3 4 5 6 7 8; do
         adb exec-out screencap -p > "probe/burst${bursts_done}_${j}.png"

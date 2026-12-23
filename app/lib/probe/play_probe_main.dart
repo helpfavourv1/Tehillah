@@ -10,6 +10,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tehillah/app/app.dart';
@@ -161,6 +162,9 @@ Future<bool> _tapTextScrolling(String text) async {
   return false;
 }
 
+/// How much slower the match runs, so a screenshot burst can catch the poses.
+const double _slow = 4;
+
 Future<void> _kick(Size s, int i) async {
   // Aim: press on the ball (found with the game's own projection, so it works
   // in any orientation), drag toward a goal corner, lift.
@@ -170,14 +174,15 @@ Future<void> _kick(Size s, int i) async {
   final Offset from = ball == null ? Offset(s.width * 0.5, s.height * 0.66) : Offset(ball.x, ball.y);
   final double gx = goal.left + (goal.right - goal.left) * (i.isEven ? 0.8 : 0.2);
   final double gy = goal.top + (goal.bottom - goal.top) * 0.4;
-  await _drag(from, Offset(gx, gy), burst: i < 6);
-  await _pause(2.5);
+  await _drag(from, Offset(gx, gy), burst: i < 14);
+  await _pause(2.5 * _slow);
   if (_topRoute() == AppRoutes.result) {
     return;
   }
   // If the opponent is shooting, a tap in the goal is the dive.
+  debugPrint('SPIKE burst: dive tap');
   await _tap(Offset(goal.left + (goal.right - goal.left) * (i.isEven ? 0.3 : 0.7), (goal.top + goal.bottom) / 2));
-  await _pause(3.5);
+  await _pause(3.5 * _slow);
 }
 
 Future<void> _drive() async {
@@ -191,13 +196,15 @@ Future<void> _drive() async {
   await _tapText('Tap to kick off');
   await _pause(4);
 
-  // Play to the result screen.
+  // Play to the result screen, in slow motion so each pose can be caught.
+  timeDilation = _slow;
   for (int i = 0; i < 26 && _topRoute() != AppRoutes.result; i++) {
     await _kick(s, i);
     if (i % 4 == 3) {
       await _shot('kick-$i', settle: 0);
     }
   }
+  timeDilation = 1;
   debugPrint('SPIKE play: top route is ${_topRoute()}');
   await _shot('result');
   final bool retryOffered = _find('Watch an ad to retry this match') != null;
