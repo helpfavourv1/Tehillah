@@ -147,6 +147,20 @@ Future<bool> _tapText(String text) async {
   return true;
 }
 
+/// Taps [text], scrolling the screen's list down a few times to bring it into view.
+Future<bool> _tapTextScrolling(String text) async {
+  final Size s = _screen();
+  for (int i = 0; i < 6; i++) {
+    if (_find(text) != null) {
+      return _tapText(text);
+    }
+    await _drag(Offset(s.width * 0.5, s.height * 0.6), Offset(s.width * 0.5, s.height * 0.2), hold: 0.1);
+    await _pause(1);
+  }
+  debugPrint('SPIKE play: no "$text" on screen after scrolling');
+  return false;
+}
+
 Future<void> _kick(Size s, int i) async {
   // Aim: press on the ball (found with the game's own projection, so it works
   // in any orientation), drag toward a goal corner, lift.
@@ -202,16 +216,13 @@ Future<void> _drive() async {
   // Rewards from Home and from Settings.
   _navigator()?.popUntil((Route<Object?> r) => r.isFirst);
   await _pause(2);
-  final bool onHome = await _tapText('Rewards');
+  final bool onHome = await _tapTextScrolling('Rewards');
   debugPrint('SPIKE play: rewards tapped on home: $onHome');
   await _shot('rewards-from-home');
   _navigator()?.popUntil((Route<Object?> r) => r.isFirst);
   unawaited(_navigator()?.pushNamed(AppRoutes.settings));
   await _pause(3);
-  // The Rewards row can sit below the fold: scroll up first.
-  await _drag(Offset(_screen().width * 0.5, _screen().height * 0.8), Offset(_screen().width * 0.5, _screen().height * 0.3), hold: 0.2);
-  await _pause(1);
-  final bool inSettings = await _tapText('Rewards');
+  final bool inSettings = await _tapTextScrolling('Rewards');
   debugPrint('SPIKE play: rewards tapped in settings: $inSettings');
   await _shot('rewards-from-settings');
 
