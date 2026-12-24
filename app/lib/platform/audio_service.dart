@@ -25,6 +25,7 @@ final class AudioService implements AudioPort {
   bool _sound = true;
   bool _music = true;
   bool _loopWanted = false;
+  bool _suspended = false;
   final Set<String> _reported = <String>{};
 
   // Mix with other apps' audio instead of taking over: a player who listens to
@@ -59,7 +60,7 @@ final class AudioService implements AudioPort {
   @override
   Future<void> play(SoundEffect effect) async {
     final AudioPlayer? player = _players[effect];
-    if (!_sound || player == null) {
+    if (!_sound || _suspended || player == null) {
       return;
     }
     try {
@@ -73,7 +74,7 @@ final class AudioService implements AudioPort {
   @override
   Future<void> startMenuLoop() async {
     _loopWanted = true;
-    if (!_music) {
+    if (!_music || _suspended) {
       return;
     }
     try {
@@ -104,7 +105,7 @@ final class AudioService implements AudioPort {
   @override
   Future<void> startCrowdLoop() async {
     _crowdWanted = true;
-    if (!_sound) {
+    if (!_sound || _suspended) {
       return;
     }
     try {
@@ -129,6 +130,30 @@ final class AudioService implements AudioPort {
       await _crowd?.stop();
     } on Object catch (error) {
       _report('crowd loop', error);
+    }
+  }
+
+  @override
+  void suspend() {
+    _suspended = true;
+    _loop?.stop().ignore();
+    _crowd?.stop().ignore();
+    for (final AudioPlayer player in _players.values) {
+      player.stop().ignore();
+    }
+  }
+
+  @override
+  void resume() {
+    if (!_suspended) {
+      return;
+    }
+    _suspended = false;
+    if (_loopWanted) {
+      startMenuLoop().ignore();
+    }
+    if (_crowdWanted) {
+      startCrowdLoop().ignore();
     }
   }
 

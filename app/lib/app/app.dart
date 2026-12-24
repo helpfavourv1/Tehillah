@@ -33,7 +33,7 @@ class TehillahApp extends StatefulWidget {
   State<TehillahApp> createState() => _TehillahAppState();
 }
 
-class _TehillahAppState extends State<TehillahApp> {
+class _TehillahAppState extends State<TehillahApp> with WidgetsBindingObserver {
   /// The menu underneath, the pitch on top: the player lands on a match that
   /// is ready to kick, and the menu is one step back.
   List<Route<Object?>> _initialRoutes(String _) {
@@ -50,6 +50,25 @@ class _TehillahAppState extends State<TehillahApp> {
     super.initState();
     widget.errors.install(widgetBuilder: _widgetError);
     startBackgroundWork(widget.services);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Nothing may keep talking or playing once the player has left the app.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final AppServices s = widget.services;
+    if (state == AppLifecycleState.resumed) {
+      s.audio.resume();
+    } else {
+      s.audio.suspend();
+      s.commentary.stop().ignore();
+    }
   }
 
   Widget _widgetError(FlutterErrorDetails details) => const SizedBox.shrink();
