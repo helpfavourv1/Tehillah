@@ -10,7 +10,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tehillah/app/app.dart';
@@ -19,6 +18,7 @@ import 'package:tehillah/app/router.dart';
 import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/scene3d/figure_rig.dart';
 import 'package:tehillah/game/scene3d/kit_library.dart';
+import 'package:tehillah/game/scene3d/match_scene.dart';
 import 'package:tehillah/game/tuning.dart';
 
 /// Which opponent shirt this run looks at (null keeps the match's own pick).
@@ -163,7 +163,7 @@ Future<bool> _tapTextScrolling(String text) async {
 }
 
 /// How much slower the match runs, so a screenshot burst can catch the poses.
-const double _slow = 4;
+const double _slow = 1;
 
 Future<void> _kick(Size s, int i) async {
   // Aim: press on the ball (found with the game's own projection, so it works
@@ -174,7 +174,7 @@ Future<void> _kick(Size s, int i) async {
   final Offset from = ball == null ? Offset(s.width * 0.5, s.height * 0.66) : Offset(ball.x, ball.y);
   final double gx = goal.left + (goal.right - goal.left) * (i.isEven ? 0.8 : 0.2);
   final double gy = goal.top + (goal.bottom - goal.top) * 0.4;
-  await _drag(from, Offset(gx, gy), burst: i < 14);
+  await _drag(from, Offset(gx, gy), burst: i < 4);
   await _pause(2.5 * _slow);
   if (_topRoute() == AppRoutes.result) {
     return;
@@ -197,14 +197,14 @@ Future<void> _drive() async {
   await _pause(4);
 
   // Play to the result screen, in slow motion so each pose can be caught.
-  timeDilation = _slow;
+  MatchScene.debugTrace = true;
   for (int i = 0; i < 26 && _topRoute() != AppRoutes.result; i++) {
     await _kick(s, i);
     if (i % 4 == 3) {
       await _shot('kick-$i', settle: 0);
     }
   }
-  timeDilation = 1;
+  MatchScene.debugTrace = false;
   debugPrint('SPIKE play: top route is ${_topRoute()}');
   await _shot('result');
   final bool retryOffered = _find('Watch an ad to retry this match') != null;

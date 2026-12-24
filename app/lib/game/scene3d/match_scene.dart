@@ -168,6 +168,9 @@ final class MatchScene implements StageScene {
     final KickTimeline t = s.timeline;
     final double e = world.elapsed;
     final double kickTime = _kickClipTime(e, t);
+    if (debugTrace && e < 3.0) {
+      _trace(e, t, kickTime);
+    }
     if (e < t.contactAt) {
       _shooter.pose(<String, ClipMix>{
         'penalty_kick': (time: kickTime, weight: 1),
@@ -189,6 +192,21 @@ final class MatchScene implements StageScene {
       'penalty_kick': (time: held, weight: 1 - blend),
       mood: (time: math.min(since, ClipTable.duration[mood] ?? since), weight: blend),
     });
+  }
+
+  /// Switched on by the emulator probe to print how the kick lines up.
+  static bool debugTrace = false;
+
+  Node? _hipsNode;
+
+  void _trace(double e, KickTimeline t, double clip) {
+    _hipsNode ??= _shooter.node.getChildByName('Hips_01');
+    final vm.Vector3? hips = _hipsNode?.globalTransform.getTranslation();
+    debugPrint(
+      'TRACE e=${e.toStringAsFixed(3)} flight=${t.flightStart.toStringAsFixed(3)} '
+      'contact=${t.contactAt.toStringAsFixed(3)} clip=${clip.toStringAsFixed(3)} '
+      'hipsZ=${hips?.z.toStringAsFixed(3)} ballZ=${world.ballPosition.z.toStringAsFixed(3)}',
+    );
   }
 
   /// Seconds into the kick clip at [e] seconds into the kick: the run-up is
