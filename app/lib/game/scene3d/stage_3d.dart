@@ -43,6 +43,10 @@ class Stage3D extends StatefulWidget {
   /// blank screen; after this long the flat rig takes over.
   final Duration loadTimeout;
 
+  /// Test hook: the emulator probe waits longer than a player would.
+  @visibleForTesting
+  static Duration? debugLoadTimeout;
+
   /// Whether the stage watches its own frame times and asks the scene to lighten
   /// itself on a slow device.
   final bool adaptDetail;
@@ -65,7 +69,7 @@ class _Stage3DState extends State<Stage3D> {
 
   Future<void> _load() async {
     try {
-      await _scene.load().timeout(widget.loadTimeout);
+      await _scene.load().timeout(Stage3D.debugLoadTimeout ?? widget.loadTimeout);
       if (mounted) {
         setState(() => _ready = true);
         widget.onReady?.call();

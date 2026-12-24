@@ -19,6 +19,7 @@ import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/scene3d/figure_rig.dart';
 import 'package:tehillah/game/scene3d/kit_library.dart';
 import 'package:tehillah/game/scene3d/match_scene.dart';
+import 'package:tehillah/game/scene3d/stage_3d.dart';
 import 'package:tehillah/game/tuning.dart';
 
 /// Which opponent shirt this run looks at (null keeps the match's own pick).
@@ -27,6 +28,7 @@ const int? _shirt = null;
 Future<void> main() async {
   KitLibrary.forcedShirt = _shirt;
   WidgetsFlutterBinding.ensureInitialized();
+  Stage3D.debugLoadTimeout = const Duration(minutes: 4);
   await initializeDateFormatting();
   final Boot started = await boot();
   runApp(TehillahApp(services: started.services, errors: started.errors));
@@ -198,7 +200,10 @@ Future<void> _poseSeries() async {
     ('victory', 1.5, 'gk_catch', 0.8),
     ('defeat', 1.5, 'gk_block', 0.8),
   ];
-  // The match is live only once the kick-off card has gone.
+  // Wait for the pitch to finish preparing, then for the kick-off card to go.
+  for (int tries = 0; tries < 100 && _find('Tap to kick off') == null; tries++) {
+    await _pause(2);
+  }
   for (int tries = 0; tries < 15 && _find('Tap to kick off') != null; tries++) {
     await _tapText('Tap to kick off');
     await _pause(3);
