@@ -198,10 +198,15 @@ Future<void> _poseSeries() async {
     ('victory', 1.5, 'gk_catch', 0.8),
     ('defeat', 1.5, 'gk_block', 0.8),
   ];
+  // The match is live only once the kick-off card has gone.
+  for (int tries = 0; tries < 15 && _find('Tap to kick off') != null; tries++) {
+    await _tapText('Tap to kick off');
+    await _pause(3);
+  }
   for (int i = 0; i < steps.length; i++) {
     final (String, double, String, double) st = steps[i];
     MatchScene.debugHold = (shooter: st.$1, shooterTime: st.$2, keeper: st.$3, keeperTime: st.$4);
-    await _shot('pose-$i-${st.$1}-${st.$2}-${st.$3}-${st.$4}', settle: 1.5);
+    await _shot('pose-$i-${st.$1}-${st.$2}-${st.$3}-${st.$4}', settle: 5);
   }
   MatchScene.debugHold = null;
   await _pause(1);
@@ -221,14 +226,12 @@ Future<void> _drive() async {
   await _poseSeries();
 
   // Play to the result screen, in slow motion so each pose can be caught.
-  MatchScene.debugTrace = true;
   for (int i = 0; i < 26 && _topRoute() != AppRoutes.result; i++) {
     await _kick(s, i);
     if (i % 4 == 3) {
       await _shot('kick-$i', settle: 0);
     }
   }
-  MatchScene.debugTrace = false;
   debugPrint('SPIKE play: top route is ${_topRoute()}');
   await _shot('result');
   final bool retryOffered = _find('Watch an ad to retry this match') != null;

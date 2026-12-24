@@ -16,7 +16,6 @@ import 'package:tehillah/game/scene3d/scene_gpu.dart';
 import 'package:tehillah/game/scene3d/scene_space.dart';
 import 'package:tehillah/game/scene3d/stage_scene.dart';
 import 'package:tehillah/game/scene3d/stadium_crowd.dart';
-import 'package:tehillah/game/scene3d/stage_3d.dart';
 import 'package:tehillah/game/tuning.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -40,7 +39,6 @@ final class MatchScene implements StageScene {
   late final FigureRig _keeper;
   late final KitLibrary _kits;
   bool _ready = false;
-  bool _disposed = false;
   MatchSide? _dressedFor;
 
   bool get isReady => _ready;
@@ -49,15 +47,18 @@ final class MatchScene implements StageScene {
   /// missing; the caller then falls back to the flat rig.
   @override
   Future<void> load() async {
-    final Stopwatch watch = Stopwatch()..start();
-    void mark(String step) => debugPrint('LOAD ${watch.elapsedMilliseconds} ms: $step');
-    final Future<bool> lite = Stage3DHealth.wasSlow();
     debugPrint('SPIKE load: static resources');
     await SceneGpu.ensure();
-    mark('static resources');
     debugPrint('SPIKE load: pitch');
     _parts = PitchBuilder.build(scene);
-    FigureRig.preload(figureAsset);
+    try {
+      debugPrint('SPIKE load: stadium');
+      scene.add(await Node.fromGlbAsset(stadiumAsset, maxTextureSize: 2048));
+      _crowd = StadiumCrowd.build(scene, seed: 11);
+    } on Object catch (error) {
+      debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
+      PitchBuilder.addFallbackStands(scene);
+    }
     debugPrint('SPIKE load: kits');
     _kits = await KitLibrary.load(seed: world.appearanceSeed);
     try {
@@ -65,15 +66,10 @@ final class MatchScene implements StageScene {
     } on Object catch (error) {
       debugPrint('MatchScene: ball texture unavailable ($error)');
     }
-    mark('kits and ball');
     debugPrint('SPIKE load: shooter');
     _shooter = await FigureRig.load(figureAsset);
-    mark('shooter');
     debugPrint('SPIKE load: keeper');
     _keeper = await FigureRig.load(figureAsset);
-    mark('keeper');
-    await _addStadium(await lite);
-    mark('stadium');
     debugPrint('SPIKE load: done');
     scene
       ..add(_shooter.node)
@@ -82,25 +78,8 @@ final class MatchScene implements StageScene {
     sync();
   }
 
-  /// The stadium and its crowd; a device already found slow gets simple
-  /// stands and no shadows instead.
-  Future<void> _addStadium(bool lite) async {
-    if (lite) {
-      PitchBuilder.dropShadows(scene);
-      PitchBuilder.addFallbackStands(scene);
-      return;
-    }
-    try {
-      _crowd = await PitchBuilder.addStadium(scene, stadiumAsset);
-    } on Object catch (error) {
-      debugPrint('MatchScene: stadium model unavailable ($error); using simple stands');
-      PitchBuilder.addFallbackStands(scene);
-    }
-  }
-
   @override
   void reduceDetail() {
-    PitchBuilder.dropShadows(scene);
     final StadiumCrowd? old = _crowd;
     if (old == null) {
       return;
@@ -111,11 +90,6 @@ final class MatchScene implements StageScene {
 
   @override
   void dispose() {
-    _disposed = true;
-    if (_ready) {
-      _shooter.dispose();
-      _keeper.dispose();
-    }
     scene.dispose();
   }
 
@@ -176,9 +150,6 @@ final class MatchScene implements StageScene {
     final KickTimeline t = s.timeline;
     final double e = world.elapsed;
     final double kickTime = _kickClipTime(e, t);
-    if (debugTrace && e < 3.0) {
-      _trace(e, t, kickTime);
-    }
     if (e < t.contactAt) {
       _shooter.pose(<String, ClipMix>{
         'penalty_kick': (time: kickTime, weight: 1),
@@ -200,21 +171,6 @@ final class MatchScene implements StageScene {
       'penalty_kick': (time: held, weight: 1 - blend),
       mood: (time: math.min(since, ClipTable.duration[mood] ?? since), weight: blend),
     });
-  }
-
-  /// Switched on by the emulator probe to print how the kick lines up.
-  static bool debugTrace = false;
-
-  Node? _hipsNode;
-
-  void _trace(double e, KickTimeline t, double clip) {
-    _hipsNode ??= _shooter.node.getChildByName('Hips_01');
-    final vm.Vector3? hips = _hipsNode?.globalTransform.getTranslation();
-    debugPrint(
-      'TRACE e=${e.toStringAsFixed(3)} flight=${t.flightStart.toStringAsFixed(3)} '
-      'contact=${t.contactAt.toStringAsFixed(3)} clip=${clip.toStringAsFixed(3)} '
-      'hipsZ=${hips?.z.toStringAsFixed(3)} ballZ=${world.ballPosition.z.toStringAsFixed(3)}',
-    );
   }
 
   /// Seconds into the kick clip at [e] seconds into the kick: the run-up is

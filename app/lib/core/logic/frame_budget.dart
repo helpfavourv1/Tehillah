@@ -16,7 +16,6 @@ final class FrameBudget {
     this.windows = 4,
     this.slowSeconds = 0.034,
     this.stallSeconds = 0.5,
-    this.warmupLimitSeconds = 4,
   })  : assert(warmupFrames >= 0),
         assert(windowFrames > 0),
         assert(windows > 0);
@@ -27,15 +26,10 @@ final class FrameBudget {
   final double slowSeconds;
   final double stallSeconds;
 
-  /// If the warm-up frames alone take longer than this, the device is far too
-  /// slow to wait for the measured windows.
-  final double warmupLimitSeconds;
-
   int _seen = 0;
   int _inWindow = 0;
   int _windowsDone = 0;
   double _sum = 0;
-  double _warmupSum = 0;
   bool _tripped = false;
 
   /// True once the device has been judged slow.
@@ -52,11 +46,6 @@ final class FrameBudget {
     }
     if (_seen < warmupFrames) {
       _seen++;
-      _warmupSum += frameSeconds > stallSeconds ? stallSeconds : frameSeconds;
-      if (_warmupSum > warmupLimitSeconds) {
-        _tripped = true;
-        return true;
-      }
       return false;
     }
     _sum += frameSeconds > stallSeconds ? stallSeconds : frameSeconds;
