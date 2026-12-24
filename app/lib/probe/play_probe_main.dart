@@ -185,6 +185,28 @@ Future<void> _kick(Size s, int i) async {
   await _pause(3.5 * _slow);
 }
 
+/// Shows each clip at fixed times, so the pictures show what the figure does
+/// at each moment and not what the match happened to be doing.
+Future<void> _poseSeries() async {
+  const List<(String, double, String, double)> steps = <(String, double, String, double)>[
+    ('idle_a', 1.0, 'gk_idle', 1.0),
+    ('penalty_kick', 0.0, 'gk_dive', 0.0),
+    ('penalty_kick', 0.3, 'gk_dive', 0.4),
+    ('penalty_kick', 0.55, 'gk_dive', 0.9),
+    ('penalty_kick', 0.771, 'gk_dive', 1.5),
+    ('penalty_kick', 1.1, 'gk_dive', 2.2),
+    ('victory', 1.5, 'gk_catch', 0.8),
+    ('defeat', 1.5, 'gk_block', 0.8),
+  ];
+  for (int i = 0; i < steps.length; i++) {
+    final (String, double, String, double) st = steps[i];
+    MatchScene.debugHold = (shooter: st.$1, shooterTime: st.$2, keeper: st.$3, keeperTime: st.$4);
+    await _shot('pose-$i-${st.$1}-${st.$2}-${st.$3}-${st.$4}', settle: 1.5);
+  }
+  MatchScene.debugHold = null;
+  await _pause(1);
+}
+
 Future<void> _drive() async {
   debugPrint('SPIKE clips: probe ready');
   await _shot('load-early', settle: 1);
@@ -195,6 +217,8 @@ Future<void> _drive() async {
   await _shot('after-first-tap', settle: 2);
   await _tapText('Tap to kick off');
   await _pause(4);
+
+  await _poseSeries();
 
   // Play to the result screen, in slow motion so each pose can be caught.
   MatchScene.debugTrace = true;

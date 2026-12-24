@@ -146,7 +146,15 @@ final class MatchScene implements StageScene {
 
   // ---- Shooter -------------------------------------------------------------
 
+  /// Test hook: shows these clips at these times, whatever the match is doing.
+  static ({String shooter, double shooterTime, String keeper, double keeperTime})? debugHold;
+
   void _poseShooter() {
+    final hold = debugHold;
+    if (hold != null) {
+      _shooter.pose(<String, ClipMix>{hold.shooter: (time: hold.shooterTime, weight: 1)});
+      return;
+    }
     final KickScript? s = world.script;
     final ({double x, double z}) foot = (x: ClipTable.kickFoot.x, z: ClipTable.kickFoot.z);
     // The kick clip carries the figure from behind the ball onto it, so the
@@ -236,6 +244,11 @@ final class MatchScene implements StageScene {
   // ---- Keeper --------------------------------------------------------------
 
   void _poseKeeper() {
+    final hold = debugHold;
+    if (hold != null) {
+      _keeper.pose(<String, ClipMix>{hold.keeper: (time: hold.keeperTime, weight: 1)});
+      return;
+    }
     final vm.Vector3 base = vm.Vector3(0, 0, SceneSpace.z(Tuning.keeperZ));
     final KickScript? s = world.script;
     final double idleTime = _loop(world.clock, 'gk_idle');

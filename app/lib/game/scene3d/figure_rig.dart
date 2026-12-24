@@ -38,33 +38,65 @@ final class FigureRig {
   /// The clips run one frame past their listed length.
   static const double _clipSlack = 0.033;
 
-  static final Map<String, Future<Node>> _templates = <String, Future<Node>>{};
+  /// Models unpacked ahead of need, one per figure: a copy made with
+  /// [Node.clone] shares the original's skeleton, so only a model unpacked on
+  /// its own bends its bones when the clips play.
+  static final Map<String, List<Future<Node>>> _spare = <String, List<Future<Node>>>{};
 
-  /// Reads and unpacks the model once per run. The unpacking is slow but runs
-  /// mostly off the main thread, so it is started while the player is still on
-  /// the home screen and every figure after that is a copy of the result.
-  static Future<Node> template(String asset) => _templates[asset] ??= _build(asset);
+  /// Test hook: build figures as copies of one model (the faulty way).
+  @visibleForTesting
+  static bool debugShare = false;
 
   static Future<Node> _build(String asset) async {
-    try {
-      await SceneGpu.ensure();
-      return await Node.fromGlbAsset(asset, maxTextureSize: 1024);
-    } on Object {
-      _templates.remove(asset);
-      rethrow;
+    await SceneGpu.ensure();
+    return Node.fromGlbAsset(asset, maxTextureSize: 1024);
+  }
+
+  /// Starts unpacking the two figures a match needs while the player is still
+  /// on the home screen; failures are left for the stage to meet.
+  static void preload(String asset) {
+    if (_spare.containsKey(asset)) {
+      return;
+    }
+    final List<Future<Node>> list = _spare[asset] = <Future<Node>>[_build(asset)];
+    // The second starts when the first is done, so the two do not fight over
+    // the device's threads.
+    list.add(list.first.then((Node _) => _build(asset)));
+    for (final Future<Node> f in list) {
+      unawaited(f.then((Node _) {}, onError: (Object _) {}));
     }
   }
 
-  /// Starts [template] in the background; failures are left for the stage to
-  /// meet when it needs the figure.
-  static void preload(String asset) {
-    unawaited(template(asset).then((Node _) {}, onError: (Object _) {}));
+  static Future<Node> _take(String asset) {
+    final List<Future<Node>>? list = _spare[asset];
+    if (list != null && list.isNotEmpty) {
+      final Future<Node> f = list.removeAt(0);
+      return f.catchError((Object _) => _build(asset));
+    }
+    return _build(asset);
   }
 
   /// A figure of its own: copies share the model's meshes but not its
   /// material, so each can wear a different kit.
   static Node _copyOf(Node template) {
     final Node node = template.clone();
+    final Map<Material, Material> own = Map<Material, Material>.identity();
+    void walk(Node n) {
+      final Mesh? mesh = n.mesh;
+      if (mesh != null) {
+        for (final MeshPrimitive primitive in mesh.primitives) {
+          final Material shared = primitive.material;
+          primitive.material = own[shared] ??= _ownMaterial(shared);
+        }
+      }
+      n.children.forEach(walk);
+    }
+
+    walk(node);
+    return node;
+  }
+
+  static Node _ownMaterials(Node node) {
     final Map<Material, Material> own = Map<Material, Material>.identity();
     void walk(Node n) {
       final Mesh? mesh = n.mesh;
@@ -99,8 +131,8 @@ final class FigureRig {
   /// A figure of its own, animation attached before it is returned: the match
   /// clock drives the poses, so a figure must never be shown without its clips.
   static Future<FigureRig> load(String asset) async {
-    final Node source = await template(asset);
-    final FigureRig rig = FigureRig._(_copyOf(source));
+    final Node source = await _take(asset);
+    final FigureRig rig = FigureRig._(debugShare ? _copyOf(source) : _ownMaterials(source));
     final Animation all = source.parsedAnimations.firstWhere((Animation a) => a.name == 'all');
     for (final String name in clipStart.keys) {
       rig._clips[name] = rig.node.createAnimationClip(all)
