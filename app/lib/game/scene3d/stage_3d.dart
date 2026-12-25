@@ -43,6 +43,10 @@ class Stage3D extends StatefulWidget {
   /// itself on a slow device.
   final bool adaptDetail;
 
+  /// Test hook: when true no scene is loaded and the stage stays on its loading
+  /// view, so widget tests never run the real model unpack.
+  static bool debugSkipLoad = false;
+
   @override
   State<Stage3D> createState() => _Stage3DState();
 }
@@ -61,6 +65,9 @@ class _Stage3DState extends State<Stage3D> {
 
   Future<void> _load() async {
     try {
+      if (Stage3D.debugSkipLoad) {
+        await Completer<void>().future;
+      }
       await _scene.load();
       if (mounted) {
         setState(() => _ready = true);

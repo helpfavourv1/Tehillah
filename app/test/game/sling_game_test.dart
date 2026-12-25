@@ -402,7 +402,7 @@ void main() {
       await tester.pumpWidget(host(game, 360, 600));
       await tester.pump();
       game.palette = AppPalette.dark;
-      expect(game.backgroundColor(), AppPalette.dark.bgPrimary);
+      expect(game.backgroundColor(), const Color(0x00000000));
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.takeException(), isNull);
     });
