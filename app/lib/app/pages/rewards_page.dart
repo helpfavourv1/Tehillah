@@ -4,7 +4,6 @@ import 'package:tehillah/l10n/labels.dart';
 import 'package:tehillah/providers/ad_provider.dart' show AdState;
 import 'package:tehillah/providers/app_scope.dart';
 import 'package:tehillah/screens/rewards_screen.dart';
-import 'package:tehillah/theme/icon_aliases.dart';
 import 'package:tehillah/widgets/ad_slot.dart';
 
 /// The list of rewards and whether an ad is ready right now.

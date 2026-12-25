@@ -1,8 +1,10 @@
+import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tehillah/core/logic/mode_rules.dart';
 import 'package:tehillah/core/logic/sling_rules.dart';
 import 'package:tehillah/core/models/shot_params.dart';
+import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/geometry/shot_trajectory.dart';
 import 'package:tehillah/game/input/sling_aim_layer.dart';
 import 'package:tehillah/game/sling_controller.dart';

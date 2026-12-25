@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:flame/components.dart';
 import 'package:tehillah/game/scene_game.dart';
 import 'package:tehillah/game/sling_world.dart';
 
