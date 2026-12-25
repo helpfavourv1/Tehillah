@@ -5,6 +5,7 @@ import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/play_args.dart';
 import 'package:tehillah/app/play_flow.dart';
 import 'package:tehillah/app/router.dart';
+import 'package:tehillah/app/stage_failed.dart';
 import 'package:tehillah/core/logic/commentary_rules.dart';
 import 'package:tehillah/core/logic/date_key.dart';
 import 'package:tehillah/core/logic/mode_rules.dart';
@@ -54,6 +55,8 @@ class _MatchPageState extends State<MatchPage> {
   /// kickoff timer and the start tap wait for it, so the card never runs out
   /// over a blank screen.
   bool _stageReady = false;
+  bool _stageFailed = false;
+  int _stageAttempt = 0;
   bool _extraSelah = false;
   bool _rewarding = false;
   late final CommentaryScript _commentary = CommentaryScript(seed: widget.args.config.seed);
@@ -66,7 +69,7 @@ class _MatchPageState extends State<MatchPage> {
     }
     final AppServices s = AppScope.of(context);
     _services = s;
-    final TehillahGame game = TehillahGame(palette: AppTheme.of(context).palette, flatRig: false);
+    final TehillahGame game = TehillahGame(palette: AppTheme.of(context).palette);
     game.appearanceSeed = _config.seed;
     _game = game;
     _controller = MatchController(match: s.match, world: game.scene);
@@ -274,6 +277,14 @@ class _MatchPageState extends State<MatchPage> {
     if (game == null || controller == null) {
       return const SizedBox.shrink();
     }
+    if (_stageFailed) {
+      return StageFailed(
+        onRetry: () => setState(() {
+          _stageFailed = false;
+          _stageAttempt++;
+        }),
+      );
+    }
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[s.settings, s.ads]),
       builder: (BuildContext context, Widget? child) {
@@ -289,14 +300,12 @@ class _MatchPageState extends State<MatchPage> {
           onFlickRejected: () => unawaited(s.haptics.play(HapticKind.error)),
           overlay: _briefing ? _kickoff(s, labelsOf(context)) : null,
           stage: MatchStage(
+            key: ValueKey<int>(_stageAttempt),
             world: game.scene,
             backdrop: AppTheme.of(context).palette.bgPrimary,
             loading: StageLoading(label: labelsOf(context).l.stageLoading),
             onReady: _markStageReady,
-            onUnavailable: () {
-              unawaited(game.useFlatRig());
-              _markStageReady();
-            },
+            onFailed: () => setState(() => _stageFailed = true),
           ),
         );
       },

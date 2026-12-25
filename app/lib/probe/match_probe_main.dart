@@ -25,7 +25,7 @@ class _Probe extends StatefulWidget {
 }
 
 class _ProbeState extends State<_Probe> {
-  late final TehillahGame _game = TehillahGame(palette: AppPalette.light, flatRig: false);
+  late final TehillahGame _game = TehillahGame(palette: AppPalette.light);
   Timer? _timer;
   int _next = 0;
 
@@ -82,9 +82,8 @@ class _ProbeState extends State<_Probe> {
           MatchStage(
             world: _game.scene,
             backdrop: const Color(0xFF101418),
-            onUnavailable: () => debugPrint('SPIKE FAILED: 3D unavailable'),
+            onFailed: () => debugPrint('SPIKE FAILED: 3D unavailable'),
             onReady: _ready,
-            loadTimeout: const Duration(minutes: 3),
           ),
           GameWidget<TehillahGame>(game: _game),
         ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:tehillah/app/labels_of.dart';
 import 'package:tehillah/app/play_flow.dart';
+import 'package:tehillah/app/stage_failed.dart';
 import 'package:tehillah/core/logic/modifiers.dart';
 import 'package:tehillah/core/ports/ads_port.dart';
 import 'package:tehillah/game/sling_controller.dart';
@@ -30,6 +31,8 @@ class _SlingPageState extends State<SlingPage> {
   SlingGame? _game;
   SlingController? _controller;
   AppServices? _services;
+  bool _stageFailed = false;
+  int _stageAttempt = 0;
 
   @override
   void didChangeDependencies() {
@@ -39,7 +42,7 @@ class _SlingPageState extends State<SlingPage> {
     }
     final AppServices s = AppScope.of(context);
     _services = s;
-    final SlingGame game = SlingGame(palette: AppTheme.of(context).palette, flatRig: false);
+    final SlingGame game = SlingGame(palette: AppTheme.of(context).palette);
     game.scene.windupSeconds = SlingScene.windupSeconds;
     _game = game;
     final SlingController controller = SlingController(
@@ -91,6 +94,14 @@ class _SlingPageState extends State<SlingPage> {
     if (game == null || controller == null) {
       return const SizedBox.shrink();
     }
+    if (_stageFailed) {
+      return StageFailed(
+        onRetry: () => setState(() {
+          _stageFailed = false;
+          _stageAttempt++;
+        }),
+      );
+    }
     return ListenableBuilder(
       listenable: s.ads,
       builder: (BuildContext context, Widget? child) {
@@ -100,10 +111,11 @@ class _SlingPageState extends State<SlingPage> {
           controller: controller,
           game: game,
           stage: Stage3D(
+            key: ValueKey<int>(_stageAttempt),
             create: () => SlingScene(game.scene, palette: AppTheme.of(context).palette),
             backdrop: AppTheme.of(context).palette.bgPrimary,
             loading: StageLoading(label: labelsOf(context).l.stageLoading),
-            onUnavailable: () => unawaited(game.useFlatRig()),
+            onFailed: () => setState(() => _stageFailed = true),
           ),
           onPlayAgain: (int stars) {
             s.progress.applySling(stars: stars);

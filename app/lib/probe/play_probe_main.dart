@@ -19,7 +19,6 @@ import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/scene3d/figure_rig.dart';
 import 'package:tehillah/game/scene3d/kit_library.dart';
 import 'package:tehillah/game/scene3d/match_scene.dart';
-import 'package:tehillah/game/scene3d/stage_3d.dart';
 import 'package:tehillah/game/tuning.dart';
 
 /// Which opponent shirt this run looks at (null keeps the match's own pick).
@@ -28,7 +27,6 @@ const int? _shirt = null;
 Future<void> main() async {
   KitLibrary.forcedShirt = _shirt;
   WidgetsFlutterBinding.ensureInitialized();
-  Stage3D.debugLoadTimeout = const Duration(minutes: 4);
   await initializeDateFormatting();
   final Boot started = await boot();
   runApp(TehillahApp(services: started.services, errors: started.errors));

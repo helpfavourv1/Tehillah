@@ -1,16 +1,8 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
-import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tehillah/core/logic/mode_rules.dart';
 import 'package:tehillah/core/logic/sling_rules.dart';
 import 'package:tehillah/core/models/shot_params.dart';
-import 'package:tehillah/game/components/pitch.dart';
-import 'package:tehillah/game/components/scene_layer.dart';
-import 'package:tehillah/game/components/sling_layers.dart';
-import 'package:tehillah/game/geometry/pitch_projection.dart';
 import 'package:tehillah/game/geometry/shot_trajectory.dart';
 import 'package:tehillah/game/input/sling_aim_layer.dart';
 import 'package:tehillah/game/sling_controller.dart';
@@ -56,19 +48,6 @@ class Rig {
   void land() => drain(world, seconds: flight + 0.2);
 
   void dispose() => controller.dispose();
-}
-
-Future<int> pixelAt(SlingWorld w, List<SceneLayer> layers, AppPalette pal, int sx, int sy) async {
-  final ui.PictureRecorder recorder = ui.PictureRecorder();
-  final ui.Canvas canvas = ui.Canvas(recorder);
-  final PitchProjection p = PitchProjection.fit(360, 600);
-  for (final SceneLayer l in layers) {
-    l.paintScene(canvas, p, pal);
-  }
-  final ui.Image image = await recorder.endRecording().toImage(360, 600);
-  final ByteData data = (await image.toByteData())!;
-  final int o = (sy * 360 + sx) * 4;
-  return (data.getUint8(o) << 16) | (data.getUint8(o + 1) << 8) | data.getUint8(o + 2);
 }
 
 void main() {
@@ -387,57 +366,6 @@ void main() {
     });
   });
 
-  group('Sling layers', () {
-    test('a live target is painted in the accent and a hit one is not', () async {
-      final AppPalette pal = AppPalette.light;
-      final SlingWorld w = SlingWorld()..load(SlingAndStone.targetsFor(2));
-      final PitchProjection p = PitchProjection.fit(360, 600);
-      final GoalPoint at = w.targetPoint(0);
-      final ScreenPoint s = p.project(at.x, at.y, 0)!;
-      final int before = await pixelAt(
-        w,
-        <SceneLayer>[Pitch(), SlingBackdrop(), SlingTargets(w)],
-        pal,
-        s.x.round() - 1,
-        s.y.round() + (w.targets[0].radius * Tuning.goalHeight * s.scale * 0.8).round(),
-      );
-      expect(before, pal.accent.toARGB32() & 0xFFFFFF);
-    });
-
-    test('hit and live states paint different pictures', () async {
-      final AppPalette pal = AppPalette.light;
-      final SlingWorld live = SlingWorld()..load(SlingAndStone.targetsFor(2));
-      final SlingWorld hit = SlingWorld()
-        ..load(SlingAndStone.targetsFor(2))
-        ..running = true;
-      hit.launch(SlingThrow(
-        shot: const ShotParams(direction: 0, elevation: 0.5, power: 1, curve: 0),
-        seconds: flight,
-        hitIndex: 0,
-      ));
-      drain(hit, seconds: flight + 0.1);
-      final PitchProjection p = PitchProjection.fit(360, 600);
-      final ScreenPoint s = p.project(live.targetPoint(0).x, live.targetPoint(0).y, 0)!;
-      final int liveCentre = await pixelAt(live, <SceneLayer>[Pitch(), SlingBackdrop(), SlingTargets(live)], pal, s.x.round(), s.y.round());
-      final int hitCentre = await pixelAt(hit, <SceneLayer>[Pitch(), SlingBackdrop(), SlingTargets(hit)], pal, s.x.round(), s.y.round());
-      expect(liveCentre, isNot(hitCentre));
-    });
-
-    test('the stone layer paints a waiting and a flying stone without error', () async {
-      final SlingWorld w = SlingWorld()
-        ..load(SlingAndStone.targetsFor(2))
-        ..running = true
-        ..stoneReady = true;
-      await pixelAt(w, <SceneLayer>[Pitch(), SlingStone(w)], AppPalette.dark, 10, 10);
-      w.launch(const SlingThrow(
-        shot: ShotParams(direction: 0.3, elevation: 0.4, power: 1, curve: 0),
-        seconds: flight,
-      ));
-      w.update(0.1);
-      await pixelAt(w, <SceneLayer>[Pitch(), SlingStone(w)], AppPalette.dark, 10, 10);
-    });
-  });
-
   group('SlingGame', () {
     Widget host(SlingGame game, double w, double h) => Directionality(
           textDirection: TextDirection.ltr,
@@ -519,19 +447,6 @@ void main() {
       drain(r.world, seconds: flight + 0.1);
       expect(r.world.flight, isNull);
       r.dispose();
-    });
-  });
-
-  group('SlingGame rigs', () {
-    test('a game without the flat rig is transparent; switching restores it and drops the wind-up', () {
-      final SlingGame game = SlingGame(palette: AppPalette.light, flatRig: false);
-      game.scene.windupSeconds = 0.4;
-      expect(game.flatRig, isFalse);
-      expect(game.backgroundColor().a, 0);
-      game.useFlatRig();
-      expect(game.flatRig, isTrue);
-      expect(game.scene.windupSeconds, 0);
-      expect(game.backgroundColor(), AppPalette.light.bgPrimary);
     });
   });
 }

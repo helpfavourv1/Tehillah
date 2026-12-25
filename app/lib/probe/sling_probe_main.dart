@@ -27,7 +27,7 @@ class _Probe extends StatefulWidget {
 }
 
 class _ProbeState extends State<_Probe> {
-  late final SlingGame _game = SlingGame(palette: AppPalette.light, flatRig: false);
+  late final SlingGame _game = SlingGame(palette: AppPalette.light);
   late final SlingController _controller = SlingController(world: _game.scene, mods: Modifiers.none);
   Timer? _timer;
   int _next = 0;
@@ -72,9 +72,8 @@ class _ProbeState extends State<_Probe> {
           Stage3D(
             create: () => SlingScene(_game.scene, palette: AppPalette.light),
             backdrop: const Color(0xFF101418),
-            onUnavailable: () => debugPrint('SPIKE FAILED: 3D unavailable'),
+            onFailed: () => debugPrint('SPIKE FAILED: 3D unavailable'),
             onReady: _ready,
-            loadTimeout: const Duration(minutes: 3),
             adaptDetail: false,
           ),
           GameWidget<SlingGame>(game: _game),

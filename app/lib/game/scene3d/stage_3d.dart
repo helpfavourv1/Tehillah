@@ -11,17 +11,16 @@ import 'package:tehillah/game/scene3d/stage_scene.dart';
 /// loads, then draws it through the shared pitch camera. The aim layers and HUD
 /// sit on top and use the same camera maths.
 ///
-/// When the device cannot run the 3D scene, [onUnavailable] is called once and
-/// the screen falls back to the flat rig.
+/// There is no flat fallback: when the scene cannot load, [onFailed] is called
+/// once and the screen offers a retry.
 class Stage3D extends StatefulWidget {
   const Stage3D({
     required this.create,
     required this.backdrop,
-    required this.onUnavailable,
+    required this.onFailed,
     super.key,
     this.onReady,
     this.loading,
-    this.loadTimeout = const Duration(seconds: 25),
     this.adaptDetail = true,
   });
 
@@ -31,21 +30,14 @@ class Stage3D extends StatefulWidget {
   /// Shown while the scene loads.
   final Color backdrop;
 
-  final VoidCallback onUnavailable;
+  /// Called once when the scene could not be loaded.
+  final VoidCallback onFailed;
 
   /// Called once the scene has loaded and is on screen.
   final VoidCallback? onReady;
 
   /// Drawn over [backdrop] while the scene loads.
   final Widget? loading;
-
-  /// A device whose 3D driver never answers must not leave the player on a
-  /// blank screen; after this long the flat rig takes over.
-  final Duration loadTimeout;
-
-  /// Test hook: the emulator probe waits longer than a player would.
-  @visibleForTesting
-  static Duration? debugLoadTimeout;
 
   /// Whether the stage watches its own frame times and asks the scene to lighten
   /// itself on a slow device.
@@ -69,7 +61,7 @@ class _Stage3DState extends State<Stage3D> {
 
   Future<void> _load() async {
     try {
-      await _scene.load().timeout(Stage3D.debugLoadTimeout ?? widget.loadTimeout);
+      await _scene.load();
       if (mounted) {
         setState(() => _ready = true);
         widget.onReady?.call();
@@ -77,7 +69,7 @@ class _Stage3DState extends State<Stage3D> {
     } on Object catch (error, stack) {
       debugPrint('Stage3D: 3D unavailable: $error\n$stack');
       if (mounted) {
-        widget.onUnavailable();
+        widget.onFailed();
       }
     }
   }
