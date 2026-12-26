@@ -287,11 +287,11 @@ Future<void> _drive() async {
   final bool sling = await _tapText('Sling and Stone');
   debugPrint('SPIKE play: sling tapped: $sling');
   await _shot('sling-load', settle: 3);
-  await _pause(25);
+  await _pause(15);
   await _shot('sling-ready', settle: 0);
   await _tap(Offset(s.width * 0.5, s.height * 0.4));
   await _pause(3);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 1; i++) {
     await _drag(Offset(s.width * 0.5, s.height * 0.78), Offset(s.width * (0.4 + 0.07 * i), s.height * 0.55));
     await _pause(4);
     await _shot('sling-$i', settle: 0);

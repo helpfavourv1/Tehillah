@@ -27,12 +27,12 @@ for _ in $(seq 1 60); do
   sleep 5
 done
 if [ "${PROBE_SYNC:-0}" = "1" ]; then
-  # One screenshot per "SPIKE shot:" log line, until "SPIKE flow: done" (or 25 minutes).
+  # One screenshot per "SPIKE shot:" log line, until "SPIKE flow: done" (or the loop cap).
   n=0
   last=""
   bursts_done=0
   : > probe/shots.txt
-  for _ in $(seq 1 1500); do
+  for _ in $(seq 1 4000); do
     log="$(adb logcat -d -v time -s flutter:I 2>/dev/null | grep -E 'SPIKE shot:|SPIKE flow: done|APPERR' || true)"
     cur="$(printf '%s\n' "$log" | grep 'SPIKE shot:' | tail -1)"
     # A burst: the app says a kick is about to be released; take frames back to back.
