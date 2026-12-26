@@ -258,7 +258,7 @@ Future<void> _drive() async {
   // A second match: the 3D pitch must come back at once, not load again.
   _navigator()?.popUntil((Route<Object?> r) => r.isFirst);
   await _pause(3);
-  final bool started = await _tapText('Play') || await _tapText('Continue:');
+  final bool started = await _tapText('Continue: Garden');
   debugPrint('SPIKE rematch: play tapped $started, route ${_topRoute()}');
   final Stopwatch wait = Stopwatch()..start();
   while (wait.elapsed < const Duration(seconds: 150) && _find('Tap to kick off') == null) {
