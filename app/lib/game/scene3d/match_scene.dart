@@ -14,6 +14,7 @@ import 'package:tehillah/game/scene3d/kit_library.dart';
 import 'package:tehillah/game/scene3d/pitch_builder.dart';
 import 'package:tehillah/game/scene3d/scene_gpu.dart';
 import 'package:tehillah/game/scene3d/scene_space.dart';
+import 'package:tehillah/game/scene3d/sling_scene.dart';
 import 'package:tehillah/game/scene3d/stage_scene.dart';
 import 'package:tehillah/game/scene3d/stadium_crowd.dart';
 import 'package:tehillah/game/tuning.dart';
@@ -37,6 +38,8 @@ final class MatchScene implements StageScene {
   /// A scene for [world]: the kept one, re-pointed, when it is fully loaded,
   /// otherwise a fresh one that becomes the kept one once it has loaded.
   static MatchScene obtain(MatchWorld world) {
+    // Only one kept pitch at a time: two stadiums would be too much on a small phone.
+    SlingScene.releaseKept();
     final MatchScene? kept = _kept;
     if (kept != null && kept._ready) {
       kept.world = world;

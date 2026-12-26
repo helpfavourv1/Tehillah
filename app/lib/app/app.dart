@@ -14,6 +14,7 @@ import 'package:tehillah/core/config/app_config.dart';
 import 'package:tehillah/core/errors/app_error.dart';
 import 'package:tehillah/core/ports/log_port.dart';
 import 'package:tehillah/game/scene3d/match_scene.dart';
+import 'package:tehillah/game/scene3d/sling_scene.dart';
 import 'package:tehillah/l10n/gen/app_localizations.dart';
 import 'package:tehillah/l10n/labels.dart';
 import 'package:tehillah/providers/app_scope.dart';
@@ -75,7 +76,10 @@ class _TehillahAppState extends State<TehillahApp> with WidgetsBindingObserver {
   /// The kept 3D pitch is the biggest thing held between matches; free it
   /// when the system asks for memory back.
   @override
-  void didHaveMemoryPressure() => MatchScene.releaseKept();
+  void didHaveMemoryPressure() {
+    MatchScene.releaseKept();
+    SlingScene.releaseKept();
+  }
 
   Widget _widgetError(FlutterErrorDetails details) => const SizedBox.shrink();
 

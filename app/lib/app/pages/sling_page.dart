@@ -112,7 +112,7 @@ class _SlingPageState extends State<SlingPage> {
           game: game,
           stage: Stage3D(
             key: ValueKey<int>(_stageAttempt),
-            create: () => SlingScene(game.scene, palette: AppTheme.of(context).palette),
+            create: () => SlingScene.obtain(game.scene, palette: AppTheme.of(context).palette),
             backdrop: AppTheme.of(context).palette.bgPrimary,
             loading: StageLoading(label: labelsOf(context).l.stageLoading),
             onFailed: () => setState(() => _stageFailed = true),

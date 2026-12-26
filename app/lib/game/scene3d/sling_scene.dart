@@ -8,6 +8,7 @@ import 'package:tehillah/game/geometry/shot_trajectory.dart';
 import 'package:tehillah/game/scene3d/clip_table.dart';
 import 'package:tehillah/game/scene3d/figure_rig.dart';
 import 'package:tehillah/game/scene3d/kit_library.dart';
+import 'package:tehillah/game/scene3d/match_scene.dart';
 import 'package:tehillah/game/scene3d/pitch_builder.dart';
 import 'package:tehillah/game/scene3d/scene_gpu.dart';
 import 'package:tehillah/game/scene3d/scene_space.dart';
@@ -55,7 +56,29 @@ final class SlingScene implements StageScene {
     SceneSpace.z(Tuning.spotDistance) - ClipTable.slingHand.z,
   );
 
-  final SlingWorld world;
+  /// The loaded scene kept between rounds, as for the match: only the world
+  /// it draws changes. Not reused when the theme palette has changed, because
+  /// the discs and backdrop were coloured from it.
+  static SlingScene? _kept;
+
+  static SlingScene obtain(SlingWorld world, {required AppPalette palette}) {
+    MatchScene.releaseKept();
+    final SlingScene? kept = _kept;
+    if (kept != null && kept._ready && kept.palette == palette) {
+      kept.world = world;
+      return kept;
+    }
+    return SlingScene(world, palette: palette);
+  }
+
+  /// Frees the kept scene (low memory). The next round loads it again.
+  static void releaseKept() {
+    final SlingScene? kept = _kept;
+    _kept = null;
+    kept?.scene.dispose();
+  }
+
+  SlingWorld world;
   final AppPalette palette;
 
   @override
@@ -83,6 +106,10 @@ final class SlingScene implements StageScene {
 
   @override
   Future<void> load() async {
+    if (_ready) {
+      sync();
+      return;
+    }
     await SceneGpu.ensure();
     _parts = PitchBuilder.build(scene);
     // The picture's own ball is the stone, drawn by this scene.
@@ -107,6 +134,7 @@ final class SlingScene implements StageScene {
     _kits.dress(_thrower.node, KitId.homeOutfield);
     scene.add(_thrower.node);
     _ready = true;
+    _kept = this;
     sync();
   }
 
@@ -122,6 +150,9 @@ final class SlingScene implements StageScene {
 
   @override
   void dispose() {
+    if (identical(_kept, this)) {
+      return;
+    }
     scene.dispose();
   }
 
