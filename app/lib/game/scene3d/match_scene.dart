@@ -29,7 +29,30 @@ final class MatchScene implements StageScene {
   static const String ballAsset = 'assets/models/ball.png';
   static const String stadiumAsset = 'assets/models/stadium.glb';
 
-  final MatchWorld world;
+  /// The loaded scene kept between matches: loading the stadium and both
+  /// figures is the slow part, so every match after the first reuses it and
+  /// only changes the world it draws and the opponent's shirt.
+  static MatchScene? _kept;
+
+  /// A scene for [world]: the kept one, re-pointed, when it is fully loaded,
+  /// otherwise a fresh one that becomes the kept one once it has loaded.
+  static MatchScene obtain(MatchWorld world) {
+    final MatchScene? kept = _kept;
+    if (kept != null && kept._ready) {
+      kept.world = world;
+      return kept;
+    }
+    return MatchScene(world);
+  }
+
+  /// Frees the kept scene (low memory). The next match loads it again.
+  static void releaseKept() {
+    final MatchScene? kept = _kept;
+    _kept = null;
+    kept?.scene.dispose();
+  }
+
+  MatchWorld world;
   @override
   final Scene scene = Scene();
 
@@ -37,7 +60,7 @@ final class MatchScene implements StageScene {
   StadiumCrowd? _crowd;
   late final FigureRig _shooter;
   late final FigureRig _keeper;
-  late final KitLibrary _kits;
+  late KitLibrary _kits;
   bool _ready = false;
   MatchSide? _dressedFor;
 
@@ -47,6 +70,13 @@ final class MatchScene implements StageScene {
   /// missing; the caller then falls back to the flat rig.
   @override
   Future<void> load() async {
+    if (_ready) {
+      // Reused for a new match: only the opponent's shirt changes.
+      _kits = await KitLibrary.load(seed: world.appearanceSeed);
+      _dressedFor = null;
+      sync();
+      return;
+    }
     debugPrint('SPIKE load: static resources');
     await SceneGpu.ensure();
     debugPrint('SPIKE load: pitch');
@@ -75,6 +105,7 @@ final class MatchScene implements StageScene {
       ..add(_shooter.node)
       ..add(_keeper.node);
     _ready = true;
+    _kept = this;
     sync();
   }
 
@@ -90,6 +121,9 @@ final class MatchScene implements StageScene {
 
   @override
   void dispose() {
+    if (identical(_kept, this)) {
+      return;
+    }
     scene.dispose();
   }
 

@@ -243,12 +243,20 @@ Future<void> _drive() async {
     await _shot('result-retry-offer', settle: 0);
   }
   // Leaving the result screen shows an interstitial.
-  final bool left = await _tapText('Back home') || await _tapText('Play again') || await _tapText('Continue');
+  final bool left = await _tapTextScrolling('Play again') ||
+      await _tapTextScrolling('Continue') ||
+      await _tapTextScrolling('Next round') ||
+      await _tapTextScrolling('Back home');
   debugPrint('SPIKE play: left result: $left');
   await _pause(6);
   await _shot('ad-interstitial', settle: 0);
   await _pause(22);
   await _shot('after-interstitial', settle: 0);
+  // A second match: the 3D pitch must come back at once, not load again.
+  debugPrint('SPIKE rematch: route ${_topRoute()}');
+  await _pause(10);
+  await _shot('rematch-10s', settle: 0);
+  debugPrint('SPIKE rematch: kick-off on screen ${_find('Tap to kick off') != null}');
 
   // Rewards from Home and from Settings.
   _navigator()?.popUntil((Route<Object?> r) => r.isFirst);

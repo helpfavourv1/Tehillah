@@ -34,7 +34,7 @@ class MatchStage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stage3D(
-      create: () => MatchScene(world),
+      create: () => MatchScene.obtain(world),
       backdrop: backdrop,
       onFailed: onFailed,
       onReady: onReady,
