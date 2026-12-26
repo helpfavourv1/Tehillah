@@ -215,6 +215,9 @@ Future<void> _poseSeries() async {
   await _pause(1);
 }
 
+bool _resultShown() =>
+    _find('Play again') != null || _find('Back home') != null || _find('Next round') != null;
+
 Future<void> _drive() async {
   debugPrint('SPIKE clips: probe ready');
   await _shot('load-early', settle: 1);
@@ -229,7 +232,7 @@ Future<void> _drive() async {
   await _poseSeries();
 
   // Play to the result screen, in slow motion so each pose can be caught.
-  for (int i = 0; i < 26 && _topRoute() != AppRoutes.result; i++) {
+  for (int i = 0; i < 60 && !_resultShown(); i++) {
     await _kick(s, i);
     if (i % 4 == 3) {
       await _shot('kick-$i', settle: 0);
