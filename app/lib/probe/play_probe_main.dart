@@ -296,5 +296,13 @@ Future<void> _drive() async {
     await _pause(4);
     await _shot('sling-$i', settle: 0);
   }
+  // Back in for a second round: the pitch must not load again.
+  _navigator()?.popUntil((Route<Object?> r) => r.isFirst);
+  unawaited(_navigator()?.pushNamed(AppRoutes.modes));
+  await _pause(3);
+  final bool slingAgain = await _tapText('Sling and Stone');
+  debugPrint('SPIKE sling again: tapped $slingAgain');
+  await _pause(12);
+  await _shot('sling-again', settle: 0);
   debugPrint('SPIKE flow: done');
 }

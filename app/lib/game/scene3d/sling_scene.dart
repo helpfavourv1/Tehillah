@@ -110,6 +110,7 @@ final class SlingScene implements StageScene {
       sync();
       return;
     }
+    debugPrint('SPIKE load: sling scene built from scratch');
     await SceneGpu.ensure();
     _parts = PitchBuilder.build(scene);
     // The picture's own ball is the stone, drawn by this scene.
