@@ -256,10 +256,16 @@ Future<void> _drive() async {
   await _pause(22);
   await _shot('after-interstitial', settle: 0);
   // A second match: the 3D pitch must come back at once, not load again.
-  debugPrint('SPIKE rematch: route ${_topRoute()}');
-  await _pause(10);
-  await _shot('rematch-10s', settle: 0);
-  debugPrint('SPIKE rematch: kick-off on screen ${_find('Tap to kick off') != null}');
+  _navigator()?.popUntil((Route<Object?> r) => r.isFirst);
+  await _pause(3);
+  final bool started = await _tapText('Play') || await _tapText('Continue:');
+  debugPrint('SPIKE rematch: play tapped $started, route ${_topRoute()}');
+  final Stopwatch wait = Stopwatch()..start();
+  while (wait.elapsed < const Duration(seconds: 150) && _find('Tap to kick off') == null) {
+    await _pause(2);
+  }
+  debugPrint('SPIKE rematch: kick-off card ready after ${wait.elapsed.inSeconds} s: ${_find('Tap to kick off') != null}');
+  await _shot('rematch-ready', settle: 0);
 
   // Rewards from Home and from Settings.
   _navigator()?.popUntil((Route<Object?> r) => r.isFirst);
