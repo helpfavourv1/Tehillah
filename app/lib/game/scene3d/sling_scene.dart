@@ -35,7 +35,7 @@ final class _TargetNode {
 final class SlingScene implements StageScene {
   SlingScene(this.world, {required this.palette});
 
-  static const String figureAsset = 'assets/models/figure.glb';
+  static const String figureAsset = 'assets/models/figure_thrower.glb';
   static const String ballAsset = 'assets/models/ball.png';
   static const String stadiumAsset = 'assets/models/stadium.glb';
 

@@ -553,3 +553,15 @@ The Remove Ads page ends with a Rewards row, shown even where the store does not
 The figure is dressed from one 1024x1024 atlas, so a kit is that atlas with its cloth panels recoloured. `tools/gen_kits.py` builds all kit textures from the plain ones in `tools/kit_base/`. It finds the cloth by comparing the plain red, blue and yellow kits, then paints the torso, the sleeves, the shorts, the socks and the armband separately. The map of which panel is which came from an emulator render with each panel in its own colour: the left panel is the torso, one panel holds the right sleeve below row 330 and the shorts above it, another is the left sleeve, one is the socks, and the small one is the captain's armband (always black).
 
 The designs are original classic-stripe kits with no club names, crests or sponsors, because real club kits carry trademarks. Home is crimson and navy. The opponent shirts are black and white stripes, white with navy, sky blue, red with white sleeves, and amber with black. A match picks one by its seed (`KitLibrary.opponentShirtFor`), so a match still decodes four pictures: on the emulator the whole set loads in 0.4 to 0.7 s whichever opponent it is, and a new design costs nothing. The figure's animation is attached when the figure loads (see the p9o/p9p update under the figure-model ADR).
+
+### ADR-054 (p9aa–p9ak, 2026-12-25/27): original animation back, no flat fallback, kept pitch, per-role figure files
+
+Context: build 6e94651-14 (merged "all" animation) showed no kick animation and a keeper that only lifted and dropped; sound and commentary kept playing in the background; the 25 s load timeout dropped phones into the flat 2D rig, which Ak rejected as not shippable.
+
+Decision:
+- The original clips are back as separate animations (emulator frames show the kick swing and the keeper's flat dive); the merged animation is withdrawn.
+- There is no flat 2D rig and no load timeout. A 3D pitch that cannot load shows `StageFailed` (error screen with Retry).
+- `MatchScene.obtain` / `SlingScene.obtain` keep the loaded pitch between matches or rounds; only the opponent shirt reloads. Only one kept pitch exists at a time, and it is freed on memory pressure. Emulator log: second match ready in 2-4 s; second Sling entry did not rebuild.
+- `AudioPort.suspend/resume` and `CommentaryPort.stop` run when the app leaves the foreground.
+- Each role loads its own file: `figure_shooter.glb` (idle_a, penalty_kick, victory, defeat), `figure_keeper.glb` (gk_idle, gk_dive, gk_catch, gk_block, gk_miss), `figure_thrower.glb` (idle_a, sling_pitch). `tools/strip_clips.py` cuts them from `tools/source/figure.glb`; clip data is byte-identical to the source (checked numerically). Reason: load time grows with total clip length.
+- `KickoffBanner._start` ignores taps until the pitch is ready; before, a tap during "Preparing the pitch" used up the single start and the card never started again.

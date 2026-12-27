@@ -37,7 +37,7 @@ Future<void> _run() async {
   await Future<void>.delayed(const Duration(seconds: 2));
   await _timed('compute no-op', () => compute<int, int>((int x) => x + 1, 1));
   await _timed('static resources', () => Scene.initializeStaticResources());
-  final ByteData data = await _timed('read figure bytes', () => rootBundle.load('assets/models/figure.glb'));
+  final ByteData data = await _timed('read figure bytes', () => rootBundle.load('assets/models/figure_shooter.glb'));
   final Uint8List bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   final Node a = await _timed('fromGlbBytes (1st)', () => Node.fromGlbBytes(bytes, maxTextureSize: 1024));
   await _timed('animation clips', () async {

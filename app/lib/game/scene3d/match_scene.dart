@@ -26,7 +26,10 @@ import 'package:vector_math/vector_math.dart' as vm;
 final class MatchScene implements StageScene {
   MatchScene(this.world);
 
-  static const String figureAsset = 'assets/models/figure.glb';
+  /// One file per role, each holding only the clips that role plays (cut from
+  /// tools/source/figure.glb by tools/strip_clips.py, clip data unchanged).
+  static const String shooterAsset = 'assets/models/figure_shooter.glb';
+  static const String keeperAsset = 'assets/models/figure_keeper.glb';
   static const String ballAsset = 'assets/models/ball.png';
   static const String stadiumAsset = 'assets/models/stadium.glb';
 
@@ -100,9 +103,9 @@ final class MatchScene implements StageScene {
       debugPrint('MatchScene: ball texture unavailable ($error)');
     }
     debugPrint('SPIKE load: shooter');
-    _shooter = await FigureRig.load(figureAsset);
+    _shooter = await FigureRig.load(shooterAsset);
     debugPrint('SPIKE load: keeper');
-    _keeper = await FigureRig.load(figureAsset);
+    _keeper = await FigureRig.load(keeperAsset);
     debugPrint('SPIKE load: done');
     scene
       ..add(_shooter.node)
