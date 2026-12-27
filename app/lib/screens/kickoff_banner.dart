@@ -106,7 +106,9 @@ class _KickoffBannerState extends State<KickoffBanner> {
   }
 
   void _start() {
-    if (_started) {
+    // A tap while the pitch is still being prepared must not use up the single
+    // start: the page ignores it, and the card would then never start again.
+    if (_started || !widget.pitchReady) {
       return;
     }
     _started = true;

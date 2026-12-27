@@ -58,6 +58,17 @@ void main() {
     expect(starts, 1);
   });
 
+  testWidgets('a tap while the pitch is preparing does not use up the start', (WidgetTester tester) async {
+    useSurface(tester);
+    int starts = 0;
+    await tester.pumpWidget(banner(onStart: () => starts++, ready: false));
+    await tester.tap(find.text('Garden'));
+    expect(starts, 0);
+    await tester.pumpWidget(banner(onStart: () => starts++));
+    await tester.tap(find.text('Garden'));
+    expect(starts, 1);
+  });
+
   testWidgets('auto start fires after the delay, once', (WidgetTester tester) async {
     useSurface(tester);
     int starts = 0;
