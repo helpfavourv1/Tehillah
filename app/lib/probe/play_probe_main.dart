@@ -189,12 +189,12 @@ Future<void> _kick(Size s, int i) async {
 /// at each moment and not what the match happened to be doing.
 Future<void> _poseSeries() async {
   const List<(String, double, String, double)> steps = <(String, double, String, double)>[
-    ('idle_a', 1.0, 'gk_idle', 1.0),
-    ('penalty_kick', 0.0, 'gk_dive', 0.0),
-    ('penalty_kick', 0.3, 'gk_dive', 0.4),
-    ('penalty_kick', 0.55, 'gk_dive', 0.9),
-    ('penalty_kick', 0.771, 'gk_dive', 1.5),
-    ('penalty_kick', 1.1, 'gk_dive', 2.2),
+    ('victory', 0.0, 'gk_idle', 1.0),
+    ('penalty_kick', 0.0, 'gk_idle', 0.0),
+    ('penalty_kick', 0.6, 'gk_idle', 0.4),
+    ('penalty_kick', 0.7, 'gk_idle', 0.9),
+    ('penalty_kick', 0.7333, 'gk_dive', 1.5),
+    ('penalty_kick', 0.77, 'gk_dive', 2.2),
     ('victory', 1.5, 'gk_catch', 0.8),
     ('defeat', 1.5, 'gk_block', 0.8),
   ];

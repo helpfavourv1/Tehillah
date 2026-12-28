@@ -565,3 +565,13 @@ Decision:
 - `AudioPort.suspend/resume` and `CommentaryPort.stop` run when the app leaves the foreground.
 - Each role loads its own file: `figure_shooter.glb` (idle_a, penalty_kick, victory, defeat), `figure_keeper.glb` (gk_idle, gk_dive, gk_catch, gk_block, gk_miss), `figure_thrower.glb` (idle_a, sling_pitch). `tools/strip_clips.py` cuts them from `tools/source/figure.glb`; clip data is byte-identical to the source (checked numerically). Reason: load time grows with total clip length.
 - `KickoffBanner._start` ignores taps until the pitch is ready; before, a tap during "Preparing the pitch" used up the single start and the card never started again.
+
+### ADR-055 (p9am, 2026-12-28): the boot now meets the ball; calm stance while waiting
+
+Ak's phone test: the player ran to a spot where the ball was not, the ball left on its own, and the waiting pose looked like a boxer's guard.
+Measured from the clip skeleton (forward kinematics over `figure.glb`, penalty_kick):
+- ClipTable times run one frame (1/30 s) behind the clip's own timeline, but `seek` used the table times as they are, so every pose was one frame early.
+- `kickFoot` was the ankle one frame after the strike, 0.3 m behind the toe tip, and the ball sat on it; at the strike the toe tip was still about 0.1 m short.
+- Fix: `ClipTable.clockOffset` added in `FigureRig.pose`; contact is the frame where the right toe is fastest and at ground level (clip time 23/30 s, table 0.7333); the ball sits one radius ahead of the toe tip there (x -0.8124, z 2.6946).
+- The waiting stance is the first frame of `victory` (feet planted, arms down); `idle_a` is a boxer's guard and stays only for the sling thrower. `figure_shooter.glb` holds penalty_kick, victory, defeat.
+Unproven until a phone test: the visual contact itself (emulator probe shows held frames at 0.70 / 0.7333 / 0.77).

@@ -1,4 +1,5 @@
 import 'package:flutter_scene/scene.dart';
+import 'package:tehillah/game/scene3d/clip_table.dart';
 
 /// One time and weight for a clip in a [FigureRig.pose] call.
 typedef ClipMix = ({double time, double weight});
@@ -36,7 +37,7 @@ final class FigureRig {
       }
       entry.value
         ..weight = m.weight
-        ..seek(m.time);
+        ..seek(m.time + ClipTable.clockOffset);
     }
   }
 }

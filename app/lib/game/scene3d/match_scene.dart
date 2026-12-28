@@ -164,11 +164,6 @@ final class MatchScene implements StageScene {
   static ({String shooter, double shooterTime, String keeper, double keeperTime})? debugHold;
 
   void _poseShooter() {
-    final hold = debugHold;
-    if (hold != null) {
-      _shooter.pose(<String, ClipMix>{hold.shooter: (time: hold.shooterTime, weight: 1)});
-      return;
-    }
     final KickScript? s = world.script;
     final ({double x, double z}) foot = (x: ClipTable.kickFoot.x, z: ClipTable.kickFoot.z);
     // The kick clip carries the figure from behind the ball onto it, so the
@@ -181,10 +176,15 @@ final class MatchScene implements StageScene {
     _shooter.node
       ..position = origin
       ..rotation = vm.Quaternion.identity();
+    final hold = debugHold;
+    if (hold != null) {
+      _shooter.pose(<String, ClipMix>{hold.shooter: (time: hold.shooterTime, weight: 1)});
+      return;
+    }
     if (s == null) {
-      _shooter.pose(<String, ClipMix>{
-        'idle_a': (time: _loop(world.clock, 'idle_a'), weight: 1),
-      });
+      // Waiting for the whistle: the first frame of the victory clip, feet
+      // planted and arms down (the idle clip is a boxer's guard).
+      _shooter.pose(<String, ClipMix>{'victory': (time: 0, weight: 1)});
       return;
     }
     final KickTimeline t = s.timeline;

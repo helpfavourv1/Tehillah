@@ -23,11 +23,20 @@ abstract final class ClipTable {
     'victory_b': 4.5,
   };
 
-  /// Seconds into penalty_kick when the boot meets the ball.
-  static const double kickContact = 0.771;
+  /// Table times run one frame (1/30 s) behind the clip's own timeline: the
+  /// exported clips have no key at 0, so their first key sits at 1/30.
+  /// [FigureRig.pose] adds this when it seeks, and every time below is in table time.
+  static const double clockOffset = 1 / 30;
 
-  /// The kicking foot at that moment.
-  static const ({double x, double y, double z}) kickFoot = (x: -0.9234, y: 0.3325, z: 2.7767);
+  /// Seconds into penalty_kick when the boot strikes the ball: the frame where
+  /// the right toe is fastest and at ground level (clip time 23/30 s).
+  static const double kickContact = 0.7333;
+
+  /// Where the ball sits so the toe tip touches it at that moment: the right
+  /// toe tip at the strike plus one ball radius forward (re-measured from the
+  /// clip skeleton in 12-28; the earlier value was the ankle one frame later,
+  /// about 0.3 m past the toe, so the boot reached the ball late and short).
+  static const ({double x, double y, double z}) kickFoot = (x: -0.8124, y: 0.11, z: 2.6946);
 
   /// The hips along penalty_kick, as (seconds, x, z), for joining the next clip.
   static const List<({double t, double x, double z})> kickHips = <({double t, double x, double z})>[
