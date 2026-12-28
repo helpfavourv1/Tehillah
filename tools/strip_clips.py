@@ -1,12 +1,17 @@
 """Cut a glTF binary down to the animation clips one role actually plays.
 
-Usage: strip_clips.py SRC.glb DST.glb clip_a,clip_b,...
+Usage: strip_clips.py SRC.glb DST.glb clip_a,clip_b,... [nofingers]
+
+With `nofingers` the 40 finger joints get no animation channels, so they stay
+in the rest pose: 60% of the channels, and the load time that goes with them,
+disappear, and at play distance a hand is a few pixels.
 
 The clips that stay are copied byte for byte, so they play exactly as in the
 source. Clips that are dropped, and the buffer data only they used, disappear.
 Loading cost grows with total clip length, so each role loads its own file.
 """
 import json
+import re
 import struct
 import sys
 
@@ -32,7 +37,7 @@ def write_glb(path, doc, binary):
     open(path, 'wb').write(out)
 
 
-def main(src, dst, keep):
+def main(src, dst, keep, no_fingers=False):
     doc, binary = read_glb(src)
     wanted = set(keep.split(','))
     names = [a['name'] for a in doc['animations']]
@@ -40,6 +45,16 @@ def main(src, dst, keep):
     if missing:
         sys.exit('clips not in source: %s' % sorted(missing))
     doc['animations'] = [a for a in doc['animations'] if a['name'] in wanted]
+    if no_fingers:
+        finger = re.compile(r'(Thumb|Index|Middle|Ring|Pinky)\d?_')
+        fingers = {i for i, n in enumerate(doc['nodes']) if finger.search(n.get('name') or '')}
+        for anim in doc['animations']:
+            anim['channels'] = [c for c in anim['channels'] if c['target']['node'] not in fingers]
+            used_samplers = sorted({c['sampler'] for c in anim['channels']})
+            remap = {old: new for new, old in enumerate(used_samplers)}
+            anim['samplers'] = [anim['samplers'][i] for i in used_samplers]
+            for c in anim['channels']:
+                c['sampler'] = remap[c['sampler']]
 
     # Accessors still referenced.
     used = set()
@@ -107,6 +122,6 @@ def main(src, dst, keep):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    main(sys.argv[1], sys.argv[2], sys.argv[3], len(sys.argv) == 5 and sys.argv[4] == 'nofingers')

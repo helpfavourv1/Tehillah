@@ -575,3 +575,5 @@ Measured from the clip skeleton (forward kinematics over `figure.glb`, penalty_k
 - Fix: `ClipTable.clockOffset` added in `FigureRig.pose`; contact is the frame where the right toe is fastest and at ground level (clip time 23/30 s, table 0.7333); the ball sits one radius ahead of the toe tip there (x -0.8124, z 2.6946).
 - The waiting stance is the first frame of `victory` (feet planted, arms down); `idle_a` is a boxer's guard and stays only for the sling thrower. `figure_shooter.glb` holds penalty_kick, victory, defeat.
 Unproven until a phone test: the visual contact itself (emulator probe shows held frames at 0.70 / 0.7333 / 0.77).
+
+Load time, measured on the emulator with per-role files (f62f821): shooter 17 s + keeper 11 s, whole pitch 38 s (was 66 s). Fingers took 60% of the animation channels (120 of 198), so p9am also leaves the 40 finger joints unanimated in the role files (`strip_clips.py ... nofingers`); they stay in the rest pose. Other channels unchanged byte for byte.
