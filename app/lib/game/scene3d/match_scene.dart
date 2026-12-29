@@ -163,13 +163,16 @@ final class MatchScene implements StageScene {
   /// Test hook: shows these clips at these times, whatever the match is doing.
   static ({String shooter, double shooterTime, String keeper, double keeperTime})? debugHold;
 
+  /// Test hook: sideways shift of the shooter, for measuring where the boot lands.
+  static double debugDx = 0;
+
   void _poseShooter() {
     final KickScript? s = world.script;
     final ({double x, double z}) foot = (x: ClipTable.kickFoot.x, z: ClipTable.kickFoot.z);
     // The kick clip carries the figure from behind the ball onto it, so the
     // node simply stands where the clip ends up with the boot on the ball.
     final vm.Vector3 origin = vm.Vector3(
-      -foot.x,
+      -foot.x + debugDx,
       0,
       SceneSpace.z(Tuning.spotDistance) - foot.z,
     );
