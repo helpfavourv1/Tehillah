@@ -77,11 +77,7 @@ adb logcat -d -v time -s flutter:I | grep -A30 APPERR | head -200 > probe/errors
 } > probe/frames.txt 2>&1
 PID="$(adb shell pidof "$PKG" | tr -d '\r' | awk '{print $1}')"
 echo "pid=$PID" > probe/pid.txt
-if [ -n "$PID" ]; then
-  adb logcat -d -v time --pid="$PID" | head -400 > probe/logcat_app.txt
-else
-  grep -E "AndroidRuntime|FATAL|$PKG|flutter|SPIKE" probe/logcat_full.txt | tail -300 > probe/logcat_app.txt
-fi
+grep -E "AndroidRuntime|FATAL|ANR in|am_anr|am_proc_died|Process .* has died|lowmemorykiller|$PKG|flutter|SPIKE" probe/logcat_full.txt | tail -600 > probe/logcat_app.txt
 grep -E "SPIKE|Impeller|Vulkan|flutter_gpu|FlutterGPU" probe/logcat_full.txt | head -80 > probe/spike_lines.txt
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > probe/activity.txt 2>&1
 exit 0
