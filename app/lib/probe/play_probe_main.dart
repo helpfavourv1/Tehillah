@@ -211,12 +211,6 @@ Future<void> _poseSeries() async {
     MatchScene.debugHold = (shooter: st.$1, shooterTime: st.$2, keeper: st.$3, keeperTime: st.$4);
     await _shot('pose-$i-${st.$1}-${st.$2}-${st.$3}-${st.$4}', settle: 5);
   }
-  for (final double dx in <double>[-1.6248, -0.8, 0.8]) {
-    MatchScene.debugDx = dx;
-    MatchScene.debugHold = (shooter: 'penalty_kick', shooterTime: 0.7333, keeper: 'gk_idle', keeperTime: 0.5);
-    await _shot('dx-$dx', settle: 5);
-  }
-  MatchScene.debugDx = 0;
   MatchScene.debugHold = null;
   await _pause(1);
 }

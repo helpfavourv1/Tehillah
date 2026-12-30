@@ -577,3 +577,5 @@ Measured from the clip skeleton (forward kinematics over `figure.glb`, penalty_k
 Unproven until a phone test: the visual contact itself (emulator probe shows held frames at 0.70 / 0.7333 / 0.77).
 
 Load time, measured on the emulator with per-role files (f62f821): shooter 17 s + keeper 11 s, whole pitch 38 s (was 66 s). Fingers took 60% of the animation channels (120 of 198), so p9am also leaves the 40 finger joints unanimated in the role files (`strip_clips.py ... nofingers`); they stay in the rest pose. Other channels unchanged byte for byte.
+
+Correction (12-30, measured): the scene mirrors the clip's x axis. Held frames at three sideways offsets (probe 3c50f3c) showed the boot on the ball only with the shooter origin at +0.8124 mirrored, i.e. origin x = `kickFoot.x`, not `-kickFoot.x`. The post-contact hips join uses the same sign. The earlier 1.2 m miss was this sign, not the contact frame.
